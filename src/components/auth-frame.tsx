@@ -16,12 +16,16 @@ export function AuthFrame({ children }: { children: ReactNode }) {
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-[radial-gradient(ellipse_52%_21%_at_50%_22%,rgba(237,195,95,0.14),transparent)]"
+          className="absolute inset-0"
+          style={{
+            backgroundImage:
+              "radial-gradient(ellipse 52% 21% at 50% 22%, rgba(237, 195, 95, 0.14), transparent)",
+          }}
         />
-        <div className="relative flex items-center justify-center lg:flex-1 lg:py-8">
+        <div className="relative flex items-center justify-center lg:flex-3 lg:py-8">
           <FullLogo className="w-[190px] lg:w-[340px]" />
         </div>
-        <div className="relative hidden lg:block lg:h-[56%]">
+        <div className="relative hidden lg:block lg:flex-4">
           {/* eslint-disable-next-line @next/next/no-img-element -- image fixe, masquée et « lazy » : non téléchargée sur téléphone */}
           <img
             src="/brand/connexion.webp"
@@ -29,7 +33,8 @@ export function AuthFrame({ children }: { children: ReactNode }) {
             width={1264}
             height={848}
             loading="lazy"
-            className="absolute inset-0 size-full object-cover object-[58%_80%]"
+            className="absolute inset-0 size-full object-cover"
+            style={{ objectPosition: "58% 80%" }}
           />
           <div className="from-brand via-brand/25 absolute inset-0 bg-linear-to-b via-30% to-transparent to-60%" />
         </div>

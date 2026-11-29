@@ -13,7 +13,7 @@ type Props = Pick<PageProps<"/eleves">, "searchParams">;
 
 export default function StudentsPage({ searchParams }: Props) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-5 lg:max-w-4xl lg:p-8">
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-5 lg:max-w-6xl lg:p-8">
       <h1 className="text-2xl font-bold lg:text-[28px]">{t("students.title")}</h1>
       <Suspense fallback={<p>{t("session.loading")}</p>}>
         <Content searchParams={searchParams} />
@@ -29,22 +29,24 @@ async function Content({ searchParams }: Props) {
   const results = await searchStudents(principal, query);
   return (
     <>
-      {can(principal, "students:write") && (
-        <Link
-          href="/eleves/nouveau"
-          className="bg-brand flex h-12 items-center justify-center rounded-md px-4 font-semibold text-white"
-        >
-          {t("students.new")}
-        </Link>
-      )}
-      {can(principal, "students:write") && (
-        <Link
-          href="/eleves/import"
-          className="border-line-strong flex h-12 items-center justify-center rounded-md border bg-white px-4 font-medium"
-        >
-          {t("studentImport.link")}
-        </Link>
-      )}
+      <div className="flex flex-col gap-3 lg:flex-row">
+        {can(principal, "students:write") && (
+          <Link
+            href="/eleves/nouveau"
+            className="bg-brand flex h-12 items-center justify-center rounded-md px-4 font-semibold text-white"
+          >
+            {t("students.new")}
+          </Link>
+        )}
+        {can(principal, "students:write") && (
+          <Link
+            href="/eleves/import"
+            className="border-line-strong flex h-12 items-center justify-center rounded-md border bg-white px-4 font-medium"
+          >
+            {t("studentImport.link")}
+          </Link>
+        )}
+      </div>
       {/* Recherche : simple formulaire GET (fonctionne même avant le chargement du script). */}
       <form method="get" role="search" className="flex flex-col gap-2">
         <label htmlFor="student-search" className="font-medium">

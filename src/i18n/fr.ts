@@ -556,6 +556,7 @@ export const fr = {
     homeLink: "Reprendre le démarrage",
   },
   students: {
+    sections: "Sections de la fiche",
     title: "Élèves",
     search: "Rechercher un élève",
     searchHelp: "Nom, prénom, matricule ou téléphone d'un parent.",
@@ -741,6 +742,7 @@ export const fr = {
     },
   },
   finance: {
+    badges: { paid: "Payé", partial: "Partiel", late: "En retard", upcoming: "À venir" },
     invoicesTitle: "Échéances",
     noInvoices: "Aucune échéance : la grille des frais de ce niveau est vide pour cette année.",
     installment: "{frais} — tranche {n}/{total}",
@@ -1512,6 +1514,7 @@ export const fr = {
       classLine: "{n} élèves · {filles} F, {garcons} G",
     },
     finance: {
+      badges: { paid: "Payé", partial: "Partiel", late: "En retard", upcoming: "À venir" },
       title: "Encaissements et recouvrement",
       today: "Aujourd'hui",
       receipts: "{n} reçu(s)",

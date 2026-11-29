@@ -44,7 +44,7 @@ function ActionForm({
       ))}
       {children}
       <FormMessage status={state.status} message={state.message} />
-      <div className="sticky bottom-16 bg-white py-2 lg:bottom-0">
+      <div className="sticky bottom-16 py-2 lg:bottom-0">
         <SubmitButton label={label} variant={variant} />
       </div>
     </form>

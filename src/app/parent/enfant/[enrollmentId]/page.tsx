@@ -71,10 +71,10 @@ async function Content({ params }: Props) {
           {child.yearLabel} · {child.matricule}
         </p>
       </section>
-      <News items={news} />
       <Fees account={account} enrollmentId={enrollmentId} />
       <Bulletins data={bulletins} />
       <Absences data={attendance} />
+      <News items={news} />
       <nav
         aria-label={t("menu.shortcuts")}
         className="border-line fixed inset-x-0 bottom-0 flex h-16 border-t bg-white"

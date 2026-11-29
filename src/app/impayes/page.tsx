@@ -16,7 +16,7 @@ type Props = Pick<PageProps<"/impayes">, "searchParams">;
 
 export default function ArrearsPage({ searchParams }: Props) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-5 lg:max-w-4xl lg:p-8">
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-5 lg:max-w-6xl lg:p-8">
       <h1 className="text-2xl font-bold lg:text-[28px]">{t("arrears.title")}</h1>
       <p>{t("arrears.intro")}</p>
       <Suspense fallback={<p>{t("session.loading")}</p>}>
@@ -97,11 +97,11 @@ async function Content({ searchParams }: Props) {
           <p className="text-lg font-semibold">
             {t("arrears.total", { montant: formatXAF(total), n: rows.length })}
           </p>
-          <ul className="grid grid-cols-2 gap-2 text-sm">
+          <ul className="grid grid-cols-2 gap-2 text-sm lg:grid-cols-4">
             {AGE_BUCKETS.map((bucket) => {
               const inBucket = rows.filter((r) => r.bucket === bucket);
               return (
-                <li key={bucket} className="bg-fill rounded-md p-2">
+                <li key={bucket} className="border-line rounded-lg border bg-white p-3">
                   {t("arrears.bucketLine", {
                     tranche: t(`arrears.buckets.${bucket}`),
                     montant: formatXAF(inBucket.reduce((s, r) => s + r.overdue, 0)),

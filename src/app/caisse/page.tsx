@@ -19,7 +19,7 @@ type Props = Pick<PageProps<"/caisse">, "searchParams">;
 
 export default function CashPage({ searchParams }: Props) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-5 lg:max-w-4xl lg:p-8">
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-5 lg:max-w-6xl lg:p-8">
       <h1 className="text-2xl font-bold lg:text-[28px]">{t("cash.title")}</h1>
       <Link
         href="/caisse/cloture"
@@ -45,57 +45,59 @@ async function Content({ searchParams }: Props) {
   const results = q && !studentId ? await searchStudents(principal, q) : [];
 
   return (
-    <>
-      <form method="get" role="search" className="flex flex-col gap-2">
-        <label htmlFor="cash-search" className="font-medium">
-          {t("cash.search")}
-        </label>
-        <div className="flex gap-2">
-          <input
-            id="cash-search"
-            name="q"
-            type="search"
-            defaultValue={q}
-            aria-describedby="cash-search-help"
-            className={inputClass}
-          />
-          <button
-            type="submit"
-            className="border-line-strong h-12 shrink-0 rounded-md border bg-white px-4 font-medium"
-          >
-            {t("cash.searchSubmit")}
-          </button>
-        </div>
-        <p id="cash-search-help" className="text-muted text-sm">
-          {t("cash.searchHelp")}
-        </p>
-      </form>
+    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[3fr_2fr] lg:items-start">
+      <div className="flex flex-col gap-6">
+        <form method="get" role="search" className="flex flex-col gap-2">
+          <label htmlFor="cash-search" className="font-medium">
+            {t("cash.search")}
+          </label>
+          <div className="flex gap-2">
+            <input
+              id="cash-search"
+              name="q"
+              type="search"
+              defaultValue={q}
+              aria-describedby="cash-search-help"
+              className={inputClass}
+            />
+            <button
+              type="submit"
+              className="border-line-strong h-12 shrink-0 rounded-md border bg-white px-4 font-medium"
+            >
+              {t("cash.searchSubmit")}
+            </button>
+          </div>
+          <p id="cash-search-help" className="text-muted text-sm">
+            {t("cash.searchHelp")}
+          </p>
+        </form>
 
-      {q && !studentId && results.length === 0 && <p>{t("cash.noResult")}</p>}
-      {results.length > 0 && (
-        <ul className="divide-line border-line flex flex-col divide-y rounded-md border bg-white">
-          {results.map((s) => (
-            <li key={s.id} className="flex items-center justify-between gap-2 p-3">
-              <span>
-                <span className="font-medium">
-                  {s.lastName} {s.firstNames}
+        {q && !studentId && results.length === 0 && <p>{t("cash.noResult")}</p>}
+        {results.length > 0 && (
+          <ul className="divide-line border-line flex flex-col divide-y rounded-md border bg-white">
+            {results.map((s) => (
+              <li key={s.id} className="flex items-center justify-between gap-2 p-3">
+                <span>
+                  <span className="font-medium">
+                    {s.lastName} {s.firstNames}
+                  </span>
+                  <span className="text-muted block text-sm">{s.matricule}</span>
                 </span>
-                <span className="text-muted block text-sm">{s.matricule}</span>
-              </span>
-              <Link
-                href={`/caisse?eleve=${s.id}`}
-                className="bg-brand flex h-11 items-center rounded-md px-4 font-semibold text-white"
-              >
-                {t("cash.pick")}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+                <Link
+                  href={`/caisse?eleve=${s.id}`}
+                  className="bg-brand flex h-11 items-center rounded-md px-4 font-semibold text-white"
+                >
+                  {t("cash.pick")}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
 
-      {studentId && <CollectSection principal={principal} studentId={studentId} />}
+        {studentId && <CollectSection principal={principal} studentId={studentId} />}
+      </div>
       <TodaySection principal={principal} />
-    </>
+    </div>
   );
 }
 
@@ -120,7 +122,7 @@ async function CollectSection({
   ).filter((x) => x.remaining > 0);
 
   return (
-    <section className="border-brand flex flex-col gap-4 rounded-md border bg-white p-4">
+    <section className="border-line flex flex-col gap-4 rounded-lg border bg-white p-4 lg:p-6">
       <h2 className="text-xl font-semibold">
         {t("cash.collectTitle", { nom: `${student.lastName} ${student.firstNames}` })}
       </h2>
@@ -143,15 +145,15 @@ async function TodaySection({ principal }: { principal: Principal }) {
   const rows = await listCashierPayments(principal, brazzavilleDayRange(todayInBrazzaville()));
   const total = rows.reduce((sum, r) => sum + r.amount, 0);
   return (
-    <section className="flex flex-col gap-3">
-      <h2 className="text-xl font-semibold">{t("cash.todayTitle")}</h2>
+    <section className="border-line flex flex-col gap-3 rounded-lg border bg-white p-4">
+      <h2 className="text-lg font-semibold">{t("cash.todayTitle")}</h2>
       {rows.length === 0 ? (
         <p className="text-muted">{t("cash.todayEmpty")}</p>
       ) : (
         <>
-          <ul className="divide-line border-line flex flex-col divide-y rounded-md border bg-white text-sm">
+          <ul className="divide-line flex flex-col divide-y text-sm">
             {rows.map((r) => (
-              <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 p-3">
+              <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
                 <span>
                   <span className="font-medium">{r.studentName}</span>
                   <span className="text-muted block">

@@ -49,7 +49,7 @@ type Props = Pick<PageProps<"/eleves/[id]">, "params" | "searchParams">;
 
 export default function StudentPage({ params, searchParams }: Props) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-5 lg:max-w-4xl lg:p-8">
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-5 lg:max-w-6xl lg:p-8">
       <Link href="/eleves" className="text-brand underline">
         {t("students.back")}
       </Link>
@@ -75,9 +75,78 @@ async function Content({ params, searchParams }: Props) {
   ]);
   const photoVersion = student.photoKey?.split("/").pop();
 
+  const documentsSection = (
+    <section id="documents" className="flex flex-col gap-3">
+      <h2 className="text-xl font-semibold">{t("students.documentsTitle")}</h2>
+      {documents.length === 0 ? (
+        <p className="text-muted">{t("students.noDocuments")}</p>
+      ) : (
+        <ul className="divide-line border-line flex flex-col divide-y rounded-md border bg-white px-4">
+          {documents.map((d) => (
+            <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+              <span>
+                <span className="font-medium">{t(`students.documentKinds.${d.kind}`)}</span>
+                {d.label && ` · ${d.label}`}
+                <span className="text-muted block text-sm">
+                  {formatDay(d.createdAt.toISOString().slice(0, 10))}
+                </span>
+              </span>
+              <span className="flex gap-2">
+                <a
+                  href={`/api/v1/students/documents/${d.id}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="border-line-strong flex h-11 items-center rounded-md border bg-white px-3 text-sm font-medium"
+                >
+                  {t("students.view")}
+                </a>
+                {canEdit && <DeleteDocumentButton documentId={d.id} />}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {canEdit && (
+        <ImageUploadForm
+          action={uploadDocumentAction}
+          id="student-document"
+          chooseLabel={t("students.documentChoose")}
+          submitLabel={t("students.documentUpload")}
+          fields={{ studentId: student.id }}
+          maxSide={1600}
+          targetBytes={500 * 1024}
+        >
+          <label htmlFor="document-kind" className="font-medium">
+            {t("students.documentKind")}
+          </label>
+          <select id="document-kind" name="kind" className={`${inputClass} bg-white`}>
+            {DOCUMENT_KINDS.map((k) => (
+              <option key={k} value={k}>
+                {t(`students.documentKinds.${k}`)}
+              </option>
+            ))}
+          </select>
+          <label htmlFor="document-label" className="font-medium">
+            {t("students.documentLabel")}
+          </label>
+          <input
+            id="document-label"
+            name="label"
+            maxLength={80}
+            aria-describedby="document-label-help"
+            className={inputClass}
+          />
+          <p id="document-label-help" className="text-muted text-sm">
+            {t("students.documentLabelHelp")}
+          </p>
+        </ImageUploadForm>
+      )}
+    </section>
+  );
+
   return (
     <>
-      <div className="flex items-center gap-4">
+      <div className="border-line flex items-center gap-4 rounded-lg border bg-white p-4 lg:p-6">
         {photoVersion ? (
           // eslint-disable-next-line @next/next/no-img-element -- photo privée servie par l'API, déjà réduite
           <img
@@ -111,142 +180,106 @@ async function Content({ params, searchParams }: Props) {
         </p>
       )}
 
-      <EnrollmentSection principal={principal} studentId={student.id} />
-
-      <section className="flex flex-col gap-3">
-        <h2 className="text-xl font-semibold">{t("students.guardiansTitle")}</h2>
-        <ul className="divide-line border-line flex flex-col divide-y rounded-md border bg-white px-4">
-          {student.guardians.map((g) => (
-            <GuardianItem key={g.id} studentId={student.id} guardian={g} canEdit={canEdit} />
-          ))}
-        </ul>
-        {canEdit && (
-          <details className="bg-subtle rounded-md p-3">
-            <summary className="min-h-11 cursor-pointer content-center font-medium">
-              {t("students.addGuardianTitle")}
-            </summary>
-            <div className="mt-3">
-              <AddGuardianForm studentId={student.id} />
-            </div>
-          </details>
-        )}
-      </section>
-
-      <section className="flex flex-col gap-3">
-        <h2 className="text-xl font-semibold">{t("students.identityTitle")}</h2>
-        <EditStudentForm
-          studentId={student.id}
-          readOnly={!canEdit}
-          initial={{
-            lastName: student.lastName,
-            firstNames: student.firstNames,
-            sex: student.sex,
-            birthDate: asText(student.birthDate),
-            birthPlace: asText(student.birthPlace),
-            nationality: asText(student.nationality),
-            previousSchool: asText(student.previousSchool),
-          }}
-        />
-      </section>
-
-      {canEdit && (
-        <section className="flex flex-col gap-3">
-          <h2 className="text-xl font-semibold">{t("students.photoTitle")}</h2>
-          {!photoVersion && <p className="text-muted">{t("students.noPhoto")}</p>}
-          <ImageUploadForm
-            action={uploadPhotoAction}
-            id="student-photo"
-            chooseLabel={t("students.photoChoose")}
-            submitLabel={t("students.photoUpload")}
-            fields={{ studentId: student.id }}
-            maxSide={600}
-            targetBytes={150 * 1024}
-          />
-        </section>
-      )}
-
-      {medical && (
-        <section className="border-warn-line flex flex-col gap-3 rounded-md border bg-white p-4">
-          <h2 className="text-xl font-semibold">{t("students.medicalTitle")}</h2>
-          <MedicalForm
-            studentId={student.id}
-            initial={{
-              allergies: asText(medical.allergies),
-              treatments: asText(medical.treatments),
-              emergencyContactName: asText(medical.emergencyContactName),
-              emergencyContactPhone: asText(medical.emergencyContactPhone),
-              notes: asText(medical.notes),
-            }}
-          />
-        </section>
-      )}
-
-      <section className="flex flex-col gap-3">
-        <h2 className="text-xl font-semibold">{t("students.documentsTitle")}</h2>
-        {documents.length === 0 ? (
-          <p className="text-muted">{t("students.noDocuments")}</p>
-        ) : (
-          <ul className="divide-line border-line flex flex-col divide-y rounded-md border bg-white px-4">
-            {documents.map((d) => (
-              <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
-                <span>
-                  <span className="font-medium">{t(`students.documentKinds.${d.kind}`)}</span>
-                  {d.label && ` · ${d.label}`}
-                  <span className="text-muted block text-sm">
-                    {formatDay(d.createdAt.toISOString().slice(0, 10))}
-                  </span>
-                </span>
-                <span className="flex gap-2">
-                  <a
-                    href={`/api/v1/students/documents/${d.id}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="border-line-strong flex h-11 items-center rounded-md border bg-white px-3 text-sm font-medium"
-                  >
-                    {t("students.view")}
-                  </a>
-                  {canEdit && <DeleteDocumentButton documentId={d.id} />}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-        {canEdit && (
-          <ImageUploadForm
-            action={uploadDocumentAction}
-            id="student-document"
-            chooseLabel={t("students.documentChoose")}
-            submitLabel={t("students.documentUpload")}
-            fields={{ studentId: student.id }}
-            maxSide={1600}
-            targetBytes={500 * 1024}
+      <nav
+        aria-label={t("students.sections")}
+        className="border-line flex gap-1 overflow-x-auto border-b"
+      >
+        {(
+          [
+            ["scolarite", "enrollments.title"],
+            ["responsables", "students.guardiansTitle"],
+            ["identite", "students.identityTitle"],
+            ["documents", "students.documentsTitle"],
+          ] as const
+        ).map(([id, label]) => (
+          <a
+            key={id}
+            href={`#${id}`}
+            className="text-muted hover:text-brand flex h-11 shrink-0 items-center px-3 font-medium"
           >
-            <label htmlFor="document-kind" className="font-medium">
-              {t("students.documentKind")}
-            </label>
-            <select id="document-kind" name="kind" className={`${inputClass} bg-white`}>
-              {DOCUMENT_KINDS.map((k) => (
-                <option key={k} value={k}>
-                  {t(`students.documentKinds.${k}`)}
-                </option>
+            {t(label)}
+          </a>
+        ))}
+      </nav>
+
+      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[2fr_1fr] lg:items-start">
+        <div className="flex min-w-0 flex-col gap-6">
+          <EnrollmentSection principal={principal} studentId={student.id} />
+          {documentsSection}
+        </div>
+        <div className="flex min-w-0 flex-col gap-6">
+          <section id="responsables" className="flex flex-col gap-3">
+            <h2 className="text-xl font-semibold">{t("students.guardiansTitle")}</h2>
+            <ul className="divide-line border-line flex flex-col divide-y rounded-md border bg-white px-4">
+              {student.guardians.map((g) => (
+                <GuardianItem key={g.id} studentId={student.id} guardian={g} canEdit={canEdit} />
               ))}
-            </select>
-            <label htmlFor="document-label" className="font-medium">
-              {t("students.documentLabel")}
-            </label>
-            <input
-              id="document-label"
-              name="label"
-              maxLength={80}
-              aria-describedby="document-label-help"
-              className={inputClass}
+            </ul>
+            {canEdit && (
+              <details className="bg-subtle rounded-md p-3">
+                <summary className="min-h-11 cursor-pointer content-center font-medium">
+                  {t("students.addGuardianTitle")}
+                </summary>
+                <div className="mt-3">
+                  <AddGuardianForm studentId={student.id} />
+                </div>
+              </details>
+            )}
+          </section>
+
+          <section
+            id="identite"
+            className="border-line flex flex-col gap-3 rounded-lg border bg-white p-4"
+          >
+            <h2 className="text-xl font-semibold">{t("students.identityTitle")}</h2>
+            <EditStudentForm
+              studentId={student.id}
+              readOnly={!canEdit}
+              initial={{
+                lastName: student.lastName,
+                firstNames: student.firstNames,
+                sex: student.sex,
+                birthDate: asText(student.birthDate),
+                birthPlace: asText(student.birthPlace),
+                nationality: asText(student.nationality),
+                previousSchool: asText(student.previousSchool),
+              }}
             />
-            <p id="document-label-help" className="text-muted text-sm">
-              {t("students.documentLabelHelp")}
-            </p>
-          </ImageUploadForm>
-        )}
-      </section>
+          </section>
+
+          {canEdit && (
+            <section className="border-line flex flex-col gap-3 rounded-lg border bg-white p-4">
+              <h2 className="text-xl font-semibold">{t("students.photoTitle")}</h2>
+              {!photoVersion && <p className="text-muted">{t("students.noPhoto")}</p>}
+              <ImageUploadForm
+                action={uploadPhotoAction}
+                id="student-photo"
+                chooseLabel={t("students.photoChoose")}
+                submitLabel={t("students.photoUpload")}
+                fields={{ studentId: student.id }}
+                maxSide={600}
+                targetBytes={150 * 1024}
+              />
+            </section>
+          )}
+
+          {medical && (
+            <section className="border-warn-line flex flex-col gap-3 rounded-md border bg-white p-4">
+              <h2 className="text-xl font-semibold">{t("students.medicalTitle")}</h2>
+              <MedicalForm
+                studentId={student.id}
+                initial={{
+                  allergies: asText(medical.allergies),
+                  treatments: asText(medical.treatments),
+                  emergencyContactName: asText(medical.emergencyContactName),
+                  emergencyContactPhone: asText(medical.emergencyContactPhone),
+                  notes: asText(medical.notes),
+                }}
+              />
+            </section>
+          )}
+        </div>
+      </div>
     </>
   );
 }
@@ -283,7 +316,7 @@ async function EnrollmentSection({
   );
 
   return (
-    <section className="flex flex-col gap-3">
+    <section id="scolarite" className="flex flex-col gap-3">
       <h2 className="text-xl font-semibold">{t("enrollments.title")}</h2>
       {rows.length === 0 && <p className="text-muted">{t("enrollments.none")}</p>}
       {rows.map((r, i) => {
@@ -376,6 +409,25 @@ const invoiceLabel = (i: Invoice) =>
       })
     : t("finance.single", { frais: i.feeName });
 
+/** État d'une échéance, comme dans les maquettes : payée, partielle, en retard, à venir. */
+function InvoiceBadge({ invoice: i }: { invoice: Invoice }) {
+  if (i.status !== "open") return null;
+  const late = i.dueDate < todayInBrazzaville();
+  const [key, style] =
+    i.remaining <= 0
+      ? (["paid", "bg-ok-soft text-ok"] as const)
+      : late
+        ? (["late", "bg-danger-soft text-danger"] as const)
+        : i.paid > 0
+          ? (["partial", "bg-warn-soft text-warn"] as const)
+          : (["upcoming", "bg-fill text-ink-soft"] as const);
+  return (
+    <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${style}`}>
+      {t(`finance.badges.${key}`)}
+    </span>
+  );
+}
+
 /** Échéances d'une inscription, avec les actions de la caisse et du directeur. */
 async function InvoicesBlock({
   principal,
@@ -414,8 +466,13 @@ async function InvoicesBlock({
                     {invoiceLabel(i)}
                     {!i.mandatory && ` · ${t("finance.optionalBadge")}`}
                   </span>
-                  <span className={i.status === "cancelled" ? "line-through" : "font-semibold"}>
-                    {formatXAF(i.due)}
+                  <span className="flex items-center gap-2">
+                    <InvoiceBadge invoice={i} />
+                    <span
+                      className={`tabular-nums ${i.status === "cancelled" ? "line-through" : "font-semibold"}`}
+                    >
+                      {formatXAF(i.due)}
+                    </span>
                   </span>
                 </span>
                 <span>{t("finance.dueBy", { date: formatDay(i.dueDate) })}</span>

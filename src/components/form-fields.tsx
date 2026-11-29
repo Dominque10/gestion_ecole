@@ -27,8 +27,8 @@ export function Field({ name, label, help, error, id = name, ...input }: FieldPr
         name={name}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy || undefined}
-        className={inputClass}
         {...input}
+        className={input.className ?? inputClass}
       />
       {help && (
         <p id={`${id}-help`} className="text-muted text-sm">

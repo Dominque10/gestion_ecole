@@ -19,7 +19,9 @@ export function StaffShell({ children }: { children: ReactNode }) {
       <Suspense fallback={<div className="hidden w-62 shrink-0 lg:block" />}>
         <SideMenu />
       </Suspense>
-      <div className="flex min-w-0 flex-1 flex-col pb-20 lg:pb-0 print:pb-0">{children}</div>
+      <div className="staff-content flex min-w-0 flex-1 flex-col pb-20 lg:pb-0 print:pb-0">
+        {children}
+      </div>
       <Suspense fallback={null}>
         <BottomMenu />
       </Suspense>

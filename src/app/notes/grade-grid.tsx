@@ -190,7 +190,7 @@ export function GradeGrid({
                   aria-label={t("grading.gradeOf", { nom: row.name })}
                   aria-invalid={problem ? true : undefined}
                   aria-describedby={problem || cell ? noteId : undefined}
-                  className={`h-12 w-20 rounded-md border px-2 text-center text-lg ${
+                  className={`h-12 w-20 rounded-md border bg-white px-2 text-center text-lg font-semibold ${
                     problem ? "border-danger-line" : "border-line-strong"
                   }`}
                 />

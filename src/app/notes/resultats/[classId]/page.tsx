@@ -26,7 +26,7 @@ const ANNUAL = "annee";
 
 export default function ClassResultsPage({ params, searchParams }: Props) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-5 lg:max-w-4xl lg:p-8">
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-5 lg:max-w-6xl lg:p-8">
       <Link href="/notes/resultats" className="text-brand underline">
         {t("results.backToClasses")}
       </Link>
@@ -162,7 +162,7 @@ function ClosureBox({ results, principal }: { results: ClassResults; principal: 
   return (
     <section
       className={`flex flex-col gap-3 rounded-md p-4 ${
-        closure.state === "closed" ? "bg-fill" : "border-line border"
+        closure.state === "closed" ? "bg-fill" : "border-line border bg-white"
       }`}
     >
       <h2 className="text-lg font-semibold">{t("results.closureTitle")}</h2>
@@ -265,26 +265,28 @@ function PeriodView({ results }: { results: ClassResults }) {
       </section>
       <section className="flex flex-col gap-2">
         <h2 className="text-lg font-semibold">{t("results.subjectsTitle")}</h2>
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="text-muted text-left">
-              <th className="py-1 font-medium">{t("results.subject")}</th>
-              <th className="py-1 text-right font-medium">{t("results.classAverage")}</th>
-              <th className="py-1 text-right font-medium">{t("results.highest")}</th>
-              <th className="py-1 text-right font-medium">{t("results.lowest")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {results.subjects.map((subject, i) => (
-              <tr key={subject.subjectId} className="border-line border-t">
-                <td className="py-1">{subject.name}</td>
-                <td className="py-1 text-right">{num(results.subjectStats[i].average)}</td>
-                <td className="py-1 text-right">{num(results.subjectStats[i].highest)}</td>
-                <td className="py-1 text-right">{num(results.subjectStats[i].lowest)}</td>
+        <div className="border-line overflow-x-auto rounded-lg border bg-white px-4 py-2">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-muted text-left">
+                <th className="py-1 font-medium">{t("results.subject")}</th>
+                <th className="py-1 text-right font-medium">{t("results.classAverage")}</th>
+                <th className="py-1 text-right font-medium">{t("results.highest")}</th>
+                <th className="py-1 text-right font-medium">{t("results.lowest")}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {results.subjects.map((subject, i) => (
+                <tr key={subject.subjectId} className="border-line border-t">
+                  <td className="py-1">{subject.name}</td>
+                  <td className="py-1 text-right">{num(results.subjectStats[i].average)}</td>
+                  <td className="py-1 text-right">{num(results.subjectStats[i].highest)}</td>
+                  <td className="py-1 text-right">{num(results.subjectStats[i].lowest)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </section>
     </>
   );

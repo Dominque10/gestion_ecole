@@ -48,7 +48,7 @@ Contraintes du terrain à garder en tête en permanence :
     H159, H160, H163 corrigées, à revalider
 - **Visuel (D40)** : identité Tambwisa. Couleurs : seulement les jetons de `src/app/globals.css` (`brand`, `muted`, `line`, `ok`…),
   jamais `blue-700` etc. Cadre du personnel : `src/components/shell/` (menu : `menu.ts`), posé par le `layout.tsx` de chaque rubrique,
-  jamais à la racine (page hors connexion). Fait : Va à Vd ; reste Ve (écrans du quotidien sur ordinateur) et Vf (paramètres, PDF)
+  jamais à la racine (page hors connexion). Fait : Va à Ve ; reste Vf (paramètres, PDF)
 - Phase 4 – Parents et pilote : **terminée, jalon technique validé le 2026-11-23 (D29)** ; bilan d'une école pilote et test « parent sans aide » à faire dès qu'une école est disponible. Plan réalisé : `docs/plan-phase-4.md` (D20), sous-étapes 4a → 4g
   - ✅ 4a – Connexion des parents par code SMS (`src/server/auth/parent.ts`, pages `/parent`), sélecteur d'enfant
     toutes écoles confondues, règles RLS « parent » ; hypothèses H107 à H110 validées (D21)

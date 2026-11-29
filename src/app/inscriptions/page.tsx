@@ -28,7 +28,7 @@ const FILTERS: Record<Tab, EnrollmentFilter> = {
 
 export default function EnrollmentsPage({ searchParams }: Props) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-5 lg:max-w-4xl lg:p-8">
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-5 lg:max-w-6xl lg:p-8">
       <h1 className="text-2xl font-bold lg:text-[28px]">{t("enrollments.listTitle")}</h1>
       <p>{t("enrollments.listIntro")}</p>
       <Suspense fallback={<p>{t("session.loading")}</p>}>
@@ -90,7 +90,10 @@ async function Content({ searchParams }: Props) {
         </Link>
       )}
 
-      <nav aria-label={t("enrollments.listTitle")} className="grid grid-cols-2 gap-2">
+      <nav
+        aria-label={t("enrollments.listTitle")}
+        className="grid grid-cols-2 gap-2 lg:grid-cols-4"
+      >
         {TABS.map((key) => (
           <Link
             key={key}

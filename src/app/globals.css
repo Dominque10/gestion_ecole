@@ -53,6 +53,28 @@ input[type="radio"] {
   outline-offset: 2px;
 }
 
+/* Pages du personnel sur ordinateur : boutons et champs à leur taille, filtres sur une ligne. */
+@media (min-width: 64rem) {
+  .staff-content form.flex-col > button[type="submit"],
+  .staff-content main > a.h-12 {
+    align-self: flex-start;
+    min-width: 12rem;
+  }
+  .staff-content :is(input, select, textarea).w-full {
+    max-width: 36rem;
+  }
+  .staff-content form[method="get"].bg-fill {
+    flex-flow: row wrap;
+    align-items: center;
+  }
+  .staff-content form.items-end > .flex-1 {
+    flex: 0 1 36rem;
+  }
+  .staff-content form[method="get"].bg-fill > select {
+    width: auto;
+  }
+}
+
 @media print {
   body {
     background: #ffffff;

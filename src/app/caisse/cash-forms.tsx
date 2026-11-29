@@ -24,6 +24,7 @@ export function CollectPaymentForm({ enrollmentId }: { enrollmentId: string }) {
       <input type="hidden" name="enrollmentId" value={enrollmentId} />
       <Field
         id={`amount-${enrollmentId}`}
+        className={`${inputClass} text-xl font-bold tabular-nums`}
         name="amount"
         inputMode="numeric"
         autoComplete="off"
@@ -35,9 +36,16 @@ export function CollectPaymentForm({ enrollmentId }: { enrollmentId: string }) {
       />
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 font-medium">{t("cash.method")}</legend>
-        <div className="grid grid-cols-2 gap-x-3">
+        <div className="grid grid-cols-2 gap-2">
           {METHODS.map((m) => (
-            <label key={m} className="flex min-h-11 items-center gap-3">
+            <label
+              key={m}
+              className={`flex min-h-12 items-center gap-3 rounded-md border px-3 text-sm font-medium ${
+                method === m
+                  ? "border-brand bg-brand-soft text-brand"
+                  : "border-line-strong bg-white"
+              }`}
+            >
               <input
                 type="radio"
                 name="method"

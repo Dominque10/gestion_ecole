@@ -23,10 +23,11 @@ export function FullLogo({ className = "" }: { className?: string }) {
   return (
     <img
       src="/brand/logo.webp"
+      srcSet="/brand/logo-380.webp 380w, /brand/logo.webp 640w"
+      sizes="(min-width: 64rem) 330px, 190px"
       alt={t("app.name")}
       width={640}
       height={452}
-      loading="lazy"
       className={`h-auto ${className}`}
     />
   );

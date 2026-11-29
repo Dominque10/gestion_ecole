@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { FullLogo, Logo } from "@/components/logo";
+import { FullLogo } from "@/components/logo";
 import { t } from "@/i18n";
 import { DEMO_PARENT, DEMO_PASSWORD, DEMO_SCHOOL, DEMO_STAFF } from "@/modules/demo/accounts";
 import { isDemoSite } from "@/server/env";
@@ -12,47 +12,45 @@ export const metadata: Metadata = { title: t("login.title") };
 
 export default function LoginPage() {
   return (
-    <main className="flex flex-1 flex-col lg:flex-row">
-      <div className="bg-brand flex flex-col gap-8 p-5 text-white lg:flex-1 lg:justify-between lg:p-10">
-        <div className="lg:hidden">
-          <Logo />
-        </div>
-        <FullLogo className="hidden w-56 lg:block" />
-        <div className="hidden max-w-lg flex-col gap-3.5 lg:flex">
-          <p className="text-[34px] leading-tight font-bold tracking-tight">{t("login.pitch")}</p>
-          <p className="text-brand-pale">{t("login.pitchDetail")}</p>
-        </div>
-        {/* eslint-disable-next-line @next/next/no-img-element -- image fixe, non téléchargée sur téléphone (masquée et « lazy ») */}
-        <img
-          src="/brand/connexion.webp"
-          alt=""
-          width={1080}
-          height={589}
-          loading="lazy"
-          className="hidden h-auto w-full max-w-[640px] rounded-2xl lg:block"
+    <main className="lg:bg-canvas flex flex-1 flex-col bg-white lg:flex-row">
+      {/* Téléphone : bandeau avec le logo. Ordinateur : panneau à droite, logo fondu dans la photo. */}
+      <div className="bg-brand relative flex flex-col overflow-hidden pt-6 pb-11 lg:order-2 lg:m-5 lg:ml-0 lg:flex-[1.1] lg:rounded-[28px] lg:p-0">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[url(/brand/puzzle.svg)] bg-center opacity-5"
         />
-        <ul className="text-brand-pale hidden flex-col gap-2.5 text-[15px] lg:flex">
-          {(["login.pitchOffline", "login.pitchSchools"] as const).map((key) => (
-            <li key={key} className="flex items-center gap-2.5">
-              <span aria-hidden="true" className="bg-accent size-2 rounded-full" />
-              {t(key)}
-            </li>
-          ))}
-        </ul>
+        <div className="relative flex items-center justify-center lg:flex-1 lg:py-8">
+          <FullLogo className="w-[190px] lg:w-[330px]" />
+        </div>
+        <div className="relative hidden lg:block lg:h-[52%]">
+          {/* eslint-disable-next-line @next/next/no-img-element -- image fixe, non téléchargée sur téléphone (masquée et « lazy ») */}
+          <img
+            src="/brand/connexion.webp"
+            alt=""
+            width={1080}
+            height={589}
+            loading="lazy"
+            className="absolute inset-0 size-full object-cover object-[60%_60%]"
+          />
+          <div className="from-brand via-brand/25 absolute inset-0 bg-linear-to-b via-30% to-transparent to-60%" />
+        </div>
       </div>
-      <div className="flex flex-1 items-center justify-center p-5 lg:p-12">
-        <div className="border-line flex w-full max-w-[420px] flex-col gap-5 rounded-2xl border bg-white p-6 lg:p-9">
+      <div className="relative -mt-6 flex flex-1 justify-center rounded-t-3xl bg-white px-6 py-8 lg:order-1 lg:mt-0 lg:items-center lg:rounded-none lg:bg-transparent lg:p-12">
+        <div className="flex w-full max-w-[400px] flex-col gap-5">
           <div className="flex flex-col gap-1.5">
-            <h1 className="text-[26px] font-bold">{t("login.title")}</h1>
+            <h1 className="text-[26px] font-bold lg:text-3xl">{t("login.welcome")}</h1>
             <p className="text-muted text-[15px]">{t("login.audience")}</p>
           </div>
           <Suspense fallback={null}>
             <DemoAccounts />
           </Suspense>
           <LoginForm />
+          <p className="text-muted before:bg-line after:bg-line flex items-center gap-3 text-sm before:h-px before:flex-1 after:h-px after:flex-1">
+            {t("login.parentQuestion")}
+          </p>
           <Link
             href="/parent/connexion"
-            className="border-fill text-brand flex min-h-12 items-center justify-center border-t pt-3 text-center text-sm font-semibold"
+            className="border-line-strong text-brand flex min-h-12 items-center justify-center rounded-md border bg-white font-semibold"
           >
             {t("parent.staffLink")}
           </Link>
@@ -67,22 +65,21 @@ async function DemoAccounts() {
   await connection();
   if (!isDemoSite()) return null;
   return (
-    <section
-      aria-labelledby="demo-accounts"
-      className="border-warn-line bg-warn-soft flex flex-col gap-2 rounded-md border-2 p-4 text-sm"
-    >
-      <h2 id="demo-accounts" className="text-base font-semibold">
+    <details className="border-warn-line bg-warn-soft rounded-md border px-4 text-sm">
+      <summary className="min-h-11 cursor-pointer content-center font-semibold">
         {t("demo.accountsTitle")}
-      </h2>
-      <p>{t("demo.accountsIntro", { code: DEMO_SCHOOL.code, password: DEMO_PASSWORD })}</p>
-      <ul className="flex flex-col gap-1">
-        {DEMO_STAFF.map((s) => (
-          <li key={s.role}>
-            <span className="font-medium">{t(`demo.roles.${s.role}`)}</span> : {s.identifier}
-          </li>
-        ))}
-      </ul>
-      <p>{t("demo.parentAccount", { phone: DEMO_PARENT.phone })}</p>
-    </section>
+      </summary>
+      <div className="flex flex-col gap-2 pb-4">
+        <p>{t("demo.accountsIntro", { code: DEMO_SCHOOL.code, password: DEMO_PASSWORD })}</p>
+        <ul className="flex flex-col gap-1">
+          {DEMO_STAFF.map((s) => (
+            <li key={s.role}>
+              <span className="font-medium">{t(`demo.roles.${s.role}`)}</span> : {s.identifier}
+            </li>
+          ))}
+        </ul>
+        <p>{t("demo.parentAccount", { phone: DEMO_PARENT.phone })}</p>
+      </div>
+    </details>
   );
 }

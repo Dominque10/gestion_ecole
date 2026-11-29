@@ -27,12 +27,9 @@ export const fr = {
   },
   login: {
     title: "Connexion",
-    audience: "Direction, secrétariat, caisse et enseignants",
-    pitch: "La gestion de votre école, au même endroit.",
-    pitchDetail:
-      "Inscriptions, frais de scolarité, notes, bulletins et absences — sur ordinateur comme sur téléphone, même avec une connexion faible.",
-    pitchSchools: "Données de chaque école protégées et séparées",
-    pitchOffline: "Notes et appel possibles sans connexion",
+    welcome: "Bienvenue",
+    audience: "Connectez-vous à l'espace de votre école",
+    parentQuestion: "Vous êtes parent ?",
     schoolCode: "Code de l'école",
     schoolCodeHelp:
       "Donné par votre école. Laissez vide si vous êtes administrateur de la plateforme.",
@@ -1096,7 +1093,7 @@ export const fr = {
     sendingFailed: "L'envoi du SMS n'a pas marché. Réessayez dans un instant.",
     codeInvalid: "Code incorrect ou expiré. Vérifiez le SMS ou demandez un nouveau code.",
     locked: "Trop d'essais. Réessayez après {heure}.",
-    staffLink: "Vous êtes parent ? Entrez avec un code SMS",
+    staffLink: "Entrer avec un code SMS",
     staffSide: "Vous travaillez à l'école ? Connexion du personnel",
     childrenTitle: "Mes enfants",
     noChildren:

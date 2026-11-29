@@ -39,10 +39,7 @@ test("un parent entre avec un code reçu par SMS et voit son enfant, et seulemen
   page,
 }) => {
   await page.goto("/connexion");
-  await page
-    .getByRole("main")
-    .getByRole("link", { name: "Vous êtes parent ? Entrez avec un code SMS" })
-    .click();
+  await page.getByRole("main").getByRole("link", { name: "Entrer avec un code SMS" }).click();
   await expect(page.getByRole("heading", { name: "Espace parents" })).toBeVisible();
 
   await page.getByLabel("Votre numéro de téléphone").fill("06 777 00 01");

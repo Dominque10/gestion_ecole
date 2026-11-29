@@ -1,6 +1,6 @@
 // Site de démonstration (mise en service, Sg, décision D38) : école fictive et comptes connus, affichés
 // sur la page de connexion quand DEMO_SITE=true. Aucune école réelle : nom, élèves et numéros inventés.
-// Les numéros de téléphone n'appartiennent à personne : aucun SMS ne part (faux prestataire, H159).
+// Numéros fictifs, sans garantie qu'ils ne soient attribués à personne : aucun SMS ne part.
 
 export const DEMO_SCHOOL = {
   name: "École de démonstration Les Manguiers",

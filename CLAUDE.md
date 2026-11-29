@@ -44,7 +44,8 @@ Contraintes du terrain à garder en tête en permanence :
   - ✅ Sg – Site de démonstration (D38) : `DEMO_SITE=true` (distinct de `DEMO_MODE`, H159) ; école fictive créée par les
     fonctions métier (`src/modules/demo/`, `pnpm demo:seed [--reset|--nightly]`), service Compose `demo`
     (`COMPOSE_PROFILES=demo`) qui la remet à neuf chaque nuit ; comptes affichés sur `/connexion`, code parent à l'écran ;
-    guide chapitre 8 ; hypothèses H159 à H163 validées (D39)
+    guide chapitre 8 ; Va : n'efface rien si une autre école existe (`assertDemoDatabase`) ; H161, H162 validées (D39),
+    H159, H160, H163 corrigées, à revalider
 - Phase 4 – Parents et pilote : **terminée, jalon technique validé le 2026-11-23 (D29)** ; bilan d'une école pilote et test « parent sans aide » à faire dès qu'une école est disponible. Plan réalisé : `docs/plan-phase-4.md` (D20), sous-étapes 4a → 4g
   - ✅ 4a – Connexion des parents par code SMS (`src/server/auth/parent.ts`, pages `/parent`), sélecteur d'enfant
     toutes écoles confondues, règles RLS « parent » ; hypothèses H107 à H110 validées (D21)

@@ -127,10 +127,21 @@ jobs:
           curl -skf https://localhost/api/v1/health | grep -q '"status":"ok"'
       - name: "Site de démonstration : refus hors démonstration, école fictive créée, comptes affichés"
         run: |
-          # Installation ordinaire (DEMO_SITE absent) : le service demo refuse d'effacer quoi que ce soit.
-          ! $COMPOSE run --rm -T demo node --import tsx --conditions=react-server scripts/demo-seed.mts --reset
-          test "$($COMPOSE exec -T db psql -U postgres -d gestion_scolaire -Atc "select count(*) from schools where code = 'verif'")" = 1
+          seed="node --import tsx --conditions=react-server scripts/demo-seed.mts"
+          schools() { $COMPOSE exec -T db psql -U postgres -d gestion_scolaire -Atc "select count(*) from schools where code = 'verif'"; }
+          # Installation ordinaire, puis DEMO_SITE=true par erreur à côté d'une autre école : rien n'est effacé.
+          for site in false true; do
+            for mode in "" "--reset" "--nightly"; do
+              if DEMO_SITE=$site timeout 120 $COMPOSE run --rm -T demo $seed $mode; then
+                echo "La commande aurait dû refuser (DEMO_SITE=$site, $mode)"; exit 1
+              fi
+              test "$(schools)" = 1
+            done
+          done
+          # Base neuve : l'école fictive se crée.
+          $COMPOSE down -v
           export DEMO_SITE=true
+          $COMPOSE up -d
           $COMPOSE up -d app demo
           for i in $(seq 1 60); do $COMPOSE logs demo | grep -q "Démonstration prête" && break; sleep 5; done
           $COMPOSE logs demo

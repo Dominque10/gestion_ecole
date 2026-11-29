@@ -55,6 +55,37 @@ async function admin<T extends pg.QueryResultRow>(text: string, values: unknown[
   }
 }
 
+/** Compte technique créé par `seedDemo` : preuve que la base est bien celle d'une démonstration. */
+const MARKER_EMAIL = "plateforme-demo@systeme.invalid";
+
+type Query = (text: string, values?: unknown[]) => Promise<{ rows: { ok: boolean }[] }>;
+
+/**
+ * Refus si la base contient autre chose que la démonstration : une école quelconque, ou une école de
+ * code « demo » que ce script n'a pas créée. Un réglage DEMO_SITE=true par erreur sur le serveur
+ * d'une vraie école n'efface donc rien.
+ */
+async function assertOnlyDemoData(query: Query): Promise<void> {
+  const { rows } = await query(
+    `select not exists (select 1 from schools where code <> $1 or name <> $2)
+       and (not exists (select 1 from schools)
+            or exists (select 1 from users where email = $3 and is_superadmin)) as ok`,
+    [DEMO_SCHOOL.code, DEMO_SCHOOL.name, MARKER_EMAIL],
+  );
+  if (!rows[0].ok) {
+    throw new DemoRefused(
+      "Refus : cette base contient une école qui n'est pas celle de la démonstration. Rien n'a été " +
+        "effacé. Si c'est le serveur d'une vraie école, remettre DEMO_SITE=false tout de suite.",
+    );
+  }
+}
+
+/** À appeler avant tout : réglages et contenu de la base. */
+export async function assertDemoDatabase(env: Env = process.env): Promise<void> {
+  assertDemoSite(env);
+  await assertOnlyDemoData((text, values) => admin<{ ok: boolean }>(text, values));
+}
+
 /** L'école de démonstration existe-t-elle déjà ? */
 export async function demoSchoolExists(): Promise<boolean> {
   const { rows } = await admin("select 1 from schools where code = $1", [DEMO_SCHOOL.code]);
@@ -74,6 +105,9 @@ export async function wipeDemo(env: Env = process.env): Promise<void> {
   await client.connect();
   try {
     await client.query("begin");
+    // Verrou : aucune école ne peut être créée entre la vérification et l'effacement.
+    await client.query("lock table schools in access exclusive mode");
+    await assertOnlyDemoData((text, values) => client.query<{ ok: boolean }>(text, values));
     // TRUNCATE : seul moyen d'effacer les paiements (ajout seul, déclencheurs) ; voulu ici.
     await client.query(`truncate ${rows.map((r) => `"${r.tablename}"`).join(", ")} cascade`);
     await client.query("delete from users where not is_superadmin");
@@ -272,6 +306,9 @@ export async function seedDemo(
   options: { today?: string; env?: Env; log?: (line: string) => void } = {},
 ): Promise<DemoSummary> {
   assertDemoSite(options.env);
+  if ((await admin("select 1 from schools limit 1")).rows.length > 0) {
+    throw new DemoRefused("Refus : la base contient déjà une école (remise à neuf : --reset).");
+  }
   const log = options.log ?? (() => undefined);
   const today = options.today ?? todayInBrazzaville();
   const rand = random(20261126);
@@ -282,7 +319,7 @@ export async function seedDemo(
     await admin<{ id: string }>(
       `insert into users (name, email, is_superadmin) values ('Plateforme (démonstration)', $1, true)
        on conflict (email) do update set is_superadmin = true returning id`,
-      ["plateforme-demo@systeme.invalid"],
+      [MARKER_EMAIL],
     )
   ).rows[0].id;
   const superadmin: Principal = { userId: platform, schoolId: null, roles: [], isSuperadmin: true };
@@ -495,9 +532,11 @@ export async function seedDemo(
       paymentCount++;
     }
   }
-  const summary = await getDaySummary(as(morningCashier, ["accountant"]), today);
+  // Jour réel : un paiement est toujours daté du moment où il est saisi, quel que soit `today`.
+  const cashDay = todayInBrazzaville();
+  const summary = await getDaySummary(as(morningCashier, ["accountant"]), cashDay);
   await closeCash(as(morningCashier, ["accountant"]), {
-    day: today,
+    day: cashDay,
     countedCash: summary.cashTotal,
     note: "Caisse de démonstration",
   });
@@ -554,7 +593,7 @@ export async function seedDemo(
     const classId = classIds.get(c.name)!;
     const pupils = roster.get(c.name)!;
     for (const p of periods.filter((p) => p.start <= refDay)) {
-      const closed = p.position === 1 || p.end < refDay;
+      const closed = p.position === 1 || p.end < today;
       const tests = closed
         ? [
             {

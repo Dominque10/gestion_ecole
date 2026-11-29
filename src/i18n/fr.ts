@@ -17,6 +17,8 @@ export const fr = {
       teacher: "Enseignant",
     },
     parentAccount: "Espace parents : numéro {phone} (le code s'affiche à l'écran)",
+    parentNoCode:
+      "Démonstration : aucun code à afficher. Utilisez le numéro indiqué sur la page de connexion du personnel ; s'il est bloqué, réessayez dans 15 minutes.",
     parentCode: "Démonstration : aucun SMS n'est envoyé. Votre code est {code}.",
   },
   home: {

@@ -3,7 +3,7 @@
 //   pnpm demo:seed --reset      efface tout (sauf les super-administrateurs) et la recrée
 //   pnpm demo:seed --nightly    service « demo » : crée si besoin, puis remise à neuf chaque nuit
 //                               à DEMO_RESET_TIME (03:30, heure de Brazzaville, par défaut)
-// Refuse de tourner sans DEMO_SITE=true et DEMO_MODE=true : jamais sur l'installation d'une vraie école.
+// Refuse de tourner sans DEMO_SITE=true et DEMO_MODE=true, ou si la base contient une autre école.
 import { existsSync } from "node:fs";
 import { readdir, rm } from "node:fs/promises";
 import path from "node:path";
@@ -11,7 +11,7 @@ import { parseArgs } from "node:util";
 
 if (existsSync(".env")) process.loadEnvFile(".env");
 
-const { assertDemoSite, DemoRefused, demoSchoolExists, seedDemo, wipeDemo } =
+const { assertDemoDatabase, DemoRefused, demoSchoolExists, seedDemo, wipeDemo } =
   await import("../src/modules/demo/seed.ts");
 const { closeDb } = await import("../src/server/db/client.ts");
 const { closeJobQueue } = await import("../src/server/jobs.ts");
@@ -66,7 +66,7 @@ function msUntil(time: string, now = new Date()): number {
 }
 
 try {
-  assertDemoSite();
+  await assertDemoDatabase();
   if (values.nightly) {
     const time = process.env.DEMO_RESET_TIME || "03:30";
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))

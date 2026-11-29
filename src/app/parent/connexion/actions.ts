@@ -4,10 +4,9 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { t } from "@/i18n";
 import { formatTime } from "@/lib/dates";
-import { requestParentCode, verifyParentCode } from "@/server/auth/parent";
+import { requestCode } from "@/modules/demo/parent-code";
+import { verifyParentCode } from "@/server/auth/parent";
 import { setSessionCookie } from "@/server/auth/session";
-import { isDemoSite } from "@/server/env";
-import { FakeSmsProvider } from "@/server/sms";
 
 export type ParentLoginState = {
   step: "phone" | "code";
@@ -21,9 +20,7 @@ export async function requestCodeAction(
   formData: FormData,
 ): Promise<ParentLoginState> {
   const phone = String(formData.get("telephone") ?? "").slice(0, 30);
-  // Site de démonstration : le code n'est pas envoyé mais affiché (faux prestataire, décision D38).
-  const demo = isDemoSite() ? new FakeSmsProvider() : undefined;
-  const result = await requestParentCode(phone, demo);
+  const { result, shownCode, demo } = await requestCode(phone);
   if (!result.ok) {
     return {
       step: "phone",
@@ -32,8 +29,9 @@ export async function requestCodeAction(
       error: t(result.reason === "phone" ? "parent.phoneInvalid" : "parent.sendingFailed"),
     };
   }
-  const demoCode = demo?.sent[0]?.body.match(/\d{6}/)?.[0];
-  const message = demoCode ? t("demo.parentCode", { code: demoCode }) : t("parent.codeSent");
+  const message = shownCode
+    ? t("demo.parentCode", { code: shownCode })
+    : t(demo ? "demo.parentNoCode" : "parent.codeSent");
   return { step: "code", phone, message, error: null };
 }
 

@@ -29,6 +29,7 @@ export async function requestParentCode(
   rawPhone: string,
   provider: SmsProvider = getSmsProvider(),
   now = new Date(),
+  resendMs = CODE_RESEND_MS,
 ): Promise<CodeRequestResult> {
   const phone = normalizePhone(rawPhone);
   if (!phone) return { ok: false, reason: "phone" };
@@ -42,7 +43,7 @@ export async function requestParentCode(
     const [user] = await tx.select().from(users).where(eq(users.phone, phone)).for("update");
     if (!user || user.status !== "active") return null;
     if (user.lockedUntil && user.lockedUntil > now) return null;
-    if (user.otpSentAt && now.getTime() - user.otpSentAt.getTime() < CODE_RESEND_MS) return null;
+    if (user.otpSentAt && now.getTime() - user.otpSentAt.getTime() < resendMs) return null;
     const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
     await tx
       .update(users)

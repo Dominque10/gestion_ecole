@@ -1,5 +1,9 @@
 // Mise en service, Sg — site de démonstration : refus hors site de démonstration, école fictive complète
 // créée par les fonctions métier, remise à neuf (sauf super-administrateurs), connexion des comptes.
+import { spawnSync } from "node:child_process";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { DEMO_PARENT, DEMO_PASSWORD, DEMO_SCHOOL, DEMO_STAFF } from "@/modules/demo/accounts";
 import {
@@ -9,7 +13,9 @@ import {
   wipeDemo,
   type DemoSummary,
 } from "@/modules/demo/seed";
+import { requestCode } from "@/modules/demo/parent-code";
 import { login } from "@/server/auth/core";
+import { verifyParentCode } from "@/server/auth/parent";
 import { closeDb } from "@/server/db/client";
 import { closeJobQueue } from "@/server/jobs";
 import { adminQuery, createSuperadmin, resetDatabase } from "./helpers";
@@ -125,11 +131,65 @@ describe("École de démonstration", () => {
   });
 });
 
+describe("Code du parent à l'écran", () => {
+  it("deux visiteurs de suite, sans attendre une minute", async () => {
+    const first = await requestCode(DEMO_PARENT.phone, SITE);
+    const second = await requestCode(DEMO_PARENT.phone, SITE);
+    expect(first.shownCode).toMatch(/^\d{6}$/);
+    expect(second.shownCode).toMatch(/^\d{6}$/);
+    expect((await verifyParentCode(DEMO_PARENT.phone, second.shownCode!)).ok).toBe(true);
+  });
+
+  it("jamais pour un autre numéro, ni hors site de démonstration", async () => {
+    expect((await requestCode("06 000 10 01", SITE)).shownCode).toBeUndefined();
+    // Le code existe bien (numéro connu), mais il n'est pas montré.
+    expect(
+      await count(
+        "select count(*) n from users where phone = '+242060001001' and otp_hash is not null",
+      ),
+    ).toBe(1);
+    expect((await requestCode(DEMO_PARENT.phone, { DEMO_MODE: "true" })).shownCode).toBeUndefined();
+  });
+});
+
 describe("Remise à neuf", () => {
-  it("efface tout sauf les super-administrateurs, puis recrée la même école", async () => {
-    await adminQuery(
-      "insert into schools (name, code, matricule_prefix) values ('Autre', 'AUTRE', 'AUT')",
+  const script = (...args: string[]) =>
+    spawnSync(
+      process.execPath,
+      ["--import", "tsx", "--conditions=react-server", "scripts/demo-seed.mts", ...args],
+      {
+        encoding: "utf8",
+        timeout: 60_000,
+        env: {
+          ...process.env,
+          ...SITE,
+          STORAGE_DIR: mkdtempSync(path.join(tmpdir(), "demo-")),
+        } as NodeJS.ProcessEnv,
+      },
     );
+
+  it("n'efface rien si une autre école existe", async () => {
+    await adminQuery(
+      "insert into schools (name, code, matricule_prefix) values ('Vraie', 'vraie', 'VRA')",
+    );
+    await expect(wipeDemo(SITE)).rejects.toBeInstanceOf(DemoRefused);
+    expect(await count("select count(*) n from schools")).toBe(2);
+    expect(await count("select count(*) n from payments")).toBe(summary.payments);
+    await adminQuery("delete from schools where code = 'vraie'");
+  });
+
+  it("n'efface pas une école de code « demo » que le script n'a pas créée", async () => {
+    await adminQuery("update schools set name = 'Vraie école' where code = 'demo'");
+    await expect(wipeDemo(SITE)).rejects.toBeInstanceOf(DemoRefused);
+    await adminQuery("update schools set name = $1 where code = 'demo'", [DEMO_SCHOOL.name]);
+    const marker = "plateforme-demo@systeme.invalid";
+    await adminQuery("update users set is_superadmin = false where email = $1", [marker]);
+    await expect(wipeDemo(SITE)).rejects.toBeInstanceOf(DemoRefused);
+    await adminQuery("update users set is_superadmin = true where email = $1", [marker]);
+    expect(await count("select count(*) n from payments")).toBe(summary.payments);
+  });
+
+  it("efface tout sauf les super-administrateurs, puis recrée la même école", async () => {
     await wipeDemo(SITE);
     expect(await count("select count(*) n from schools")).toBe(0);
     expect(await count("select count(*) n from payments")).toBe(0);
@@ -138,4 +198,23 @@ describe("Remise à neuf", () => {
     const again = await seedDemo({ today: TODAY, env: SITE });
     expect(again).toMatchObject({ students: 146, payments: summary.payments });
   }, 300_000);
+
+  it("vacances (août) : l'année qui vient de finir, trois trimestres publiés (H163)", async () => {
+    await wipeDemo(SITE);
+    const holidays = await seedDemo({ today: "2026-08-15", env: SITE });
+    expect(holidays).toMatchObject({ yearLabel: "2025-2026", publishedBulletins: 146 * 3 });
+  }, 300_000);
+
+  it("vraie école avec DEMO_SITE=true : la commande n'efface rien, dans ses trois modes", async () => {
+    await resetDatabase();
+    await adminQuery(
+      "insert into schools (name, code, matricule_prefix) values ('Vraie', 'vraie', 'VRA')",
+    );
+    for (const args of [[], ["--reset"], ["--nightly"]]) {
+      const run = script(...args);
+      expect(run.status, run.stderr).toBe(1);
+      expect(run.stderr).toContain("Rien n'a été effacé");
+    }
+    expect(await count("select count(*) n from schools where code = 'vraie'")).toBe(1);
+  }, 200_000);
 });

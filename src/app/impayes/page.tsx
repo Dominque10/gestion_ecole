@@ -16,11 +16,8 @@ type Props = Pick<PageProps<"/impayes">, "searchParams">;
 
 export default function ArrearsPage({ searchParams }: Props) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-6">
-      <Link href="/accueil" className="text-blue-800 underline">
-        {t("nav.home")}
-      </Link>
-      <h1 className="text-2xl font-semibold">{t("arrears.title")}</h1>
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-5 lg:max-w-4xl lg:p-8">
+      <h1 className="text-2xl font-bold lg:text-[28px]">{t("arrears.title")}</h1>
       <p>{t("arrears.intro")}</p>
       <Suspense fallback={<p>{t("session.loading")}</p>}>
         <Content searchParams={searchParams} />
@@ -48,7 +45,7 @@ async function Content({ searchParams }: Props) {
 
   return (
     <>
-      <form method="get" className="flex flex-col gap-3 rounded-md bg-zinc-100 p-4">
+      <form method="get" className="bg-fill flex flex-col gap-3 rounded-md p-4">
         <label htmlFor="arrears-year" className="font-medium">
           {t("arrears.year")}
         </label>
@@ -86,7 +83,7 @@ async function Content({ searchParams }: Props) {
         )}
         <button
           type="submit"
-          className="h-12 rounded-md border border-zinc-400 bg-white font-medium"
+          className="border-line-strong h-12 rounded-md border bg-white font-medium"
         >
           {t("arrears.show")}
         </button>
@@ -104,7 +101,7 @@ async function Content({ searchParams }: Props) {
             {AGE_BUCKETS.map((bucket) => {
               const inBucket = rows.filter((r) => r.bucket === bucket);
               return (
-                <li key={bucket} className="rounded-md bg-zinc-100 p-2">
+                <li key={bucket} className="bg-fill rounded-md p-2">
                   {t("arrears.bucketLine", {
                     tranche: t(`arrears.buckets.${bucket}`),
                     montant: formatXAF(inBucket.reduce((s, r) => s + r.overdue, 0)),
@@ -114,19 +111,19 @@ async function Content({ searchParams }: Props) {
               );
             })}
           </ul>
-          <ul className="flex flex-col divide-y divide-zinc-200 rounded-md border border-zinc-300">
+          <ul className="divide-line border-line flex flex-col divide-y rounded-md border bg-white">
             {rows.map((r) => (
               <li key={r.enrollmentId} className="flex flex-col gap-1 p-3">
                 <span className="flex flex-wrap justify-between gap-2">
                   <Link
                     href={`/eleves/${r.studentId}`}
-                    className="font-medium text-blue-800 underline"
+                    className="text-brand font-medium underline"
                   >
                     {r.studentName}
                   </Link>
                   <span className="font-semibold">{formatXAF(r.overdue)}</span>
                 </span>
-                <span className="text-sm text-zinc-600">
+                <span className="text-muted text-sm">
                   {t("arrears.rowLine", {
                     matricule: r.matricule,
                     classe: r.className ?? r.levelName,
@@ -136,7 +133,7 @@ async function Content({ searchParams }: Props) {
                   {t("arrears.late", { n: r.daysLate, date: formatDay(r.oldestDueDate) })}
                 </span>
                 {r.guardianPhone && (
-                  <a href={`tel:${r.guardianPhone}`} className="text-sm text-blue-800 underline">
+                  <a href={`tel:${r.guardianPhone}`} className="text-brand text-sm underline">
                     {t("arrears.call", { tel: r.guardianPhone })}
                   </a>
                 )}

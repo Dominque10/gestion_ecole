@@ -46,7 +46,7 @@ export function NotificationSettingsForm({ settings }: { settings: NotificationS
           aria-describedby="notif-cap-help"
           className={inputClass}
         />
-        <p id="notif-cap-help" className="text-sm text-zinc-600">
+        <p id="notif-cap-help" className="text-muted text-sm">
           {t("notifications.capHelp")}
         </p>
       </div>
@@ -66,7 +66,7 @@ export function NotificationSettingsForm({ settings }: { settings: NotificationS
               aria-describedby={`tpl-${kind}-help`}
               className={`${inputClass} h-auto py-2`}
             />
-            <p id={`tpl-${kind}-help`} className="text-sm text-zinc-600">
+            <p id={`tpl-${kind}-help`} className="text-muted text-sm">
               {t("notifications.fields", {
                 champs: PLACEHOLDERS[kind].map((p) => `{${p}}`).join(", "),
               })}

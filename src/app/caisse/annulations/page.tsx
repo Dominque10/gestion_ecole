@@ -14,10 +14,7 @@ type Props = Pick<PageProps<"/caisse/annulations">, "searchParams">;
 
 export default function CancellationsPage({ searchParams }: Props) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-6">
-      <Link href="/accueil" className="text-blue-800 underline">
-        {t("nav.home")}
-      </Link>
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-5 lg:max-w-4xl lg:p-8">
       <Suspense fallback={<p>{t("session.loading")}</p>}>
         <Content searchParams={searchParams} />
       </Suspense>
@@ -31,9 +28,11 @@ async function Content({ searchParams }: Props) {
   const pending = await listPendingCancellations(principal);
   return (
     <>
-      <h1 className="text-2xl font-semibold">{t("cash.pendingTitle", { n: pending.length })}</h1>
+      <h1 className="text-2xl font-bold lg:text-[28px]">
+        {t("cash.pendingTitle", { n: pending.length })}
+      </h1>
       {(decision === "validee" || decision === "refusee") && (
-        <p role="status" className="rounded-md bg-green-50 p-3 text-green-900">
+        <p role="status" className="bg-ok-soft text-ok rounded-md p-3">
           {decision === "validee" ? t("cash.approved") : t("cash.rejected")}
         </p>
       )}
@@ -42,7 +41,10 @@ async function Content({ searchParams }: Props) {
       ) : (
         <ul className="flex flex-col gap-4">
           {pending.map((p) => (
-            <li key={p.id} className="flex flex-col gap-3 rounded-md border border-zinc-300 p-4">
+            <li
+              key={p.id}
+              className="border-line flex flex-col gap-3 rounded-md border bg-white p-4"
+            >
               <p className="font-semibold">
                 {t("cash.pendingLine", {
                   numero: p.receiptNumber,
@@ -57,7 +59,7 @@ async function Content({ searchParams }: Props) {
                   date: formatDateTime(p.requestedAt),
                 })}
               </p>
-              <Link href={`/caisse/recus/${p.paymentId}`} className="text-blue-800 underline">
+              <Link href={`/caisse/recus/${p.paymentId}`} className="text-brand underline">
                 {t("finance.seeReceipt")}
               </Link>
               <DecideCancellationForm cancellationId={p.id} />

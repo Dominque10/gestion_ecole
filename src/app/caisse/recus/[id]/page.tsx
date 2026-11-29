@@ -32,18 +32,18 @@ async function Content({ params, searchParams }: Props) {
   const r = await getReceipt(principal, id);
   return (
     <>
-      <article className="flex flex-col gap-2 rounded-md border border-zinc-400 p-4 font-mono text-sm print:border-0">
+      <article className="border-line-strong flex flex-col gap-2 rounded-md border bg-white p-4 font-mono text-sm print:border-0">
         <header className="flex flex-col items-center gap-1 text-center">
           <p className="text-base font-bold">{r.school.name}</p>
           {r.school.address && <p>{r.school.address}</p>}
           {r.school.phone && <p>{r.school.phone}</p>}
         </header>
-        <hr className="border-dashed border-zinc-400" />
+        <hr className="border-line-strong border-dashed" />
         <h1 className="text-center text-base font-bold">
           {t("receipt.number", { numero: r.receiptNumber })}
         </h1>
         {r.reversed && (
-          <p className="text-center text-lg font-bold text-red-800">{t("receipt.cancelled")}</p>
+          <p className="text-danger text-center text-lg font-bold">{t("receipt.cancelled")}</p>
         )}
         <p>{t("receipt.date", { date: formatDateTime(r.paidAt) })}</p>
         <p>{t("receipt.student", { nom: r.student.name, matricule: r.student.matricule })}</p>
@@ -52,7 +52,7 @@ async function Content({ params, searchParams }: Props) {
             ? t("receipt.classLine", { classe: r.student.className, annee: r.student.year })
             : t("receipt.levelLine", { niveau: r.student.level, annee: r.student.year })}
         </p>
-        <hr className="border-dashed border-zinc-400" />
+        <hr className="border-line-strong border-dashed" />
         <p className="text-base font-bold">
           {t("receipt.amount", { montant: formatXAF(r.amount) })}
         </p>
@@ -67,12 +67,12 @@ async function Content({ params, searchParams }: Props) {
             </li>
           ))}
         </ul>
-        <hr className="border-dashed border-zinc-400" />
+        <hr className="border-line-strong border-dashed" />
         <p>{t("receipt.remaining", { montant: formatXAF(r.remainingAfter) })}</p>
         <p>{t("receipt.cashier", { nom: r.cashierName })}</p>
       </article>
       {autoValidated && (
-        <p role="status" className="rounded-md bg-green-50 p-3 text-green-900 print:hidden">
+        <p role="status" className="bg-ok-soft text-ok rounded-md p-3 print:hidden">
           {t("receipt.autoValidated")}
         </p>
       )}
@@ -90,7 +90,7 @@ async function Content({ params, searchParams }: Props) {
         {can(principal, "payments:collect") && (
           <Link
             href="/caisse"
-            className="flex h-12 items-center justify-center rounded-md border border-zinc-400 font-medium"
+            className="border-line-strong flex h-12 items-center justify-center rounded-md border bg-white font-medium"
           >
             {t("receipt.newPayment")}
           </Link>

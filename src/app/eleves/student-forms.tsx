@@ -64,7 +64,7 @@ function IdentityFields({
           ))}
         </div>
         {e.sex && (
-          <p id="sex-error" className="text-sm text-red-800">
+          <p id="sex-error" className="text-danger text-sm">
             {e.sex}
           </p>
         )}
@@ -161,7 +161,7 @@ export function CreateStudentForm() {
         <legend className="mb-1 text-lg font-semibold">{t("students.identityTitle")}</legend>
         <IdentityFields v={v} e={state.fieldErrors} />
       </fieldset>
-      <fieldset className="flex flex-col gap-5 rounded-md border border-zinc-300 p-4">
+      <fieldset className="border-line flex flex-col gap-5 rounded-md border bg-white p-4">
         <legend className="px-1 text-lg font-semibold">{t("students.guardianTitle")}</legend>
         <GuardianFields v={v} e={state.fieldErrors} prefix="guardian" />
       </fieldset>
@@ -217,17 +217,17 @@ export function GuardianItem({
         <span className="font-medium">
           {guardian.fullName}
           {guardian.relationship && (
-            <span className="font-normal text-zinc-600"> · {guardian.relationship}</span>
+            <span className="text-muted font-normal"> · {guardian.relationship}</span>
           )}
         </span>
         {guardian.isPrimary && (
-          <span className="rounded bg-blue-100 px-2 py-0.5 text-sm font-medium text-blue-900">
+          <span className="bg-brand-soft text-brand rounded-full px-2.5 py-0.5 text-sm font-medium">
             {t("students.primary")}
           </span>
         )}
       </div>
       <p className="text-sm">
-        <a href={`tel:${guardian.phone}`} className="text-blue-800 underline">
+        <a href={`tel:${guardian.phone}`} className="text-brand underline">
           {guardian.phone}
         </a>
         {guardian.otherPhone && ` · ${guardian.otherPhone}`}
@@ -240,7 +240,7 @@ export function GuardianItem({
               <input type="hidden" name="guardianId" value={guardian.id} />
               <button
                 type="submit"
-                className="h-11 rounded-md border border-zinc-400 px-3 text-sm font-medium"
+                className="border-line-strong h-11 rounded-md border bg-white px-3 text-sm font-medium"
               >
                 {t("students.makePrimary")}
               </button>
@@ -257,7 +257,7 @@ export function GuardianItem({
             <input type="hidden" name="guardianId" value={guardian.id} />
             <button
               type="submit"
-              className="h-11 rounded-md border border-red-700 px-3 text-sm font-medium text-red-800"
+              className="border-danger-line text-danger h-11 rounded-md border bg-white px-3 text-sm font-medium"
             >
               {t("students.removeGuardian")}
             </button>
@@ -325,7 +325,7 @@ export function DeleteDocumentButton({ documentId }: { documentId: string }) {
       <input type="hidden" name="documentId" value={documentId} />
       <button
         type="submit"
-        className="h-11 rounded-md border border-red-700 px-3 text-sm font-medium text-red-800"
+        className="border-danger-line text-danger h-11 rounded-md border bg-white px-3 text-sm font-medium"
       >
         {t("students.documentDelete")}
       </button>

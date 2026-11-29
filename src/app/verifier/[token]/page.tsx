@@ -14,7 +14,7 @@ type Props = Pick<PageProps<"/verifier/[token]">, "params">;
 export default function VerifyPage({ params }: Props) {
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 p-6">
-      <h1 className="text-2xl font-semibold">{t("verify.title")}</h1>
+      <h1 className="text-2xl font-bold lg:text-[28px]">{t("verify.title")}</h1>
       <Suspense fallback={<p>{t("session.loading")}</p>}>
         <Content params={params} />
       </Suspense>
@@ -28,8 +28,8 @@ async function Content({ params }: Props) {
   const receipt = await checkReceipt(token);
   if (!receipt) {
     return (
-      <section className="flex flex-col gap-2 rounded-md border-2 border-red-700 p-4">
-        <p className="text-xl font-bold text-red-800">{t("verify.invalid")}</p>
+      <section className="border-danger-line flex flex-col gap-2 rounded-md border-2 bg-white p-4">
+        <p className="text-danger text-xl font-bold">{t("verify.invalid")}</p>
         <p>{t("verify.invalidHelp")}</p>
       </section>
     );
@@ -37,10 +37,10 @@ async function Content({ params }: Props) {
   return (
     <section
       className={`flex flex-col gap-2 rounded-md border-2 p-4 ${
-        receipt.reversed ? "border-red-700" : "border-green-700"
+        receipt.reversed ? "border-danger-line" : "border-ok"
       }`}
     >
-      <p className={`text-xl font-bold ${receipt.reversed ? "text-red-800" : "text-green-800"}`}>
+      <p className={`text-xl font-bold ${receipt.reversed ? "text-danger" : "text-ok"}`}>
         {receipt.reversed ? t("verify.cancelled") : t("verify.valid")}
       </p>
       {receipt.reversed && <p>{t("verify.cancelledHelp")}</p>}
@@ -48,7 +48,7 @@ async function Content({ params }: Props) {
       <p>{t("verify.number", { numero: receipt.receiptNumber })}</p>
       <p>{t("verify.date", { date: formatDateTime(receipt.paidAt) })}</p>
       <p className="font-semibold">{t("verify.amount", { montant: formatXAF(receipt.amount) })}</p>
-      <p className="text-sm text-zinc-600">{t("verify.privacy")}</p>
+      <p className="text-muted text-sm">{t("verify.privacy")}</p>
     </section>
   );
 }

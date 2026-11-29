@@ -143,11 +143,9 @@ export function GradeGrid({
       className="flex flex-col gap-4"
       noValidate
     >
-      {!readOnly && <p className="text-sm text-zinc-700">{t("grading.help")}</p>}
-      <p className="text-sm text-zinc-600">
-        {t("grading.count", { n: filled, total: rows.length })}
-      </p>
-      <ol className="flex flex-col divide-y divide-zinc-200 rounded-md border border-zinc-300">
+      {!readOnly && <p className="text-muted text-sm">{t("grading.help")}</p>}
+      <p className="text-muted text-sm">{t("grading.count", { n: filled, total: rows.length })}</p>
+      <ol className="divide-line border-line flex flex-col divide-y rounded-md border bg-white">
         {rows.map((row) => {
           const id = row.enrollmentId;
           const cell = cells.get(id);
@@ -160,15 +158,13 @@ export function GradeGrid({
           return (
             <li
               key={id}
-              className={`flex flex-col gap-2 px-3 py-2 ${cell && cell.state !== "pending" ? "bg-amber-50" : ""}`}
+              className={`flex flex-col gap-2 px-3 py-2 ${cell && cell.state !== "pending" ? "bg-warn-soft" : ""}`}
             >
               <div className="flex items-center gap-3">
                 <label htmlFor={`grade-${id}`} className="flex-1">
                   <span className="font-medium">{row.name}</span>
                   {!row.editable && (
-                    <span className="block text-sm text-zinc-600">
-                      {t("grading.formerStudent")}
-                    </span>
+                    <span className="text-muted block text-sm">{t("grading.formerStudent")}</span>
                   )}
                 </label>
                 <input
@@ -195,7 +191,7 @@ export function GradeGrid({
                   aria-invalid={problem ? true : undefined}
                   aria-describedby={problem || cell ? noteId : undefined}
                   className={`h-12 w-20 rounded-md border px-2 text-center text-lg ${
-                    problem ? "border-red-700" : "border-zinc-400"
+                    problem ? "border-danger-line" : "border-line-strong"
                   }`}
                 />
               </div>
@@ -214,7 +210,7 @@ export function GradeGrid({
                         )}
                         onClick={() => update(id, active ? "" : kind === "absent" ? "a" : "d")}
                         className={`h-10 rounded-md border px-3 text-sm ${
-                          active ? "border-blue-700 bg-blue-700 text-white" : "border-zinc-400"
+                          active ? "border-brand bg-brand text-white" : "border-line-strong"
                         }`}
                       >
                         {t(kind === "absent" ? "grading.absent" : "grading.excused")}
@@ -230,12 +226,12 @@ export function GradeGrid({
       </ol>
       {message && <FormMessage status={message.status} message={message.text} />}
       {!readOnly && (
-        <div className="sticky bottom-0 flex flex-col gap-2 bg-white py-2">
-          {dirty && <p className="text-sm text-amber-800">{t("grading.unsaved")}</p>}
+        <div className="sticky bottom-16 flex flex-col gap-2 bg-white py-2 lg:bottom-0">
+          {dirty && <p className="text-warn text-sm">{t("grading.unsaved")}</p>}
           <button
             type="submit"
             disabled={pending}
-            className="h-12 rounded-md bg-blue-700 px-4 text-base font-semibold text-white disabled:opacity-60"
+            className="bg-brand h-12 rounded-md px-4 text-base font-semibold text-white disabled:opacity-60"
           >
             {pending ? t("grading.savingGrades") : t("grading.saveGrades")}
           </button>
@@ -261,7 +257,7 @@ function CellNote({
   const db = offlineDb();
   if (problem) {
     return (
-      <p id={id} className="text-sm text-red-800">
+      <p id={id} className="text-danger text-sm">
         {t(`grading.problems.${problem}`)}
       </p>
     );
@@ -269,14 +265,14 @@ function CellNote({
   if (!cell) return null;
   if (cell.state === "pending") {
     return (
-      <p id={id} className="text-sm text-amber-800">
+      <p id={id} className="text-warn text-sm">
         {t("offline.cellPending")}
       </p>
     );
   }
   return (
     <div id={id} className="flex flex-col gap-2 text-sm">
-      <p className="text-red-800">
+      <p className="text-danger">
         {cell.state === "conflict"
           ? t("offline.cellConflict", {
               mienne: display(cell.value),
@@ -289,7 +285,7 @@ function CellNote({
           <button
             type="button"
             onClick={() => void keepMine(db, cell).then(() => requestSync(cell.owner))}
-            className="h-10 rounded-md border border-blue-700 px-3 font-medium text-blue-800"
+            className="border-brand text-brand h-10 rounded-md border bg-white px-3 font-medium"
           >
             {t("offline.keepMine", { valeur: display(cell.value) })}
           </button>
@@ -297,7 +293,7 @@ function CellNote({
         <button
           type="button"
           onClick={() => void discardCell(db, cell)}
-          className="h-10 rounded-md border border-zinc-400 px-3"
+          className="border-line-strong h-10 rounded-md border bg-white px-3"
         >
           {cell.state === "conflict"
             ? t("offline.keepCurrent", { valeur: display(cell.current) })

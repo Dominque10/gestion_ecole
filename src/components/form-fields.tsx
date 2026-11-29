@@ -31,12 +31,12 @@ export function Field({ name, label, help, error, id = name, ...input }: FieldPr
         {...input}
       />
       {help && (
-        <p id={`${id}-help`} className="text-sm text-zinc-600">
+        <p id={`${id}-help`} className="text-muted text-sm">
           {help}
         </p>
       )}
       {error && (
-        <p id={`${id}-error`} className="text-sm text-red-800">
+        <p id={`${id}-error`} className="text-danger text-sm">
           {error}
         </p>
       )}
@@ -53,9 +53,9 @@ export function SubmitButton({
 }) {
   const { pending } = useFormStatus();
   const styles = {
-    primary: "bg-blue-700 text-white",
-    secondary: "border border-zinc-400",
-    danger: "border border-red-700 text-red-800",
+    primary: "bg-brand text-white",
+    secondary: "border border-line-strong bg-white",
+    danger: "border border-danger-line bg-white text-danger",
   }[variant];
   return (
     <button
@@ -75,7 +75,7 @@ export function FormMessage({ status, message }: { status: string; message: stri
   return (
     <p
       role={isError ? "alert" : "status"}
-      className={`rounded-md p-3 ${isError ? "bg-red-50 text-red-800" : "bg-green-50 text-green-900"}`}
+      className={`rounded-md p-3 ${isError ? "bg-danger-soft text-danger" : "bg-ok-soft text-ok"}`}
     >
       {message}
     </p>

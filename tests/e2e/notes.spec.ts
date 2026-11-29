@@ -16,9 +16,12 @@ test("l'enseignant crée un devoir et saisit les notes au clavier ; une note inv
   await page.getByRole("button", { name: "Se connecter" }).click();
   await expect(page).toHaveURL(/\/accueil$/);
 
-  await page.getByRole("link", { name: "Notes", exact: true }).click();
+  await page.getByRole("main").getByRole("link", { name: "Notes", exact: true }).click();
   await expect(page.getByRole("heading", { name: "6e A" })).toBeVisible();
-  await page.getByRole("link", { name: /Mathématiques/ }).click();
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: /Mathématiques/ })
+    .click();
   await expect(page.getByRole("heading", { name: "Mathématiques — 6e A" })).toBeVisible();
   await expect(page.getByText("Aucune évaluation pour cette période.")).toBeVisible();
 
@@ -53,8 +56,8 @@ test("l'enseignant crée un devoir et saisit les notes au clavier ; une note inv
   await expect(page.getByText("2 sur 2 saisies")).toBeVisible();
 
   // La liste des évaluations de la période montre le devoir.
-  await page.getByRole("link", { name: "Retour aux évaluations" }).click();
-  await expect(page.getByRole("link", { name: /Devoir — 10 nov\. 2026/ })).toContainText(
-    "2 sur 2 saisies",
-  );
+  await page.getByRole("main").getByRole("link", { name: "Retour aux évaluations" }).click();
+  await expect(
+    page.getByRole("main").getByRole("link", { name: /Devoir — 10 nov\. 2026/ }),
+  ).toContainText("2 sur 2 saisies");
 });

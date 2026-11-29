@@ -33,7 +33,7 @@ export function PayForm({
         {lines.map((l) => (
           <label
             key={l.id}
-            className={`flex min-h-14 items-center gap-3 rounded-lg border px-3 ${l.overdue ? "border-red-300" : "border-zinc-300"}`}
+            className={`flex min-h-14 items-center gap-3 rounded-lg border px-3 ${l.overdue ? "border-danger-line" : "border-line"}`}
           >
             <input
               type="checkbox"
@@ -58,7 +58,7 @@ export function PayForm({
         {(["airtel", "mtn"] as const).map((op) => (
           <label
             key={op}
-            className="flex min-h-12 items-center gap-3 rounded-lg border border-zinc-300 px-3"
+            className="border-line flex min-h-12 items-center gap-3 rounded-lg border bg-white px-3"
           >
             <input
               type="radio"
@@ -84,7 +84,7 @@ export function PayForm({
           aria-describedby="pay-phone-help"
           className={inputClass}
         />
-        <p id="pay-phone-help" className="text-sm text-zinc-600">
+        <p id="pay-phone-help" className="text-muted text-sm">
           {t("online.phoneHelp")}
         </p>
       </div>

@@ -22,7 +22,7 @@ test("installation : le super-admin crée une école, son directeur se connecte 
   context,
 }) => {
   await login(page, "", SUPERADMIN.email, SUPERADMIN.password);
-  await page.getByRole("link", { name: "Écoles de la plateforme" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Écoles de la plateforme" }).click();
   await field(page, "Nom de l'école").fill("École de vérification");
   await field(page, "Code de l'école").fill("verif");
   await field(page, "Préfixe des matricules").fill("VRF");
@@ -46,5 +46,5 @@ test("installation : le super-admin crée une école, son directeur se connecte 
   await page.getByLabel("Confirmer le nouveau mot de passe").fill("Verification-2026!");
   await page.getByRole("button", { name: "Enregistrer mon mot de passe" }).click();
   await expect(page).toHaveURL(/\/accueil$/);
-  await expect(page.getByRole("link", { name: "Démarrage" })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("link", { name: "Démarrage" })).toBeVisible();
 });

@@ -116,7 +116,7 @@ export function PeriodsForm({ year, readOnly }: { year: AcademicYear; readOnly: 
         <fieldset
           key={p.position}
           disabled={readOnly}
-          className="flex flex-col gap-4 rounded-md border border-zinc-300 p-4"
+          className="border-line flex flex-col gap-4 rounded-md border bg-white p-4"
         >
           <legend className="px-1 font-semibold">{p.label}</legend>
           <Field
@@ -163,7 +163,7 @@ export function ActivateYearForm({
           event.preventDefault();
         }
       }}
-      className="flex flex-col gap-3 rounded-md border border-amber-600 bg-amber-50 p-4"
+      className="border-warn-line bg-warn-soft flex flex-col gap-3 rounded-md border p-4"
     >
       <h2 className="text-lg font-semibold">{t("years.activateTitle")}</h2>
       <p>
@@ -213,7 +213,7 @@ export function CopyStructureForm({
           event.preventDefault();
         }
       }}
-      className="flex flex-col gap-3 rounded-md border border-zinc-300 p-4"
+      className="border-line flex flex-col gap-3 rounded-md border bg-white p-4"
     >
       <h2 className="text-lg font-semibold">{t("copy.title")}</h2>
       <p className="text-sm">{t("copy.help")}</p>

@@ -16,7 +16,7 @@ type Props = Pick<PageProps<"/parent/enfant/[enrollmentId]/paiement/[intentId]">
 export default function PaymentStatusPage({ params }: Props) {
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 p-4">
-      <h1 className="text-2xl font-semibold">{t("online.statusTitle")}</h1>
+      <h1 className="text-2xl font-bold lg:text-[28px]">{t("online.statusTitle")}</h1>
       <Suspense fallback={<p>{t("session.loading")}</p>}>
         <Content params={params} />
       </Suspense>
@@ -30,7 +30,7 @@ async function Content({ params }: Props) {
   const intent = await getIntent(principal, intentId);
   if (!intent || intent.enrollmentId !== enrollmentId) redirect("/parent");
   const back = (
-    <Link href={`/parent/enfant/${enrollmentId}`} className="text-blue-800 underline">
+    <Link href={`/parent/enfant/${enrollmentId}`} className="text-brand underline">
       {t("online.backToChild")}
     </Link>
   );
@@ -38,14 +38,14 @@ async function Content({ params }: Props) {
     return (
       <>
         <AutoRefresh />
-        <p role="status" className="rounded-lg bg-amber-50 p-4 text-lg">
+        <p role="status" className="bg-warn-soft rounded-lg p-4 text-lg">
           {t("online.pending", {
             montant: formatXAF(intent.amount),
             operateur: t(intent.operator === "airtel" ? "online.airtel" : "online.mtn"),
             numero: intent.phone,
           })}
         </p>
-        <p className="text-sm text-zinc-600">{t("online.pendingHelp")}</p>
+        <p className="text-muted text-sm">{t("online.pendingHelp")}</p>
         {back}
       </>
     );
@@ -53,10 +53,7 @@ async function Content({ params }: Props) {
   if (intent.status === "succeeded") {
     return (
       <>
-        <p
-          role="status"
-          className="rounded-lg bg-green-50 p-4 text-lg font-semibold text-green-900"
-        >
+        <p role="status" className="bg-ok-soft text-ok rounded-lg p-4 text-lg font-semibold">
           {t("online.succeeded")}
         </p>
         {intent.receiptNumber && <p>{t("online.receipt", { numero: intent.receiptNumber })}</p>}
@@ -72,14 +69,14 @@ async function Content({ params }: Props) {
   }
   return (
     <>
-      <p role="alert" className="rounded-lg bg-red-50 p-4 text-red-900">
+      <p role="alert" className="bg-danger-soft text-danger rounded-lg p-4">
         {intent.status === "expired"
           ? t("online.expiredTitle")
           : t("online.failed", { motif: intent.failureReason ?? "" })}
       </p>
       <Link
         href={`/parent/enfant/${enrollmentId}/payer`}
-        className="flex min-h-12 items-center justify-center rounded-md bg-blue-700 px-4 font-semibold text-white"
+        className="bg-brand flex min-h-12 items-center justify-center rounded-md px-4 font-semibold text-white"
       >
         {t("online.retry")}
       </Link>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { Logo } from "@/components/logo";
 import { t } from "@/i18n";
 import { DEMO_PARENT, DEMO_PASSWORD, DEMO_SCHOOL, DEMO_STAFF } from "@/modules/demo/accounts";
 import { isDemoSite } from "@/server/env";
@@ -11,18 +12,49 @@ export const metadata: Metadata = { title: t("login.title") };
 
 export default function LoginPage() {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 p-6">
-      <h1 className="text-2xl font-semibold">{t("login.title")}</h1>
-      <Suspense fallback={null}>
-        <DemoAccounts />
-      </Suspense>
-      <LoginForm />
-      <Link
-        href="/parent/connexion"
-        className="flex min-h-12 items-center justify-center rounded-md border-2 border-blue-700 px-4 font-semibold text-blue-800"
-      >
-        {t("parent.staffLink")}
-      </Link>
+    <main className="flex flex-1 flex-col lg:flex-row">
+      <div className="bg-brand flex flex-col gap-8 p-5 text-white lg:flex-1 lg:justify-between lg:p-12">
+        <Logo inverted />
+        <div className="hidden max-w-lg flex-col gap-3.5 lg:flex">
+          <p className="text-[34px] leading-tight font-bold tracking-tight">{t("login.pitch")}</p>
+          <p className="text-brand-pale">{t("login.pitchDetail")}</p>
+        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element -- dessin fixe, non téléchargé sur téléphone (masqué et « lazy ») */}
+        <img
+          src="/connexion.svg"
+          alt=""
+          width={520}
+          height={340}
+          loading="lazy"
+          className="hidden h-auto w-full max-w-[540px] lg:block"
+        />
+        <ul className="text-brand-pale hidden flex-col gap-2.5 text-[15px] lg:flex">
+          {(["login.pitchOffline", "login.pitchSchools"] as const).map((key) => (
+            <li key={key} className="flex items-center gap-2.5">
+              <span aria-hidden="true" className="bg-accent size-2 rounded-full" />
+              {t(key)}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="flex flex-1 items-center justify-center p-5 lg:p-12">
+        <div className="border-line flex w-full max-w-[420px] flex-col gap-5 rounded-2xl border bg-white p-6 lg:p-9">
+          <div className="flex flex-col gap-1.5">
+            <h1 className="text-[26px] font-bold">{t("login.title")}</h1>
+            <p className="text-muted text-[15px]">{t("login.audience")}</p>
+          </div>
+          <Suspense fallback={null}>
+            <DemoAccounts />
+          </Suspense>
+          <LoginForm />
+          <Link
+            href="/parent/connexion"
+            className="border-fill text-brand flex min-h-12 items-center justify-center border-t pt-3 text-center text-sm font-semibold"
+          >
+            {t("parent.staffLink")}
+          </Link>
+        </div>
+      </div>
     </main>
   );
 }
@@ -34,7 +66,7 @@ async function DemoAccounts() {
   return (
     <section
       aria-labelledby="demo-accounts"
-      className="flex flex-col gap-2 rounded-md border-2 border-amber-400 bg-amber-50 p-4 text-sm"
+      className="border-warn-line bg-warn-soft flex flex-col gap-2 rounded-md border-2 p-4 text-sm"
     >
       <h2 id="demo-accounts" className="text-base font-semibold">
         {t("demo.accountsTitle")}

@@ -25,7 +25,7 @@ const first = (value: string | string[] | undefined) => (Array.isArray(value) ? 
 
 export default function AppreciationsPage({ params, searchParams }: Props) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-6">
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-5 lg:max-w-4xl lg:p-8">
       <Suspense fallback={<p>{t("session.loading")}</p>}>
         <Content params={params} searchParams={searchParams} />
       </Suspense>
@@ -50,11 +50,11 @@ async function Content({ params, searchParams }: Props) {
     <>
       <Link
         href={`/notes/${classId}/${subjectId}?periode=${sheet.period.id}`}
-        className="text-blue-800 underline"
+        className="text-brand underline"
       >
         {t("grading.backToCourse")}
       </Link>
-      <h1 className="text-2xl font-semibold">
+      <h1 className="text-2xl font-bold lg:text-[28px]">
         {t("council.commentsHeading", { matiere: sheet.subjectName, classe: sheet.className })}
       </h1>
       <form method="get" className="flex items-end gap-3">
@@ -75,11 +75,14 @@ async function Content({ params, searchParams }: Props) {
             ))}
           </select>
         </div>
-        <button type="submit" className="h-12 rounded-md border border-zinc-400 px-4 font-medium">
+        <button
+          type="submit"
+          className="border-line-strong h-12 rounded-md border bg-white px-4 font-medium"
+        >
           {t("grading.showPeriod")}
         </button>
       </form>
-      {locked && <p className="rounded-md bg-zinc-100 p-3">{t("council.lockedComments")}</p>}
+      {locked && <p className="bg-fill rounded-md p-3">{t("council.lockedComments")}</p>}
       {sheet.students.length === 0 ? (
         <p>{t("grading.noStudents")}</p>
       ) : (
@@ -98,7 +101,7 @@ async function Content({ params, searchParams }: Props) {
                   <span>
                     {s.lastName} {s.firstNames}
                   </span>
-                  <span className="text-zinc-600">
+                  <span className="text-muted">
                     {t("council.subjectAverage", { moyenne: num(s.average) })}
                   </span>
                 </label>

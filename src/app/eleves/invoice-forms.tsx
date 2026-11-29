@@ -17,7 +17,7 @@ type Action = (prev: FormState, formData: FormData) => Promise<FormState>;
 
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <details className="rounded-md bg-zinc-50 p-3">
+    <details className="bg-subtle rounded-md p-3">
       <summary className="min-h-11 cursor-pointer content-center font-medium">{title}</summary>
       <div className="mt-3">{children}</div>
     </details>

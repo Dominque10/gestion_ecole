@@ -25,7 +25,7 @@ test("le directeur change les règles de calcul ; une mention invalide est refus
   await page.getByRole("button", { name: "Se connecter" }).click();
   await expect(page).toHaveURL(/\/accueil$/);
 
-  await page.getByRole("link", { name: "Règles de calcul" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Règles de calcul" }).click();
   await expect(page.getByRole("radio", { name: "Au centième (12,345 → 12,35)" })).toBeChecked();
   await expect(page.getByRole("textbox", { name: "Mention 1", exact: true })).toHaveValue(
     "Félicitations",

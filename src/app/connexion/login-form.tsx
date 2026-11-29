@@ -1,13 +1,11 @@
 "use client";
 
 import { useActionState } from "react";
+import { inputClass } from "@/components/styles";
 import { t } from "@/i18n";
 import { loginAction, type LoginState } from "./actions";
 
 const initialState: LoginState = { error: null, values: { schoolCode: "", identifier: "" } };
-
-const inputClass =
-  "h-12 w-full rounded-md border border-zinc-400 px-3 text-base focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700";
 
 export function LoginForm() {
   const [state, formAction, pending] = useActionState(loginAction, initialState);
@@ -27,7 +25,7 @@ export function LoginForm() {
           aria-describedby="schoolCode-help"
           className={inputClass}
         />
-        <p id="schoolCode-help" className="text-sm text-zinc-600">
+        <p id="schoolCode-help" className="text-muted text-sm">
           {t("login.schoolCodeHelp")}
         </p>
       </div>
@@ -46,7 +44,7 @@ export function LoginForm() {
           aria-describedby="identifier-help"
           className={inputClass}
         />
-        <p id="identifier-help" className="text-sm text-zinc-600">
+        <p id="identifier-help" className="text-muted text-sm">
           {t("login.identifierHelp")}
         </p>
       </div>
@@ -66,7 +64,7 @@ export function LoginForm() {
       </div>
 
       {state.error && (
-        <p role="alert" className="rounded-md bg-red-50 p-3 text-red-800">
+        <p role="alert" className="bg-danger-soft text-danger rounded-md p-3">
           {state.error}
         </p>
       )}
@@ -74,7 +72,7 @@ export function LoginForm() {
       <button
         type="submit"
         disabled={pending}
-        className="h-12 rounded-md bg-blue-700 text-base font-semibold text-white disabled:opacity-60"
+        className="bg-brand h-12 rounded-md text-base font-semibold text-white disabled:opacity-60"
       >
         {pending ? t("login.pending") : t("login.submit")}
       </button>

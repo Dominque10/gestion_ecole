@@ -10,11 +10,11 @@ export const metadata: Metadata = { title: t("studentImport.title") };
 
 export default function ImportPage() {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-6">
-      <Link href="/eleves" className="text-blue-800 underline">
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-5 lg:max-w-4xl lg:p-8">
+      <Link href="/eleves" className="text-brand underline">
         {t("students.back")}
       </Link>
-      <h1 className="text-2xl font-semibold">{t("studentImport.title")}</h1>
+      <h1 className="text-2xl font-bold lg:text-[28px]">{t("studentImport.title")}</h1>
       <Suspense fallback={<p>{t("session.loading")}</p>}>
         <Content />
       </Suspense>
@@ -34,7 +34,7 @@ async function Content() {
         <li>{t("studentImport.step2")}</li>
         <li>{t("studentImport.step3")}</li>
       </ol>
-      <div className="flex flex-col gap-2 rounded-md bg-zinc-100 p-4">
+      <div className="bg-fill flex flex-col gap-2 rounded-md p-4">
         <a
           href={`/api/v1/students/import-template?format=xlsx${workYear ? `&annee=${workYear.id}` : ""}`}
           className="flex h-12 items-center justify-center rounded-md bg-white font-medium underline"

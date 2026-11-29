@@ -49,12 +49,12 @@ test("le directeur vérifie un fichier, corrige l'erreur signalée, puis importe
   await page.getByRole("button", { name: "Se connecter" }).click();
   await expect(page).toHaveURL(/\/accueil$/);
 
-  await page.getByRole("link", { name: "Élèves", exact: true }).click();
-  await page.getByRole("link", { name: "Importer depuis Excel" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Élèves", exact: true }).click();
+  await page.getByRole("main").getByRole("link", { name: "Importer depuis Excel" }).click();
 
   // Le modèle Excel se télécharge.
   const download = page.waitForEvent("download");
-  await page.getByRole("link", { name: "Télécharger le modèle Excel" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Télécharger le modèle Excel" }).click();
   expect((await download).suggestedFilename()).toBe("modele-import-eleves.xlsx");
 
   // 1. Vérification : une erreur à la ligne 3 (téléphone).
@@ -91,5 +91,7 @@ test("le directeur vérifie un fichier, corrige l'erreur signalée, puis importe
   ).toBeVisible();
 
   await page.goto("/eleves");
-  await expect(page.getByRole("link", { name: /MABIALA Ève/ })).toContainText(/SJB-26-0000\d/);
+  await expect(page.getByRole("main").getByRole("link", { name: /MABIALA Ève/ })).toContainText(
+    /SJB-26-0000\d/,
+  );
 });

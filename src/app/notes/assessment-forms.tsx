@@ -26,7 +26,7 @@ function AssessmentFields({
           {ASSESSMENT_KINDS.map((kind) => (
             <label
               key={kind}
-              className="flex min-h-11 items-center gap-2 rounded-md border border-zinc-300 px-3"
+              className="border-line flex min-h-11 items-center gap-2 rounded-md border bg-white px-3"
             >
               <input
                 type="radio"
@@ -108,7 +108,7 @@ export function CreateAssessmentForm({
     <form
       key={JSON.stringify(state.values)}
       action={formAction}
-      className="flex flex-col gap-4 rounded-md bg-zinc-100 p-4"
+      className="bg-fill flex flex-col gap-4 rounded-md p-4"
     >
       <input type="hidden" name="classe" value={classId} />
       <input type="hidden" name="matiere" value={subjectId} />

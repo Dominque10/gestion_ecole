@@ -61,7 +61,7 @@ export function DownloadPdfButton({
             ? t("documents.slow")
             : error;
   const styles =
-    variant === "primary" ? "bg-blue-700 text-white" : "border border-zinc-400 bg-white";
+    variant === "primary" ? "bg-brand text-white" : "border border-line-strong bg-white";
   return (
     <div className="flex flex-col gap-2">
       <button

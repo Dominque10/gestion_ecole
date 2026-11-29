@@ -11,16 +11,16 @@ export const metadata: Metadata = { title: t("offline.title") };
  */
 export default function OfflinePage() {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-6">
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-5 lg:max-w-4xl lg:p-8">
       <nav className="flex flex-wrap gap-4">
-        <Link href="/accueil" className="text-blue-800 underline">
+        <Link href="/accueil" className="text-brand underline">
           {t("nav.home")}
         </Link>
-        <Link href="/notes" className="text-blue-800 underline">
+        <Link href="/notes" className="text-brand underline">
           {t("offline.onlineNotes")}
         </Link>
       </nav>
-      <h1 className="text-2xl font-semibold">{t("offline.title")}</h1>
+      <h1 className="text-2xl font-bold lg:text-[28px]">{t("offline.title")}</h1>
       <OfflineApp />
     </main>
   );

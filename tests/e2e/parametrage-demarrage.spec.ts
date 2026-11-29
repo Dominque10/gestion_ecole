@@ -40,7 +40,7 @@ async function loginAsDirector(page: Page) {
 test("l'assistant de démarrage guide le directeur étape par étape", async ({ page }) => {
   await loginAsDirector(page);
   await expect(page.getByText("Paramétrage en cours : 0 étape(s) sur 9.")).toBeVisible();
-  await page.getByRole("link", { name: "Reprendre le démarrage" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Reprendre le démarrage" }).click();
 
   await expect(page.getByText("0 étape(s) sur 9 terminée(s)")).toBeVisible();
   await page
@@ -54,7 +54,7 @@ test("l'assistant de démarrage guide le directeur étape par étape", async ({ 
   await page.goto("/parametres/demarrage");
   await expect(page.getByText("1 étape(s) sur 9 terminée(s)")).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "Continuer : Année scolaire et trimestres" }),
+    page.getByRole("main").getByRole("link", { name: "Continuer : Année scolaire et trimestres" }),
   ).toBeVisible();
   const first = page.getByRole("listitem").filter({ hasText: "1. Fiche de l'école" });
   await expect(first.getByText("Fait")).toBeVisible();

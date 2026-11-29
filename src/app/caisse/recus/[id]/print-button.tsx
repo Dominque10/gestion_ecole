@@ -7,7 +7,7 @@ export function PrintButton() {
     <button
       type="button"
       onClick={() => window.print()}
-      className="h-12 rounded-md bg-blue-700 px-4 font-semibold text-white"
+      className="bg-brand h-12 rounded-md px-4 font-semibold text-white"
     >
       {t("receipt.print")}
     </button>

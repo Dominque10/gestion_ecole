@@ -69,7 +69,7 @@ test("le directeur crée la 1re C1 et affecte les enseignants", async ({ page })
   await page.getByRole("button", { name: "Se connecter" }).click();
   await expect(page).toHaveURL(/\/accueil$/);
 
-  await page.getByRole("link", { name: "Classes" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Classes" }).click();
   await expect(page.getByText("Aucune classe pour cette année.")).toBeVisible();
   await page.getByLabel("Niveau", { exact: true }).selectOption({ label: "1re" });
   await page.getByRole("textbox", { name: "Série (lycée)" }).fill("C");

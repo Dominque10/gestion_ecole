@@ -17,11 +17,11 @@ type Props = Pick<PageProps<"/caisse/cloture">, "searchParams">;
 
 export default function ClosurePage({ searchParams }: Props) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-6">
-      <Link href="/caisse" className="text-blue-800 underline">
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-5 lg:max-w-4xl lg:p-8">
+      <Link href="/caisse" className="text-brand underline">
         {t("cash.back")}
       </Link>
-      <h1 className="text-2xl font-semibold">{t("closure.title")}</h1>
+      <h1 className="text-2xl font-bold lg:text-[28px]">{t("closure.title")}</h1>
       <p>{t("closure.intro")}</p>
       <Suspense fallback={<p>{t("session.loading")}</p>}>
         <Content searchParams={searchParams} />
@@ -42,7 +42,7 @@ async function Content({ searchParams }: Props) {
 
   return (
     <>
-      <form method="get" className="flex flex-col gap-3 rounded-md bg-zinc-100 p-4">
+      <form method="get" className="bg-fill flex flex-col gap-3 rounded-md p-4">
         <label htmlFor="closure-day" className="font-medium">
           {t("closure.day")}
         </label>
@@ -56,13 +56,13 @@ async function Content({ searchParams }: Props) {
         />
         <button
           type="submit"
-          className="h-12 rounded-md border border-zinc-400 bg-white font-medium"
+          className="border-line-strong h-12 rounded-md border bg-white font-medium"
         >
           {t("closure.show")}
         </button>
       </form>
 
-      <section className="flex flex-col gap-3 rounded-md border border-zinc-300 p-4">
+      <section className="border-line flex flex-col gap-3 rounded-md border bg-white p-4">
         <h2 className="text-lg font-semibold">
           {formatDay(day)} · {t("closure.receipts", { n: summary.receiptCount })}
         </h2>
@@ -85,7 +85,7 @@ async function Content({ searchParams }: Props) {
         <p className="font-semibold">{t("closure.total", { montant: formatXAF(summary.total) })}</p>
         {summary.closure ? (
           <>
-            <span className="self-start rounded bg-green-100 px-2 py-0.5 text-sm font-medium text-green-900">
+            <span className="bg-ok-soft text-ok self-start rounded-full px-2.5 py-0.5 text-sm font-medium">
               {t("closure.closedBadge")}
             </span>
             <ClosureDetails closure={summary.closure} />
@@ -101,11 +101,14 @@ async function Content({ searchParams }: Props) {
       <section className="flex flex-col gap-3">
         <h2 className="text-xl font-semibold">{t("closure.historyTitle")}</h2>
         {history.length === 0 ? (
-          <p className="text-zinc-600">{t("closure.historyEmpty")}</p>
+          <p className="text-muted">{t("closure.historyEmpty")}</p>
         ) : (
           <ul className="flex flex-col gap-3">
             {history.map((c) => (
-              <li key={c.id} className="flex flex-col gap-1 rounded-md border border-zinc-300 p-3">
+              <li
+                key={c.id}
+                className="border-line flex flex-col gap-1 rounded-md border bg-white p-3"
+              >
                 <p className="font-medium">
                   {formatDay(c.day)}
                   {c.status === "reopened" && ` · ${t("closure.reopenedBadge")}`}

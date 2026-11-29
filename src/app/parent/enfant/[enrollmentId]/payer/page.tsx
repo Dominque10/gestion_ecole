@@ -50,10 +50,10 @@ async function Content({ params }: Props) {
     }));
   return (
     <>
-      <Link href={`/parent/enfant/${enrollmentId}`} className="text-blue-800 underline">
+      <Link href={`/parent/enfant/${enrollmentId}`} className="text-brand underline">
         {t("online.backToChild")}
       </Link>
-      <h1 className="text-2xl font-semibold">{t("online.payTitle")}</h1>
+      <h1 className="text-2xl font-bold lg:text-[28px]">{t("online.payTitle")}</h1>
       <p className="font-medium">
         {child.lastName} {child.firstNames}
       </p>

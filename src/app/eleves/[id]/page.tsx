@@ -49,8 +49,8 @@ type Props = Pick<PageProps<"/eleves/[id]">, "params" | "searchParams">;
 
 export default function StudentPage({ params, searchParams }: Props) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-6">
-      <Link href="/eleves" className="text-blue-800 underline">
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-5 lg:max-w-4xl lg:p-8">
+      <Link href="/eleves" className="text-brand underline">
         {t("students.back")}
       </Link>
       <Suspense fallback={<p>{t("session.loading")}</p>}>
@@ -83,20 +83,28 @@ async function Content({ params, searchParams }: Props) {
           <img
             src={`/api/v1/students/${student.id}/photo?v=${encodeURIComponent(photoVersion)}`}
             alt={t("students.photoTitle")}
-            className="size-20 shrink-0 rounded-md border border-zinc-200 object-cover"
+            className="border-line size-20 shrink-0 rounded-md border bg-white object-cover"
           />
-        ) : null}
+        ) : (
+          <span
+            aria-hidden="true"
+            className="bg-brand-soft text-brand flex size-18 shrink-0 items-center justify-center rounded-full text-2xl font-bold"
+          >
+            {student.lastName[0]}
+            {student.firstNames[0]}
+          </span>
+        )}
         <div>
-          <h1 className="text-2xl font-semibold">
+          <h1 className="text-2xl font-bold lg:text-[28px]">
             {student.lastName} {student.firstNames}
           </h1>
-          <p className="font-medium text-zinc-700">
+          <p className="text-muted font-medium">
             {t("students.matricule", { matricule: student.matricule })}
           </p>
         </div>
       </div>
       {created && (
-        <p role="status" className="rounded-md bg-green-50 p-3 text-green-900">
+        <p role="status" className="bg-ok-soft text-ok rounded-md p-3">
           {created === "parent"
             ? t("students.createdExistingGuardian", { matricule: student.matricule })
             : t("students.created", { matricule: student.matricule })}
@@ -107,13 +115,13 @@ async function Content({ params, searchParams }: Props) {
 
       <section className="flex flex-col gap-3">
         <h2 className="text-xl font-semibold">{t("students.guardiansTitle")}</h2>
-        <ul className="flex flex-col divide-y divide-zinc-200 rounded-md border border-zinc-300 px-4">
+        <ul className="divide-line border-line flex flex-col divide-y rounded-md border bg-white px-4">
           {student.guardians.map((g) => (
             <GuardianItem key={g.id} studentId={student.id} guardian={g} canEdit={canEdit} />
           ))}
         </ul>
         {canEdit && (
-          <details className="rounded-md bg-zinc-50 p-3">
+          <details className="bg-subtle rounded-md p-3">
             <summary className="min-h-11 cursor-pointer content-center font-medium">
               {t("students.addGuardianTitle")}
             </summary>
@@ -144,7 +152,7 @@ async function Content({ params, searchParams }: Props) {
       {canEdit && (
         <section className="flex flex-col gap-3">
           <h2 className="text-xl font-semibold">{t("students.photoTitle")}</h2>
-          {!photoVersion && <p className="text-zinc-600">{t("students.noPhoto")}</p>}
+          {!photoVersion && <p className="text-muted">{t("students.noPhoto")}</p>}
           <ImageUploadForm
             action={uploadPhotoAction}
             id="student-photo"
@@ -158,7 +166,7 @@ async function Content({ params, searchParams }: Props) {
       )}
 
       {medical && (
-        <section className="flex flex-col gap-3 rounded-md border border-amber-600 p-4">
+        <section className="border-warn-line flex flex-col gap-3 rounded-md border bg-white p-4">
           <h2 className="text-xl font-semibold">{t("students.medicalTitle")}</h2>
           <MedicalForm
             studentId={student.id}
@@ -176,15 +184,15 @@ async function Content({ params, searchParams }: Props) {
       <section className="flex flex-col gap-3">
         <h2 className="text-xl font-semibold">{t("students.documentsTitle")}</h2>
         {documents.length === 0 ? (
-          <p className="text-zinc-600">{t("students.noDocuments")}</p>
+          <p className="text-muted">{t("students.noDocuments")}</p>
         ) : (
-          <ul className="flex flex-col divide-y divide-zinc-200 rounded-md border border-zinc-300 px-4">
+          <ul className="divide-line border-line flex flex-col divide-y rounded-md border bg-white px-4">
             {documents.map((d) => (
               <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
                 <span>
                   <span className="font-medium">{t(`students.documentKinds.${d.kind}`)}</span>
                   {d.label && ` · ${d.label}`}
-                  <span className="block text-sm text-zinc-600">
+                  <span className="text-muted block text-sm">
                     {formatDay(d.createdAt.toISOString().slice(0, 10))}
                   </span>
                 </span>
@@ -193,7 +201,7 @@ async function Content({ params, searchParams }: Props) {
                     href={`/api/v1/students/documents/${d.id}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex h-11 items-center rounded-md border border-zinc-400 px-3 text-sm font-medium"
+                    className="border-line-strong flex h-11 items-center rounded-md border bg-white px-3 text-sm font-medium"
                   >
                     {t("students.view")}
                   </a>
@@ -233,7 +241,7 @@ async function Content({ params, searchParams }: Props) {
               aria-describedby="document-label-help"
               className={inputClass}
             />
-            <p id="document-label-help" className="text-sm text-zinc-600">
+            <p id="document-label-help" className="text-muted text-sm">
               {t("students.documentLabelHelp")}
             </p>
           </ImageUploadForm>
@@ -244,9 +252,9 @@ async function Content({ params, searchParams }: Props) {
 }
 
 const STATUS_STYLE: Record<Enrollment["status"], string> = {
-  pre_enrolled: "bg-amber-100 text-amber-900",
-  enrolled: "bg-green-100 text-green-900",
-  left: "bg-zinc-200 text-zinc-800",
+  pre_enrolled: "bg-warn-soft text-warn",
+  enrolled: "bg-ok-soft text-ok",
+  left: "bg-track text-ink-soft",
 };
 
 /** Scolarité de l'élève : une inscription par année, avec les actions possibles selon son état. */
@@ -277,20 +285,25 @@ async function EnrollmentSection({
   return (
     <section className="flex flex-col gap-3">
       <h2 className="text-xl font-semibold">{t("enrollments.title")}</h2>
-      {rows.length === 0 && <p className="text-zinc-600">{t("enrollments.none")}</p>}
+      {rows.length === 0 && <p className="text-muted">{t("enrollments.none")}</p>}
       {rows.map((r, i) => {
         const editable = canEdit && r.yearStatus !== "archived" && r.status !== "left";
         return (
-          <article key={r.id} className="flex flex-col gap-3 rounded-md border border-zinc-300 p-4">
+          <article
+            key={r.id}
+            className="border-line flex flex-col gap-3 rounded-md border bg-white p-4"
+          >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="font-semibold">
                 {r.yearLabel} · {r.levelName}
               </h3>
-              <span className={`rounded px-2 py-0.5 text-sm font-medium ${STATUS_STYLE[r.status]}`}>
+              <span
+                className={`rounded-full px-2.5 py-0.5 text-sm font-medium ${STATUS_STYLE[r.status]}`}
+              >
                 {t(`enrollments.status.${r.status}`)}
               </span>
             </div>
-            <p className="text-sm text-zinc-700">
+            <p className="text-muted text-sm">
               {r.className
                 ? t("enrollments.classLine", { classe: r.className })
                 : t("enrollments.noClass")}
@@ -300,7 +313,7 @@ async function EnrollmentSection({
               {r.validationMode === "payment" && ` · ${t("enrollments.validatedPayment")}`}
             </p>
             {r.status === "left" && r.exitReason && r.exitDate && (
-              <p className="text-sm text-zinc-700">
+              <p className="text-muted text-sm">
                 {t("enrollments.exitLine", {
                   motif: t(`enrollments.exitReasons.${r.exitReason}`),
                   date: formatDay(r.exitDate),
@@ -384,17 +397,17 @@ async function InvoicesBlock({
   const open = rows.filter((r) => r.status === "open");
   const total = open.reduce((sum, r) => sum + r.remaining, 0);
   return (
-    <div className="flex flex-col gap-3 border-t border-zinc-200 pt-3">
+    <div className="border-line flex flex-col gap-3 border-t pt-3">
       <h4 className="font-semibold">{t("finance.invoicesTitle")}</h4>
       {rows.length === 0 ? (
-        <p className="text-sm text-zinc-600">{t("finance.noInvoices")}</p>
+        <p className="text-muted text-sm">{t("finance.noInvoices")}</p>
       ) : (
         <>
-          <ul className="flex flex-col divide-y divide-zinc-200 text-sm">
+          <ul className="divide-line flex flex-col divide-y text-sm">
             {rows.map((i) => (
               <li
                 key={i.id}
-                className={`flex flex-col gap-0.5 py-2 ${i.status === "cancelled" ? "text-zinc-500" : ""}`}
+                className={`flex flex-col gap-0.5 py-2 ${i.status === "cancelled" ? "text-muted" : ""}`}
               >
                 <span className="flex flex-wrap justify-between gap-2">
                   <span className="font-medium">
@@ -433,9 +446,9 @@ async function InvoicesBlock({
       )}
       <h4 className="font-semibold">{t("finance.paymentsTitle")}</h4>
       {paymentLines.length === 0 ? (
-        <p className="text-sm text-zinc-600">{t("finance.noPayments")}</p>
+        <p className="text-muted text-sm">{t("finance.noPayments")}</p>
       ) : (
-        <ul className="flex flex-col divide-y divide-zinc-200 text-sm">
+        <ul className="divide-line flex flex-col divide-y text-sm">
           {paymentLines.map((p) => (
             <li key={p.id} className="flex flex-col gap-1 py-2">
               <span className="flex flex-wrap items-center justify-between gap-2">
@@ -452,18 +465,18 @@ async function InvoicesBlock({
                       })}
                 </span>
                 {p.reversed && (
-                  <span className="rounded bg-red-100 px-2 py-0.5 font-medium text-red-900">
+                  <span className="bg-danger-soft text-danger rounded-full px-2.5 py-0.5 font-medium">
                     {t("finance.reversedBadge")}
                   </span>
                 )}
                 {p.pendingCancellation && (
-                  <span className="rounded bg-amber-100 px-2 py-0.5 font-medium text-amber-900">
+                  <span className="bg-warn-soft text-warn rounded-full px-2.5 py-0.5 font-medium">
                     {t("finance.pendingBadge")}
                   </span>
                 )}
               </span>
               {p.receiptNumber && (
-                <Link href={`/caisse/recus/${p.id}`} className="text-blue-800 underline">
+                <Link href={`/caisse/recus/${p.id}`} className="text-brand underline">
                   {t("finance.receipt", { numero: p.receiptNumber })}
                 </Link>
               )}

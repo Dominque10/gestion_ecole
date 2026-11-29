@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import { inputClass } from "@/components/styles";
 import { t } from "@/i18n";
@@ -15,11 +14,8 @@ type Props = Pick<PageProps<"/absences">, "searchParams">;
 
 export default function AbsencesPage({ searchParams }: Props) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-6">
-      <Link href="/accueil" className="text-blue-800 underline">
-        {t("nav.home")}
-      </Link>
-      <h1 className="text-2xl font-semibold">{t("absences.title")}</h1>
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-5 lg:max-w-4xl lg:p-8">
+      <h1 className="text-2xl font-bold lg:text-[28px]">{t("absences.title")}</h1>
       <Suspense fallback={<p>{t("session.loading")}</p>}>
         <Content searchParams={searchParams} />
       </Suspense>
@@ -51,7 +47,7 @@ async function Content({ searchParams }: Props) {
   return (
     <>
       <p>{t("absences.intro")}</p>
-      <form method="get" className="flex flex-col gap-3 rounded-md bg-zinc-100 p-4">
+      <form method="get" className="bg-fill flex flex-col gap-3 rounded-md p-4">
         <div className="flex gap-3">
           <div className="flex flex-1 flex-col gap-1">
             <label htmlFor="abs-from" className="font-medium">
@@ -108,7 +104,7 @@ async function Content({ searchParams }: Props) {
         </label>
         <button
           type="submit"
-          className="h-12 rounded-md border border-zinc-400 bg-white px-4 font-medium"
+          className="border-line-strong h-12 rounded-md border bg-white px-4 font-medium"
         >
           {t("absences.show")}
         </button>
@@ -123,12 +119,12 @@ async function Content({ searchParams }: Props) {
             return (
               <li
                 key={`${d.enrollmentId}-${d.date}`}
-                className="flex flex-col gap-2 rounded-md border border-zinc-300 p-3"
+                className="border-line flex flex-col gap-2 rounded-md border bg-white p-3"
               >
                 <div>
                   <p className="font-medium">
                     {d.lastName} {d.firstNames}
-                    {d.className && <span className="text-zinc-600"> — {d.className}</span>}
+                    {d.className && <span className="text-muted"> — {d.className}</span>}
                   </p>
                   <p className="text-sm">{formatDay(d.date)}</p>
                 </div>
@@ -138,7 +134,7 @@ async function Content({ searchParams }: Props) {
                       {m.slotLabel} :{" "}
                       {t(m.status === "absent" ? "absences.absent" : "absences.late")}
                       {m.justified && (
-                        <span className="text-green-800">
+                        <span className="text-ok">
                           {" "}
                           ({t("absences.justifiedMark", { motif: m.reason ?? "" })})
                         </span>
@@ -146,14 +142,14 @@ async function Content({ searchParams }: Props) {
                     </li>
                   ))}
                 </ul>
-                <p className="text-sm text-zinc-600">
+                <p className="text-muted text-sm">
                   {d.smsSentAt
                     ? t("absences.smsSent", { date: formatDateTime(d.smsSentAt) })
                     : t("absences.noSms")}
                 </p>
                 {open && (
                   <details>
-                    <summary className="flex min-h-11 cursor-pointer items-center font-medium text-blue-800">
+                    <summary className="text-brand flex min-h-11 cursor-pointer items-center font-medium">
                       {t("absences.justify")}
                     </summary>
                     <div className="mt-2">

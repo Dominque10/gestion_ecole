@@ -37,7 +37,7 @@ export function CreateSchoolForm({ minLength }: { minLength: number }) {
         error={e.matriculePrefix}
         required
       />
-      <fieldset className="flex flex-col gap-5 rounded-md border border-zinc-300 p-4">
+      <fieldset className="border-line flex flex-col gap-5 rounded-md border bg-white p-4">
         <legend className="px-1 font-semibold">{t("platform.directorTitle")}</legend>
         <Field
           name="directorName"

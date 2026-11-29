@@ -23,7 +23,7 @@ test("le super-admin crée une école, le directeur choisit son mot de passe pui
 }) => {
   // 1. Le super-admin crée l'école et son directeur.
   await login(page, "", E2E_SUPERADMIN.email, E2E_SUPERADMIN.password);
-  await page.getByRole("link", { name: "Écoles de la plateforme" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Écoles de la plateforme" }).click();
   await field(page, "Nom de l'école").fill("Lycée Chaminade");
   await field(page, "Code de l'école").fill("chaminade");
   await field(page, "Préfixe des matricules").fill("CHM");
@@ -62,7 +62,7 @@ test("le super-admin crée une école, le directeur choisit son mot de passe pui
   await expect(page).toHaveURL(/\/accueil$/);
 
   // 3. Il ajoute un enseignant.
-  await page.getByRole("link", { name: "Personnel de l'école" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Personnel de l'école" }).click();
   await field(page, "Nom et prénom").fill("Paul Nkounkou");
   await field(page, "Téléphone ou email").fill("05 700 00 02");
   await field(page, "Mot de passe provisoire").fill("Enseignant-2026");
@@ -89,5 +89,7 @@ test("le super-admin crée une école, le directeur choisit son mot de passe pui
   await page.getByRole("button", { name: "Enregistrer mon mot de passe" }).click();
   await expect(page).toHaveURL(/\/accueil$/);
   await expect(page.getByText("Vos rôles : Enseignant")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Personnel de l'école" })).toHaveCount(0);
+  await expect(
+    page.getByRole("main").getByRole("link", { name: "Personnel de l'école" }),
+  ).toHaveCount(0);
 });

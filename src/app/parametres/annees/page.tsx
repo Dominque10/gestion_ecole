@@ -14,11 +14,8 @@ export const metadata: Metadata = { title: t("years.title") };
 
 export default function YearsPage() {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-6">
-      <Link href="/accueil" className="text-blue-800 underline">
-        {t("nav.home")}
-      </Link>
-      <h1 className="text-2xl font-semibold">{t("years.title")}</h1>
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-5 lg:max-w-4xl lg:p-8">
+      <h1 className="text-2xl font-bold lg:text-[28px]">{t("years.title")}</h1>
       <p>{t("years.intro")}</p>
       <Suspense fallback={<p>{t("session.loading")}</p>}>
         <Content />
@@ -48,17 +45,17 @@ async function Content() {
             <li key={year.id}>
               <Link
                 href={`/parametres/annees/${year.id}`}
-                className="flex flex-col gap-1 rounded-md border border-zinc-300 p-4"
+                className="border-line flex flex-col gap-1 rounded-md border bg-white p-4"
               >
                 <span className="flex items-center justify-between gap-2">
                   <span className="font-semibold">{year.label}</span>
                   <YearStatusBadge status={year.status} />
                 </span>
-                <span className="text-sm text-zinc-600">
+                <span className="text-muted text-sm">
                   {formatDay(year.startDate)} → {formatDay(year.endDate)} ·{" "}
                   {t(`years.${year.periodKind}`)}
                 </span>
-                <span className="text-blue-800 underline">
+                <span className="text-brand underline">
                   {canEdit && year.status !== "archived" ? t("years.open") : t("years.view")}
                 </span>
               </Link>

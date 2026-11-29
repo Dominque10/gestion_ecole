@@ -19,14 +19,11 @@ type Props = Pick<PageProps<"/caisse">, "searchParams">;
 
 export default function CashPage({ searchParams }: Props) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-6">
-      <Link href="/accueil" className="text-blue-800 underline">
-        {t("nav.home")}
-      </Link>
-      <h1 className="text-2xl font-semibold">{t("cash.title")}</h1>
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-5 lg:max-w-4xl lg:p-8">
+      <h1 className="text-2xl font-bold lg:text-[28px]">{t("cash.title")}</h1>
       <Link
         href="/caisse/cloture"
-        className="flex h-12 items-center justify-center rounded-md border border-zinc-400 px-4 font-medium"
+        className="border-line-strong flex h-12 items-center justify-center rounded-md border bg-white px-4 font-medium"
       >
         {t("nav.closure")}
       </Link>
@@ -64,30 +61,30 @@ async function Content({ searchParams }: Props) {
           />
           <button
             type="submit"
-            className="h-12 shrink-0 rounded-md border border-zinc-400 px-4 font-medium"
+            className="border-line-strong h-12 shrink-0 rounded-md border bg-white px-4 font-medium"
           >
             {t("cash.searchSubmit")}
           </button>
         </div>
-        <p id="cash-search-help" className="text-sm text-zinc-600">
+        <p id="cash-search-help" className="text-muted text-sm">
           {t("cash.searchHelp")}
         </p>
       </form>
 
       {q && !studentId && results.length === 0 && <p>{t("cash.noResult")}</p>}
       {results.length > 0 && (
-        <ul className="flex flex-col divide-y divide-zinc-200 rounded-md border border-zinc-300">
+        <ul className="divide-line border-line flex flex-col divide-y rounded-md border bg-white">
           {results.map((s) => (
             <li key={s.id} className="flex items-center justify-between gap-2 p-3">
               <span>
                 <span className="font-medium">
                   {s.lastName} {s.firstNames}
                 </span>
-                <span className="block text-sm text-zinc-600">{s.matricule}</span>
+                <span className="text-muted block text-sm">{s.matricule}</span>
               </span>
               <Link
                 href={`/caisse?eleve=${s.id}`}
-                className="flex h-11 items-center rounded-md bg-blue-700 px-4 font-semibold text-white"
+                className="bg-brand flex h-11 items-center rounded-md px-4 font-semibold text-white"
               >
                 {t("cash.pick")}
               </Link>
@@ -123,7 +120,7 @@ async function CollectSection({
   ).filter((x) => x.remaining > 0);
 
   return (
-    <section className="flex flex-col gap-4 rounded-md border border-blue-700 p-4">
+    <section className="border-brand flex flex-col gap-4 rounded-md border bg-white p-4">
       <h2 className="text-xl font-semibold">
         {t("cash.collectTitle", { nom: `${student.lastName} ${student.firstNames}` })}
       </h2>
@@ -149,25 +146,25 @@ async function TodaySection({ principal }: { principal: Principal }) {
     <section className="flex flex-col gap-3">
       <h2 className="text-xl font-semibold">{t("cash.todayTitle")}</h2>
       {rows.length === 0 ? (
-        <p className="text-zinc-600">{t("cash.todayEmpty")}</p>
+        <p className="text-muted">{t("cash.todayEmpty")}</p>
       ) : (
         <>
-          <ul className="flex flex-col divide-y divide-zinc-200 rounded-md border border-zinc-300 text-sm">
+          <ul className="divide-line border-line flex flex-col divide-y rounded-md border bg-white text-sm">
             {rows.map((r) => (
               <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 p-3">
                 <span>
                   <span className="font-medium">{r.studentName}</span>
-                  <span className="block text-zinc-600">
+                  <span className="text-muted block">
                     {formatTime(r.paidAt)} · {t(`finance.methods.${r.method}`)}
                     {r.receiptNumber && ` · ${r.receiptNumber}`}
                   </span>
                 </span>
                 <span className="flex items-center gap-2">
-                  <span className={`font-semibold ${r.amount < 0 ? "text-red-800" : ""}`}>
+                  <span className={`font-semibold ${r.amount < 0 ? "text-danger" : ""}`}>
                     {formatXAF(r.amount)}
                   </span>
                   {r.kind === "payment" && (
-                    <Link href={`/caisse/recus/${r.id}`} className="text-blue-800 underline">
+                    <Link href={`/caisse/recus/${r.id}`} className="text-brand underline">
                       {t("finance.seeReceipt")}
                     </Link>
                   )}

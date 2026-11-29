@@ -14,7 +14,7 @@ test("le directeur ouvre le tableau de bord depuis l'accueil et y lit les chiffr
   await page.getByLabel("Téléphone ou email").fill(E2E_ACCOUNT.phoneLocal);
   await page.getByLabel("Mot de passe").fill(E2E_ACCOUNT.password);
   await page.getByRole("button", { name: "Se connecter" }).click();
-  await page.getByRole("link", { name: "Tableau de bord" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Tableau de bord" }).click();
 
   await expect(page.getByRole("heading", { name: "Tableau de bord", level: 1 })).toBeVisible();
   const headcount = page.getByRole("region", { name: "Effectifs" });

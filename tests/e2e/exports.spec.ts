@@ -16,7 +16,7 @@ test("le directeur télécharge la liste des élèves en Excel et celle des clas
   await page.getByLabel("Téléphone ou email").fill(E2E_ACCOUNT.phoneLocal);
   await page.getByLabel("Mot de passe").fill(E2E_ACCOUNT.password);
   await page.getByRole("button", { name: "Se connecter" }).click();
-  await page.getByRole("link", { name: "Exports Excel et PDF" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Exports Excel et PDF" }).click();
   await expect(page.getByRole("heading", { name: "Exports Excel et PDF" })).toBeVisible();
 
   // Excel : téléchargé tout de suite, relu pour vérifier son contenu.

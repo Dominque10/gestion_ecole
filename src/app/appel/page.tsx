@@ -9,11 +9,8 @@ export const metadata: Metadata = { title: t("attendance.title") };
 
 export default function RollCallPage() {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-6">
-      <Link href="/accueil" className="text-blue-800 underline">
-        {t("nav.home")}
-      </Link>
-      <h1 className="text-2xl font-semibold">{t("attendance.title")}</h1>
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-5 lg:max-w-4xl lg:p-8">
+      <h1 className="text-2xl font-bold lg:text-[28px]">{t("attendance.title")}</h1>
       <Suspense fallback={<p>{t("session.loading")}</p>}>
         <Content />
       </Suspense>
@@ -28,7 +25,7 @@ async function Content() {
   return (
     <>
       <p>{t("attendance.intro")}</p>
-      <Link href="/notes/hors-ligne" className="text-blue-800 underline">
+      <Link href="/notes/hors-ligne" className="text-brand underline">
         {t("offline.title")}
       </Link>
       <ul className="flex flex-col gap-2">
@@ -36,7 +33,7 @@ async function Content() {
           <li key={c.classId}>
             <Link
               href={`/appel/${c.classId}`}
-              className="flex min-h-12 items-center rounded-md border border-zinc-400 px-4 font-medium"
+              className="border-line-strong flex min-h-12 items-center rounded-md border bg-white px-4 font-medium"
             >
               {c.className}
             </Link>

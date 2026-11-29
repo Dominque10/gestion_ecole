@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { StaffShell } from "@/components/shell/staff-shell";
 import { t } from "@/i18n";
 import { listCourses, type Course } from "@/modules/grading/assessments";
 import { listResultClasses } from "@/modules/grading/results";
@@ -10,15 +11,14 @@ export const metadata: Metadata = { title: t("grading.title") };
 
 export default function GradesPage() {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-6">
-      <Link href="/accueil" className="text-blue-800 underline">
-        {t("nav.home")}
-      </Link>
-      <h1 className="text-2xl font-semibold">{t("grading.title")}</h1>
-      <Suspense fallback={<p>{t("session.loading")}</p>}>
-        <Content />
-      </Suspense>
-    </main>
+    <StaffShell>
+      <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-5 lg:max-w-4xl lg:p-8">
+        <h1 className="text-2xl font-bold lg:text-[28px]">{t("grading.title")}</h1>
+        <Suspense fallback={<p>{t("session.loading")}</p>}>
+          <Content />
+        </Suspense>
+      </main>
+    </StaffShell>
   );
 }
 
@@ -33,7 +33,7 @@ async function Content() {
   const resultsLink = resultClasses.length > 0 && (
     <Link
       href="/notes/resultats"
-      className="flex min-h-12 items-center rounded-md bg-blue-700 px-4 font-semibold text-white"
+      className="bg-brand flex min-h-12 items-center rounded-md px-4 font-semibold text-white"
     >
       {t("results.link")}
     </Link>
@@ -53,7 +53,7 @@ async function Content() {
     <>
       {resultsLink}
       <p>{t(director ? "grading.intro" : "grading.introTeacher")}</p>
-      <Link href="/notes/hors-ligne" className="text-blue-800 underline">
+      <Link href="/notes/hors-ligne" className="text-brand underline">
         {t("offline.title")}
       </Link>
       {[...byClass.values()].map((list) => (
@@ -64,11 +64,11 @@ async function Content() {
               <li key={c.subjectId}>
                 <Link
                   href={`/notes/${c.classId}/${c.subjectId}`}
-                  className="flex min-h-12 flex-col justify-center rounded-md border border-zinc-400 px-4 py-2"
+                  className="border-line-strong flex min-h-12 flex-col justify-center rounded-md border bg-white px-4 py-2"
                 >
                   <span className="font-medium">{c.subjectName}</span>
                   {director && (
-                    <span className="text-sm text-zinc-600">
+                    <span className="text-muted text-sm">
                       {c.teacherName
                         ? t("grading.teacher", { nom: c.teacherName })
                         : t("grading.noTeacher")}

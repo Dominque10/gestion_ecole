@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import { t } from "@/i18n";
 import { getSchoolProfile, SCHOOL_IMAGE_KINDS } from "@/modules/settings/school-profile";
@@ -11,11 +10,8 @@ export const metadata: Metadata = { title: t("schoolProfile.title") };
 
 export default function SchoolProfilePage() {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-6">
-      <Link href="/accueil" className="text-blue-800 underline">
-        {t("nav.home")}
-      </Link>
-      <h1 className="text-2xl font-semibold">{t("schoolProfile.title")}</h1>
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-5 lg:max-w-4xl lg:p-8">
+      <h1 className="text-2xl font-bold lg:text-[28px]">{t("schoolProfile.title")}</h1>
       <p>{t("schoolProfile.intro")}</p>
       <Suspense fallback={<p>{t("session.loading")}</p>}>
         <Content />
@@ -33,10 +29,10 @@ async function Content() {
   const canEdit = can(principal, "settings:write");
   return (
     <>
-      <div className="rounded-md bg-zinc-100 p-3 text-sm">
+      <div className="bg-fill rounded-md p-3 text-sm">
         <p>{t("schoolProfile.code", { code: profile.code })}</p>
         <p>{t("schoolProfile.prefix", { prefix: profile.matriculePrefix })}</p>
-        <p className="text-zinc-600">{t("schoolProfile.fixedHelp")}</p>
+        <p className="text-muted">{t("schoolProfile.fixedHelp")}</p>
       </div>
       {canEdit ? (
         <ProfileForm profile={profile} />

@@ -84,8 +84,8 @@ test("appel de 60 élèves en moins d'une minute, SMS programmé, justification,
   context,
 }) => {
   await login(page);
-  await page.getByRole("link", { name: "Appel", exact: true }).click();
-  await page.getByRole("link", { name: "6e A" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Appel", exact: true }).click();
+  await page.getByRole("main").getByRole("link", { name: "6e A" }).click();
   await page.goto(`/appel/${data.classId}?creneau=${morning}`);
   await expect(page.getByText("Appel pas encore fait pour ce créneau.")).toBeVisible();
   await expect(page.getByText("60 présent(s), 0 absent(s), 0 retard(s)")).toBeVisible();
@@ -137,7 +137,7 @@ test("appel de 60 élèves en moins d'une minute, SMS programmé, justification,
   await context.setOffline(true);
   await page.goto("/appel");
   await expect(page).toHaveURL(/\/notes\/hors-ligne/);
-  await page.getByRole("link", { name: "Appel — 6e A" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Appel — 6e A" }).click();
   await page.getByLabel("Créneau").selectOption({ label: "Après-midi" });
   await page.getByRole("button", { name: "ADA Test absent" }).click();
   await page.getByRole("button", { name: "Enregistrer l'appel" }).click();

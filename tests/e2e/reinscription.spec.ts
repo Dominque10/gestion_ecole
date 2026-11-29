@@ -95,7 +95,7 @@ test("la 6e A de 2026-2027 est réinscrite en 2027-2028 : ADA passe, BOB redoubl
   await page.goto("/inscriptions");
   await page.getByLabel("Année").selectOption({ label: "2027-2028 (En préparation)" });
   await page.getByRole("button", { name: "Afficher" }).click();
-  await expect(page.getByRole("link", { name: "À valider (2)" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /ADA Test/ })).toContainText("5e");
-  await expect(page.getByRole("link", { name: /BOB Test/ })).toContainText("6e");
+  await expect(page.getByRole("main").getByRole("link", { name: "À valider (2)" })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("link", { name: /ADA Test/ })).toContainText("5e");
+  await expect(page.getByRole("main").getByRole("link", { name: /BOB Test/ })).toContainText("6e");
 });

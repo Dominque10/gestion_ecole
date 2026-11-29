@@ -48,7 +48,7 @@ async function loginAsDirector(page: Page) {
 
 test("le directeur définit les créneaux de la journée", async ({ page }) => {
   await loginAsDirector(page);
-  await page.getByRole("link", { name: "Créneaux" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Créneaux" }).click();
   await page.getByRole("textbox", { name: "Nom du créneau" }).fill("Matin");
   await page.getByLabel("Début").fill("07:30");
   await page.getByLabel("Fin").fill("12:00");
@@ -70,7 +70,7 @@ test("le directeur définit les créneaux de la journée", async ({ page }) => {
 
 test("le directeur fixe la scolarité du collège en 3 tranches", async ({ page }) => {
   await loginAsDirector(page);
-  await page.getByRole("link", { name: "Frais de scolarité" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Frais de scolarité" }).click();
   await expect(page.getByText("Aucun frais pour ce niveau.")).toHaveCount(2);
 
   await page.getByRole("textbox", { name: "Nom du frais" }).fill("Scolarité");

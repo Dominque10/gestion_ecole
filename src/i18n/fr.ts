@@ -2,7 +2,7 @@
 // Toute chaîne visible par l'utilisateur doit venir d'ici, jamais écrite en dur dans un composant.
 export const fr = {
   app: {
-    name: "Gestion scolaire",
+    name: "Tambwisa",
     description: "Gestion des élèves, des frais de scolarité et des bulletins",
   },
   demo: {
@@ -27,6 +27,12 @@ export const fr = {
   },
   login: {
     title: "Connexion",
+    audience: "Direction, secrétariat, caisse et enseignants",
+    pitch: "La gestion de votre école, au même endroit.",
+    pitchDetail:
+      "Inscriptions, frais de scolarité, notes, bulletins et absences — sur ordinateur comme sur téléphone, même avec une connexion faible.",
+    pitchSchools: "Données de chaque école protégées et séparées",
+    pitchOffline: "Notes et appel possibles sans connexion",
     schoolCode: "Code de l'école",
     schoolCodeHelp:
       "Donné par votre école. Laissez vide si vous êtes administrateur de la plateforme.",
@@ -46,6 +52,16 @@ export const fr = {
     platform: "Administration de la plateforme",
     logout: "Se déconnecter",
     menu: "Que voulez-vous faire ?",
+  },
+  menu: {
+    overview: "Vue d'ensemble",
+    students: "Élèves et inscriptions",
+    cash: "Caisse et paiements",
+    teaching: "Vie scolaire",
+    settings: "Paramétrage",
+    shortDashboard: "Tableau",
+    shortcuts: "Raccourcis",
+    year: "Année {annee}",
   },
   nav: {
     home: "Accueil",
@@ -1060,6 +1076,9 @@ export const fr = {
     codeSms:
       "Votre code de connexion : {code}. Il est valable 10 minutes. Ne le donnez à personne.",
     loginTitle: "Espace parents",
+    tagline: "Suivez les bulletins, les absences et les paiements de vos enfants.",
+    noPassword:
+      "Pas de mot de passe à retenir. Besoin d'aide ? Contactez le secrétariat de l'école.",
     loginIntro:
       "Entrez le numéro de téléphone que vous avez donné à l'école. Vous recevrez un code par SMS.",
     phone: "Votre numéro de téléphone",
@@ -1179,6 +1198,9 @@ export const fr = {
     backToChild: "Retour à la page de mon enfant",
   },
   parentSpace: {
+    tabFees: "Paiements",
+    tabBulletins: "Bulletins",
+    tabNews: "Annonces",
     feesTitle: "Frais de scolarité",
     allPaid: "Tout est payé. Merci !",
     remaining: "Reste à payer",

@@ -49,7 +49,7 @@ export function JustifyForm({ enrollmentId, date }: { enrollmentId: string; date
           aria-describedby={`reason-${id}-help`}
           className={inputClass}
         />
-        <p id={`reason-${id}-help`} className="text-sm text-zinc-600">
+        <p id={`reason-${id}-help`} className="text-muted text-sm">
           {t("absences.reasonHelp")}
         </p>
       </div>
@@ -62,13 +62,13 @@ export function JustifyForm({ enrollmentId, date }: { enrollmentId: string; date
           id={`file-${id}`}
           type="file"
           accept="image/*"
-          className="text-base file:mr-3 file:h-12 file:rounded-md file:border file:border-zinc-400 file:bg-white file:px-4"
+          className="file:border-line-strong text-base file:mr-3 file:h-12 file:rounded-md file:border file:bg-white file:px-4"
         />
       </div>
       <button
         type="submit"
         disabled={busy}
-        className="h-12 rounded-md bg-blue-700 px-4 font-semibold text-white disabled:opacity-60"
+        className="bg-brand h-12 rounded-md px-4 font-semibold text-white disabled:opacity-60"
       >
         {busy ? t("form.saving") : t("absences.submit")}
       </button>

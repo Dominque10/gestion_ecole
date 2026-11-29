@@ -38,7 +38,7 @@ export function EditableItem({
             type="button"
             onClick={() => setEditing((v) => !v)}
             aria-expanded={editing}
-            className="h-11 rounded-md border border-zinc-400 px-3 text-sm font-medium"
+            className="border-line-strong h-11 rounded-md border bg-white px-3 text-sm font-medium"
           >
             {labels.rename}
           </button>
@@ -51,7 +51,7 @@ export function EditableItem({
             <input type="hidden" name="id" value={id} />
             <button
               type="submit"
-              className="h-11 rounded-md border border-red-700 px-3 text-sm font-medium text-red-800"
+              className="border-danger-line text-danger h-11 rounded-md border bg-white px-3 text-sm font-medium"
             >
               {labels.delete}
             </button>

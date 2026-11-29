@@ -18,8 +18,8 @@ export const metadata: Metadata = { title: t("years.title") };
 
 export default function YearPage({ params, searchParams }: PageProps<"/parametres/annees/[id]">) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-6">
-      <Link href="/parametres/annees" className="text-blue-800 underline">
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-5 lg:max-w-4xl lg:p-8">
+      <Link href="/parametres/annees" className="text-brand underline">
         {t("years.back")}
       </Link>
       <Suspense fallback={<p>{t("session.loading")}</p>}>
@@ -50,21 +50,23 @@ async function Content({
   return (
     <>
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-semibold">{t("years.yearTitle", { nom: year.label })}</h1>
+        <h1 className="text-2xl font-bold lg:text-[28px]">
+          {t("years.yearTitle", { nom: year.label })}
+        </h1>
         <YearStatusBadge status={year.status} />
       </div>
       {isNew && (
-        <p role="status" className="rounded-md bg-green-50 p-3 text-green-900">
+        <p role="status" className="bg-ok-soft text-ok rounded-md p-3">
           {t("years.created", { nom: year.label })}
         </p>
       )}
       {justActivated && year.status === "active" && (
-        <p role="status" className="rounded-md bg-green-50 p-3 text-green-900">
+        <p role="status" className="bg-ok-soft text-ok rounded-md p-3">
           {t("years.activated", { nom: year.label })}
         </p>
       )}
       {year.status === "archived" && (
-        <p className="rounded-md bg-zinc-100 p-3">{t("years.archivedNotice")}</p>
+        <p className="bg-fill rounded-md p-3">{t("years.archivedNotice")}</p>
       )}
 
       <h2 className="text-xl font-semibold">{t("years.periodsTitle")}</h2>

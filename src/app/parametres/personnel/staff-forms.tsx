@@ -39,7 +39,7 @@ function RoleCheckboxes({
         </label>
       ))}
       {error && (
-        <p id={errorId} className="text-sm text-red-800">
+        <p id={errorId} className="text-danger text-sm">
           {error}
         </p>
       )}
@@ -98,12 +98,12 @@ export function StaffMemberCard({
   const [removeState, removeAction] = useActionState(removeStaffAction, idleFormState);
   const contact = member.phone ?? member.email;
   return (
-    <li className="flex flex-col gap-4 rounded-md border border-zinc-300 p-4">
+    <li className="border-line flex flex-col gap-4 rounded-md border bg-white p-4">
       <div>
         <h3 className="font-semibold">{member.name}</h3>
-        {contact && <p className="text-sm text-zinc-600">{contact}</p>}
+        {contact && <p className="text-muted text-sm">{contact}</p>}
         {member.pendingPassword && (
-          <p className="text-sm text-amber-800">{t("staff.pendingPassword")}</p>
+          <p className="text-warn text-sm">{t("staff.pendingPassword")}</p>
         )}
       </div>
       <form action={rolesAction} className="flex flex-col gap-3">
@@ -126,7 +126,7 @@ export function StaffMemberCard({
         <SubmitButton label={t("staff.remove")} variant="danger" />
       </form>
       {!isSelf && (
-        <details className="rounded-md bg-zinc-50 p-3">
+        <details className="bg-subtle rounded-md p-3">
           <summary className="min-h-11 cursor-pointer content-center font-medium">
             {t("staff.resetTitle")}
           </summary>

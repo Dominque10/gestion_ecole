@@ -24,8 +24,8 @@ type Props = Pick<PageProps<"/notes/[classId]/[subjectId]">, "params" | "searchP
 
 export default function CoursePage({ params, searchParams }: Props) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-6">
-      <Link href="/notes" className="text-blue-800 underline">
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-5 lg:max-w-4xl lg:p-8">
+      <Link href="/notes" className="text-brand underline">
         {t("grading.backToCourses")}
       </Link>
       <Suspense fallback={<p>{t("session.loading")}</p>}>
@@ -64,7 +64,7 @@ async function Content({ params, searchParams }: Props) {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold">
+      <h1 className="text-2xl font-bold lg:text-[28px]">
         {t("grading.courseTitle", { matiere: course.subjectName, classe: course.className })}
       </h1>
       {offlineReady && (
@@ -85,11 +85,11 @@ async function Content({ params, searchParams }: Props) {
             sheets={sheets}
           />
           <SyncStatus owner={owner} />
-          <p className="text-sm text-zinc-600">
+          <p className="text-muted text-sm">
             {t("offline.courseReady")}{" "}
             <Link
               href={`/notes/hors-ligne#c=${course.classId}.${course.subjectId}`}
-              className="text-blue-800 underline"
+              className="text-brand underline"
             >
               {t("offline.openOffline")}
             </Link>
@@ -120,7 +120,7 @@ async function Content({ params, searchParams }: Props) {
             </div>
             <button
               type="submit"
-              className="h-12 rounded-md border border-zinc-400 px-4 font-medium"
+              className="border-line-strong h-12 rounded-md border bg-white px-4 font-medium"
             >
               {t("grading.showPeriod")}
             </button>
@@ -130,7 +130,7 @@ async function Content({ params, searchParams }: Props) {
             <h2 className="text-xl font-semibold">{t("grading.assessmentsTitle")}</h2>
             <Link
               href={`/notes/${course.classId}/${course.subjectId}/appreciations?periode=${period?.id ?? ""}`}
-              className="flex min-h-12 items-center rounded-md border border-blue-700 px-4 font-medium text-blue-800"
+              className="border-brand text-brand flex min-h-12 items-center rounded-md border bg-white px-4 font-medium"
             >
               {t("council.commentsLink")}
             </Link>
@@ -142,14 +142,14 @@ async function Content({ params, searchParams }: Props) {
                   <li key={a.id}>
                     <Link
                       href={`/notes/evaluation/${a.id}`}
-                      className="flex min-h-12 flex-col justify-center rounded-md border border-zinc-400 px-4 py-2"
+                      className="border-line-strong flex min-h-12 flex-col justify-center rounded-md border bg-white px-4 py-2"
                     >
                       <span className="font-medium">
                         {t(`grading.kinds.${a.kind}`)} — {formatDay(a.date)} (
                         {t("grading.onScale", { n: a.maxScore })})
                       </span>
                       {a.title && <span>{a.title}</span>}
-                      <span className="text-sm text-zinc-600">
+                      <span className="text-muted text-sm">
                         {t("grading.filled", { n: a.filled, total: course.studentCount })}
                       </span>
                     </Link>
@@ -175,7 +175,7 @@ async function Content({ params, searchParams }: Props) {
                 }}
               />
             ) : (
-              <p className="rounded-md bg-zinc-100 p-3">
+              <p className="bg-fill rounded-md p-3">
                 {t(periodClosed ? "results.lockedBanner" : "grading.readOnlyYear")}
               </p>
             )}

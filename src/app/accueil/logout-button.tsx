@@ -22,7 +22,10 @@ export function LogoutButton() {
         await logoutAction();
       }}
     >
-      <button type="submit" className="h-12 rounded-md border border-zinc-400 px-4 font-medium">
+      <button
+        type="submit"
+        className="border-line-strong h-12 rounded-md border bg-white px-4 font-medium"
+      >
         {t("session.logout")}
       </button>
     </form>

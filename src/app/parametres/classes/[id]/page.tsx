@@ -17,7 +17,7 @@ type Props = Pick<PageProps<"/parametres/classes/[id]">, "params">;
 
 export default function ClassPage({ params }: Props) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-6">
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-5 lg:max-w-4xl lg:p-8">
       <Suspense fallback={<p>{t("session.loading")}</p>}>
         <Content params={params} />
       </Suspense>
@@ -45,15 +45,15 @@ async function Content({ params }: Props) {
     <>
       <Link
         href={`/parametres/classes?annee=${schoolClass.academicYearId}`}
-        className="text-blue-800 underline"
+        className="text-brand underline"
       >
         {t("classes.back")}
       </Link>
-      <h1 className="text-2xl font-semibold">
+      <h1 className="text-2xl font-bold lg:text-[28px]">
         {t("classes.classTitle", { nom: schoolClass.name })}
       </h1>
       {year?.status === "archived" && (
-        <p className="rounded-md bg-zinc-100 p-3">{t("classes.readOnly")}</p>
+        <p className="bg-fill rounded-md p-3">{t("classes.readOnly")}</p>
       )}
 
       <section className="flex flex-col gap-3">
@@ -77,15 +77,15 @@ async function Content({ params }: Props) {
           </div>
         )}
         {roster.length === 0 ? (
-          <p className="text-zinc-600">{t("enrollments.rosterEmpty")}</p>
+          <p className="text-muted">{t("enrollments.rosterEmpty")}</p>
         ) : (
-          <ol className="flex list-decimal flex-col gap-1 rounded-md border border-zinc-300 py-2 pr-3 pl-10">
+          <ol className="border-line flex list-decimal flex-col gap-1 rounded-md border bg-white py-2 pr-3 pl-10">
             {roster.map((r) => (
               <li key={r.id}>
-                <Link href={`/eleves/${r.studentId}`} className="text-blue-800 underline">
+                <Link href={`/eleves/${r.studentId}`} className="text-brand underline">
                   {r.lastName} {r.firstNames}
                 </Link>{" "}
-                <span className="text-sm text-zinc-600">{r.matricule}</span>
+                <span className="text-muted text-sm">{r.matricule}</span>
               </li>
             ))}
           </ol>

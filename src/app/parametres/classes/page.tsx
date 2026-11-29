@@ -16,11 +16,8 @@ type Props = Pick<PageProps<"/parametres/classes">, "searchParams">;
 
 export default function ClassesPage({ searchParams }: Props) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-6">
-      <Link href="/accueil" className="text-blue-800 underline">
-        {t("nav.home")}
-      </Link>
-      <h1 className="text-2xl font-semibold">{t("classes.title")}</h1>
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-5 lg:max-w-4xl lg:p-8">
+      <h1 className="text-2xl font-bold lg:text-[28px]">{t("classes.title")}</h1>
       <p>{t("classes.intro")}</p>
       <Suspense fallback={<p>{t("session.loading")}</p>}>
         <Content searchParams={searchParams} />
@@ -46,7 +43,7 @@ async function Content({ searchParams }: Props) {
 
   return (
     <>
-      <form method="get" className="flex flex-col gap-3 rounded-md bg-zinc-100 p-4">
+      <form method="get" className="bg-fill flex flex-col gap-3 rounded-md p-4">
         <label htmlFor="classes-year" className="font-medium">
           {t("classes.year")}
         </label>
@@ -64,14 +61,14 @@ async function Content({ searchParams }: Props) {
         </select>
         <button
           type="submit"
-          className="h-12 rounded-md border border-zinc-400 bg-white font-medium"
+          className="border-line-strong h-12 rounded-md border bg-white font-medium"
         >
           {t("classes.show")}
         </button>
       </form>
 
       {year.status === "archived" && (
-        <p className="rounded-md bg-zinc-100 p-3">{t("classes.readOnly")}</p>
+        <p className="bg-fill rounded-md p-3">{t("classes.readOnly")}</p>
       )}
 
       {classList.length === 0 ? (
@@ -82,10 +79,10 @@ async function Content({ searchParams }: Props) {
             <li key={c.id}>
               <Link
                 href={`/parametres/classes/${c.id}`}
-                className="flex flex-col gap-1 rounded-md border border-zinc-300 p-4"
+                className="border-line flex flex-col gap-1 rounded-md border bg-white p-4"
               >
                 <span className="font-semibold">{c.name}</span>
-                <span className="text-sm text-zinc-600">
+                <span className="text-muted text-sm">
                   {[
                     c.series ? `${c.levelName} ${c.series}` : c.levelName,
                     t("classes.subjects", { n: c.subjectCount }),
@@ -95,11 +92,11 @@ async function Content({ searchParams }: Props) {
                     .join(" · ")}
                 </span>
                 {c.headTeacherName && (
-                  <span className="text-sm text-zinc-600">
+                  <span className="text-muted text-sm">
                     {t("classes.headTeacherShort", { nom: c.headTeacherName })}
                   </span>
                 )}
-                <span className="text-blue-800 underline">{t("classes.open")}</span>
+                <span className="text-brand underline">{t("classes.open")}</span>
               </Link>
             </li>
           ))}

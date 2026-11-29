@@ -15,7 +15,7 @@ test("le directeur complète la fiche de l'école et envoie le logo", async ({ p
   await page.getByRole("button", { name: "Se connecter" }).click();
   await expect(page).toHaveURL(/\/accueil$/);
 
-  await page.getByRole("link", { name: "Fiche de l'école" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Fiche de l'école" }).click();
   await expect(page.getByText("Code de connexion : sjb")).toBeVisible();
 
   // Coordonnées : un téléphone invalide est refusé, puis la fiche est enregistrée.

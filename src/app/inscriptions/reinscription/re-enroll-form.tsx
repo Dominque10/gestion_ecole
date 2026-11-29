@@ -19,7 +19,7 @@ export function ReEnrollForm({ toYearId, rows }: { toYearId: string; rows: ReEnr
   return (
     <form action={formAction} className="flex flex-col gap-4">
       <input type="hidden" name="toYearId" value={toYearId} />
-      <ul className="flex flex-col divide-y divide-zinc-200 rounded-md border border-zinc-300 px-4">
+      <ul className="divide-line border-line flex flex-col divide-y rounded-md border bg-white px-4">
         {rows.map((r) => (
           <li key={r.enrollmentId} className="flex flex-col gap-1 py-3">
             <label htmlFor={`decision-${r.enrollmentId}`} className="font-medium">

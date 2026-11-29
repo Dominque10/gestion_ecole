@@ -35,7 +35,7 @@ test("le directeur règle la grille des coefficients de la 1re C", async ({ page
   await page.getByRole("button", { name: "Se connecter" }).click();
   await expect(page).toHaveURL(/\/accueil$/);
 
-  await page.getByRole("link", { name: "Coefficients" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Coefficients" }).click();
   await page.getByLabel("Niveau", { exact: true }).selectOption({ label: "1re" });
   await page.getByRole("combobox", { name: "Série" }).fill("c");
   await page.getByRole("button", { name: "Afficher la grille" }).click();

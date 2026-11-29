@@ -84,7 +84,7 @@ function RollHome({ owner }: { owner: Owner }) {
           <li key={c.key}>
             <a
               href={`#r=${c.classId}`}
-              className="flex min-h-12 items-center rounded-md border border-zinc-400 px-4 font-medium"
+              className="border-line-strong flex min-h-12 items-center rounded-md border bg-white px-4 font-medium"
             >
               {t("attendance.classTitle", { classe: c.className })}
             </a>
@@ -118,7 +118,7 @@ function RollView({ owner, classId }: { owner: Owner; classId: string }) {
   const slot = slotId ?? currentSlot(copy.slots);
   return (
     <>
-      <a href="#" className="text-blue-800 underline">
+      <a href="#" className="text-brand underline">
         {t("offline.backHome")}
       </a>
       <h2 className="text-xl font-semibold">
@@ -197,12 +197,12 @@ function Home({ owner }: { owner: Owner }) {
           <li key={c.key}>
             <a
               href={`#c=${c.classId}.${c.subjectId}`}
-              className="flex min-h-12 flex-col justify-center rounded-md border border-zinc-400 px-4 py-2"
+              className="border-line-strong flex min-h-12 flex-col justify-center rounded-md border bg-white px-4 py-2"
             >
               <span className="font-medium">
                 {t("grading.courseTitle", { matiere: c.subjectName, classe: c.className })}
               </span>
-              <span className="text-sm text-zinc-600">
+              <span className="text-muted text-sm">
                 {t("offline.copiedOn", {
                   date: formatDay(todayInBrazzaville(new Date(c.savedAt))),
                 })}
@@ -248,7 +248,7 @@ function CourseView({
 
   return (
     <>
-      <a href="#" className="text-blue-800 underline">
+      <a href="#" className="text-brand underline">
         {t("offline.backHome")}
       </a>
       <h2 className="text-xl font-semibold">
@@ -281,7 +281,7 @@ function CourseView({
               <li key={s.key}>
                 <a
                   href={`#e=${s.assessmentId}`}
-                  className="flex min-h-12 flex-col justify-center rounded-md border border-zinc-400 px-4 py-2"
+                  className="border-line-strong flex min-h-12 flex-col justify-center rounded-md border bg-white px-4 py-2"
                 >
                   <span className="font-medium">
                     {t(`grading.kinds.${s.kind}`)} — {formatDay(s.date)} (
@@ -289,7 +289,7 @@ function CourseView({
                   </span>
                   {s.title && <span>{s.title}</span>}
                   {notSent.has(s.assessmentId) && (
-                    <span className="text-sm text-amber-800">
+                    <span className="text-warn text-sm">
                       {notSent.get(s.assessmentId)?.error
                         ? t("offline.assessmentRefused")
                         : t("offline.assessmentNotSent")}
@@ -304,7 +304,7 @@ function CourseView({
       <section className="flex flex-col gap-3">
         <h3 className="text-lg font-semibold">{t("grading.newAssessment")}</h3>
         {closed ? (
-          <p className="rounded-md bg-zinc-100 p-3">{t("results.lockedBanner")}</p>
+          <p className="bg-fill rounded-md p-3">{t("results.lockedBanner")}</p>
         ) : (
           <NewAssessmentForm owner={owner} course={course} periodId={period} />
         )}
@@ -356,7 +356,7 @@ function NewAssessmentForm({
     <form
       key={periodId}
       onSubmit={(event) => void submit(event)}
-      className="flex flex-col gap-4 rounded-md bg-zinc-100 p-4"
+      className="bg-fill flex flex-col gap-4 rounded-md p-4"
       noValidate
     >
       <fieldset className="flex flex-col gap-2">
@@ -365,7 +365,7 @@ function NewAssessmentForm({
           {ASSESSMENT_KINDS.map((kind) => (
             <label
               key={kind}
-              className="flex min-h-11 items-center gap-2 rounded-md border border-zinc-300 bg-white px-3"
+              className="border-line flex min-h-11 items-center gap-2 rounded-md border bg-white px-3"
             >
               <input type="radio" name="type" value={kind} className="size-5" />
               {t(`grading.kinds.${kind}`)}
@@ -429,11 +429,11 @@ function NewAssessmentForm({
         />
       </div>
       {error && (
-        <p role="alert" className="rounded-md bg-red-50 p-3 text-red-800">
+        <p role="alert" className="bg-danger-soft text-danger rounded-md p-3">
           {error}
         </p>
       )}
-      <button type="submit" className="h-12 rounded-md bg-blue-700 px-4 font-semibold text-white">
+      <button type="submit" className="bg-brand h-12 rounded-md px-4 font-semibold text-white">
         {t("grading.create")}
       </button>
     </form>
@@ -465,7 +465,7 @@ function SheetView({ owner, assessmentId }: { owner: Owner; assessmentId: string
 
   return (
     <>
-      <a href={`#c=${sheet.classId}.${sheet.subjectId}`} className="text-blue-800 underline">
+      <a href={`#c=${sheet.classId}.${sheet.subjectId}`} className="text-brand underline">
         {t("grading.backToCourse")}
       </a>
       <div>
@@ -476,7 +476,7 @@ function SheetView({ owner, assessmentId }: { owner: Owner; assessmentId: string
           })}
         </h2>
         {sheet.title && <p className="font-medium">{sheet.title}</p>}
-        <p className="text-sm text-zinc-600">
+        <p className="text-muted text-sm">
           {t("grading.sheetSubtitle", {
             matiere: course.subjectName,
             classe: course.className,
@@ -485,9 +485,9 @@ function SheetView({ owner, assessmentId }: { owner: Owner; assessmentId: string
           })}
         </p>
       </div>
-      {closed && <p className="rounded-md bg-zinc-100 p-3">{t("results.lockedBanner")}</p>}
+      {closed && <p className="bg-fill rounded-md p-3">{t("results.lockedBanner")}</p>}
       {draft && (
-        <div className="flex flex-col gap-2 rounded-md bg-zinc-100 p-3">
+        <div className="bg-fill flex flex-col gap-2 rounded-md p-3">
           <p>
             {draft.error
               ? t("offline.assessmentRefusedReason", { motif: draft.error })
@@ -503,7 +503,7 @@ function SheetView({ owner, assessmentId }: { owner: Owner; assessmentId: string
                   );
                 }
               }}
-              className="h-11 rounded-md border border-red-700 px-4 font-medium text-red-800"
+              className="border-danger-line text-danger h-11 rounded-md border bg-white px-4 font-medium"
             >
               {t("offline.discardAssessment")}
             </button>
@@ -533,7 +533,7 @@ function SheetView({ owner, assessmentId }: { owner: Owner; assessmentId: string
 function NotOnPhone() {
   return (
     <>
-      <a href="#" className="text-blue-800 underline">
+      <a href="#" className="text-brand underline">
         {t("offline.backHome")}
       </a>
       <p>{t("offline.notOnPhone")}</p>

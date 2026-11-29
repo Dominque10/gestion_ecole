@@ -24,7 +24,7 @@ export function ExportButtons({ request }: { request: ExportRequest }) {
       <a
         href={excelHref(request)}
         download
-        className="flex h-12 items-center justify-center rounded-md border border-blue-700 px-4 font-semibold text-blue-800"
+        className="border-brand text-brand flex h-12 items-center justify-center rounded-md border bg-white px-4 font-semibold"
       >
         {t("exports.excel")}
       </a>
@@ -53,7 +53,7 @@ export function ExportCard({
   return (
     <section
       aria-label={title}
-      className="flex flex-col gap-3 rounded-md border border-zinc-300 p-4"
+      className="border-line flex flex-col gap-3 rounded-md border bg-white p-4"
     >
       <h2 className="text-lg font-semibold">{title}</h2>
       {fields.map((f) => (

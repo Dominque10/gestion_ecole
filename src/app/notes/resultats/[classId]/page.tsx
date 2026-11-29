@@ -26,8 +26,8 @@ const ANNUAL = "annee";
 
 export default function ClassResultsPage({ params, searchParams }: Props) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-6">
-      <Link href="/notes/resultats" className="text-blue-800 underline">
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-5 lg:max-w-4xl lg:p-8">
+      <Link href="/notes/resultats" className="text-brand underline">
         {t("results.backToClasses")}
       </Link>
       <Suspense fallback={<p>{t("session.loading")}</p>}>
@@ -71,7 +71,7 @@ async function Content({ params, searchParams }: Props) {
         />
         <Link
           href={`/notes/resultats/${classId}/conseil?periode=annee`}
-          className="flex min-h-12 items-center rounded-md bg-blue-700 px-4 font-semibold text-white"
+          className="bg-brand flex min-h-12 items-center rounded-md px-4 font-semibold text-white"
         >
           {t("council.annualLink")}
         </Link>
@@ -92,7 +92,7 @@ async function Content({ params, searchParams }: Props) {
       <ClosureBox results={results} principal={principal} />
       <Link
         href={`/notes/resultats/${results.classId}/conseil?periode=${results.period.id}`}
-        className="flex min-h-12 items-center rounded-md bg-blue-700 px-4 font-semibold text-white"
+        className="bg-brand flex min-h-12 items-center rounded-md px-4 font-semibold text-white"
       >
         {t("council.link")}
       </Link>
@@ -117,7 +117,9 @@ function Header({
 }) {
   return (
     <>
-      <h1 className="text-2xl font-semibold">{t("results.classTitle", { classe: className })}</h1>
+      <h1 className="text-2xl font-bold lg:text-[28px]">
+        {t("results.classTitle", { classe: className })}
+      </h1>
       <form method="get" action={`/notes/resultats/${classId}`} className="flex items-end gap-3">
         <div className="flex flex-1 flex-col gap-1">
           <label htmlFor="results-period" className="font-medium">
@@ -137,7 +139,10 @@ function Header({
             <option value={ANNUAL}>{t("results.annual")}</option>
           </select>
         </div>
-        <button type="submit" className="h-12 rounded-md border border-zinc-400 px-4 font-medium">
+        <button
+          type="submit"
+          className="border-line-strong h-12 rounded-md border bg-white px-4 font-medium"
+        >
           {t("grading.showPeriod")}
         </button>
       </form>
@@ -157,7 +162,7 @@ function ClosureBox({ results, principal }: { results: ClassResults; principal: 
   return (
     <section
       className={`flex flex-col gap-3 rounded-md p-4 ${
-        closure.state === "closed" ? "bg-zinc-100" : "border border-zinc-300"
+        closure.state === "closed" ? "bg-fill" : "border-line border"
       }`}
     >
       <h2 className="text-lg font-semibold">{t("results.closureTitle")}</h2>
@@ -186,7 +191,7 @@ function ClosureBox({ results, principal }: { results: ClassResults; principal: 
 
 function StatsLine({ stats }: { stats: Stats }) {
   return (
-    <p className="rounded-md bg-blue-50 p-3">
+    <p className="bg-brand-soft rounded-md p-3">
       {t("results.classStats", {
         moyenne: num(stats.average),
         haut: num(stats.highest),
@@ -208,19 +213,19 @@ function PeriodView({ results }: { results: ClassResults }) {
         <h2 className="text-lg font-semibold">{t("results.studentsTitle")}</h2>
         <ol className="flex flex-col gap-2">
           {ordered.map((s) => (
-            <li key={s.enrollmentId} className="rounded-md border border-zinc-300">
+            <li key={s.enrollmentId} className="border-line rounded-md border bg-white">
               <details>
                 <summary className="flex min-h-12 cursor-pointer flex-wrap items-center gap-x-3 px-3 py-2">
-                  <span className="w-24 text-sm text-zinc-600">{rankText(s.rank, s.tied)}</span>
+                  <span className="text-muted w-24 text-sm">{rankText(s.rank, s.tied)}</span>
                   <span className="flex-1 font-medium">
                     {s.lastName} {s.firstNames}
                   </span>
                   <span className="font-semibold">{num(s.average)}</span>
-                  {s.mention && <span className="w-full text-sm text-blue-800">{s.mention}</span>}
+                  {s.mention && <span className="text-brand w-full text-sm">{s.mention}</span>}
                 </summary>
-                <table className="w-full border-t border-zinc-200 text-sm">
+                <table className="border-line w-full border-t text-sm">
                   <thead>
-                    <tr className="text-left text-zinc-600">
+                    <tr className="text-muted text-left">
                       <th className="px-3 py-1 font-medium">{t("results.subject")}</th>
                       <th className="px-1 py-1 text-right font-medium">{t("results.average")}</th>
                       <th className="px-1 py-1 text-right font-medium">{t("results.coef")}</th>
@@ -229,11 +234,11 @@ function PeriodView({ results }: { results: ClassResults }) {
                   </thead>
                   <tbody>
                     {results.subjects.map((subject, i) => (
-                      <tr key={subject.subjectId} className="border-t border-zinc-100">
+                      <tr key={subject.subjectId} className="border-line border-t">
                         <td className="px-3 py-1">
                           {subject.name}
                           {subject.optional && (
-                            <span className="text-zinc-600"> {t("results.optional")}</span>
+                            <span className="text-muted"> {t("results.optional")}</span>
                           )}
                         </td>
                         <td className="px-1 py-1 text-right">
@@ -245,7 +250,7 @@ function PeriodView({ results }: { results: ClassResults }) {
                         <td className="px-3 py-1 text-right">{num(s.subjects[i].points)}</td>
                       </tr>
                     ))}
-                    <tr className="border-t border-zinc-300 font-medium">
+                    <tr className="border-line border-t font-medium">
                       <td className="px-3 py-1">{t("results.total")}</td>
                       <td />
                       <td className="px-1 py-1 text-right">{s.totalCoefficients}</td>
@@ -262,7 +267,7 @@ function PeriodView({ results }: { results: ClassResults }) {
         <h2 className="text-lg font-semibold">{t("results.subjectsTitle")}</h2>
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left text-zinc-600">
+            <tr className="text-muted text-left">
               <th className="py-1 font-medium">{t("results.subject")}</th>
               <th className="py-1 text-right font-medium">{t("results.classAverage")}</th>
               <th className="py-1 text-right font-medium">{t("results.highest")}</th>
@@ -271,7 +276,7 @@ function PeriodView({ results }: { results: ClassResults }) {
           </thead>
           <tbody>
             {results.subjects.map((subject, i) => (
-              <tr key={subject.subjectId} className="border-t border-zinc-200">
+              <tr key={subject.subjectId} className="border-line border-t">
                 <td className="py-1">{subject.name}</td>
                 <td className="py-1 text-right">{num(results.subjectStats[i].average)}</td>
                 <td className="py-1 text-right">{num(results.subjectStats[i].highest)}</td>
@@ -292,25 +297,25 @@ function AnnualView({ results }: { results: AnnualResults }) {
   );
   return (
     <>
-      <p className="text-sm text-zinc-600">{t("results.annualHelp")}</p>
+      <p className="text-muted text-sm">{t("results.annualHelp")}</p>
       <StatsLine stats={results.classStats} />
       <ol className="flex flex-col gap-2">
         {ordered.map((s) => (
           <li
             key={s.enrollmentId}
-            className="flex flex-col gap-1 rounded-md border border-zinc-300 px-3 py-2"
+            className="border-line flex flex-col gap-1 rounded-md border bg-white px-3 py-2"
           >
             <div className="flex flex-wrap items-center gap-x-3">
-              <span className="w-24 text-sm text-zinc-600">{rankText(s.rank, s.tied)}</span>
+              <span className="text-muted w-24 text-sm">{rankText(s.rank, s.tied)}</span>
               <span className="flex-1 font-medium">
                 {s.lastName} {s.firstNames}
               </span>
               <span className="font-semibold">{num(s.average)}</span>
             </div>
-            <p className="text-sm text-zinc-600">
+            <p className="text-muted text-sm">
               {results.periods.map((p, i) => `${p.label} : ${num(s.periods[i])}`).join(" · ")}
             </p>
-            {s.mention && <p className="text-sm text-blue-800">{s.mention}</p>}
+            {s.mention && <p className="text-brand text-sm">{s.mention}</p>}
           </li>
         ))}
       </ol>

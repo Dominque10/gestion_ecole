@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import { inputClass } from "@/components/styles";
 import { t } from "@/i18n";
@@ -17,11 +16,8 @@ type Props = Pick<PageProps<"/parametres/coefficients">, "searchParams">;
 
 export default function CoefficientsPage({ searchParams }: Props) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-6">
-      <Link href="/accueil" className="text-blue-800 underline">
-        {t("nav.home")}
-      </Link>
-      <h1 className="text-2xl font-semibold">{t("coefficients.title")}</h1>
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-5 lg:max-w-4xl lg:p-8">
+      <h1 className="text-2xl font-bold lg:text-[28px]">{t("coefficients.title")}</h1>
       <p>{t("coefficients.intro")}</p>
       <Suspense fallback={<p>{t("session.loading")}</p>}>
         <Content searchParams={searchParams} />
@@ -60,7 +56,7 @@ async function Content({ searchParams }: Props) {
   return (
     <>
       {/* Choix de la grille : simple formulaire GET, utilisable même avant le chargement du script. */}
-      <form method="get" className="flex flex-col gap-4 rounded-md bg-zinc-100 p-4">
+      <form method="get" className="bg-fill flex flex-col gap-4 rounded-md p-4">
         <div className="flex flex-col gap-1">
           <label htmlFor="grid-year" className="font-medium">
             {t("coefficients.year")}
@@ -116,11 +112,11 @@ async function Content({ searchParams }: Props) {
               <option key={s} value={s} />
             ))}
           </datalist>
-          <p id="series-help" className="text-sm text-zinc-600">
+          <p id="series-help" className="text-muted text-sm">
             {t("coefficients.seriesHelp")}
           </p>
         </div>
-        <button type="submit" className="h-12 rounded-md bg-blue-700 px-4 font-semibold text-white">
+        <button type="submit" className="bg-brand h-12 rounded-md px-4 font-semibold text-white">
           {t("coefficients.show")}
         </button>
       </form>
@@ -132,9 +128,9 @@ async function Content({ searchParams }: Props) {
               ? t("coefficients.gridTitleSeries", { niveau: level.name, serie: series })
               : t("coefficients.gridTitle", { niveau: level.name })}
           </h2>
-          <p className="text-sm text-zinc-600">{t("coefficients.count", { n: grid.length })}</p>
+          <p className="text-muted text-sm">{t("coefficients.count", { n: grid.length })}</p>
           {year.status === "archived" && (
-            <p className="rounded-md bg-zinc-100 p-3">{t("coefficients.readOnly")}</p>
+            <p className="bg-fill rounded-md p-3">{t("coefficients.readOnly")}</p>
           )}
           {subjects.length === 0 ? (
             <p>{t("coefficients.noSubjects")}</p>

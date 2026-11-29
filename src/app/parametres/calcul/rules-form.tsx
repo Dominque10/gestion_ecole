@@ -141,13 +141,13 @@ export function GradingRulesForm({ rules, readOnly }: { rules: GradingRules; rea
               {t(choice.label)}
             </label>
           ))}
-          {group.help && <p className="text-sm text-zinc-600">{t(group.help)}</p>}
+          {group.help && <p className="text-muted text-sm">{t(group.help)}</p>}
         </fieldset>
       ))}
 
       <fieldset className="flex flex-col gap-2" disabled={readOnly}>
         <legend className="mb-1 font-medium">{t("gradingRules.mentions")}</legend>
-        <p className="text-sm text-zinc-600">{t("gradingRules.mentionsHelp")}</p>
+        <p className="text-muted text-sm">{t("gradingRules.mentionsHelp")}</p>
         {Array.from({ length: MENTION_ROWS }, (_, i) => {
           const mention = rules.mentions[i];
           return (

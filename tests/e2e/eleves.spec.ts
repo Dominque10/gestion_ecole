@@ -33,8 +33,8 @@ test("le directeur crée la fiche d'un élève, puis celle de son frère, et les
   await expect(page).toHaveURL(/\/accueil$/);
 
   // 1. Première fiche : matricule attribué automatiquement.
-  await page.getByRole("link", { name: "Élèves", exact: true }).click();
-  await page.getByRole("link", { name: "Nouvel élève" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Élèves", exact: true }).click();
+  await page.getByRole("main").getByRole("link", { name: "Nouvel élève" }).click();
   await page.getByRole("textbox", { name: "Nom", exact: true }).fill("ngoma");
   await page.getByRole("textbox", { name: "Prénoms" }).fill("bénédicte");
   await page.getByRole("radio", { name: "Fille" }).check();
@@ -83,6 +83,6 @@ test("le directeur crée la fiche d'un élève, puis celle de son frère, et les
   await page.getByRole("searchbox", { name: "Rechercher un élève" }).fill("06 555 11 22");
   await page.getByRole("button", { name: "Rechercher" }).click();
   await expect(page.getByText("2 résultat(s)")).toBeVisible();
-  await expect(page.getByRole("link", { name: /NGOMA Paul/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: /NGOMA Bénédicte/ })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("link", { name: /NGOMA Paul/ })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("link", { name: /NGOMA Bénédicte/ })).toBeVisible();
 });

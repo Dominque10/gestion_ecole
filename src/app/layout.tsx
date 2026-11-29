@@ -30,7 +30,7 @@ async function DemoBanner() {
   await connection();
   if (!isDemoMode()) return null;
   return (
-    <p className="bg-amber-400 px-3 py-1 text-center text-sm font-medium text-black">
+    <p className="bg-accent px-3 py-1 text-center text-sm font-medium text-black">
       {t("demo.banner")}
     </p>
   );

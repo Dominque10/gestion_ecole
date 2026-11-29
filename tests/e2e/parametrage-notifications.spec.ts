@@ -19,7 +19,7 @@ test("le directeur choisit WhatsApp, un plafond et modifie un modèle ; un champ
   await page.getByLabel("Téléphone ou email").fill(E2E_ACCOUNT.phoneLocal);
   await page.getByLabel("Mot de passe").fill(E2E_ACCOUNT.password);
   await page.getByRole("button", { name: "Se connecter" }).click();
-  await page.getByRole("link", { name: "Messages aux parents" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Messages aux parents" }).click();
 
   await expect(page.getByRole("radio", { name: /^SMS/ })).toBeChecked();
   await expect(

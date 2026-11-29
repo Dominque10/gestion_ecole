@@ -13,11 +13,8 @@ type Props = Pick<PageProps<"/eleves">, "searchParams">;
 
 export default function StudentsPage({ searchParams }: Props) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-6">
-      <Link href="/accueil" className="text-blue-800 underline">
-        {t("nav.home")}
-      </Link>
-      <h1 className="text-2xl font-semibold">{t("students.title")}</h1>
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-5 lg:max-w-4xl lg:p-8">
+      <h1 className="text-2xl font-bold lg:text-[28px]">{t("students.title")}</h1>
       <Suspense fallback={<p>{t("session.loading")}</p>}>
         <Content searchParams={searchParams} />
       </Suspense>
@@ -35,7 +32,7 @@ async function Content({ searchParams }: Props) {
       {can(principal, "students:write") && (
         <Link
           href="/eleves/nouveau"
-          className="flex h-12 items-center justify-center rounded-md bg-blue-700 px-4 font-semibold text-white"
+          className="bg-brand flex h-12 items-center justify-center rounded-md px-4 font-semibold text-white"
         >
           {t("students.new")}
         </Link>
@@ -43,7 +40,7 @@ async function Content({ searchParams }: Props) {
       {can(principal, "students:write") && (
         <Link
           href="/eleves/import"
-          className="flex h-12 items-center justify-center rounded-md border border-zinc-400 px-4 font-medium"
+          className="border-line-strong flex h-12 items-center justify-center rounded-md border bg-white px-4 font-medium"
         >
           {t("studentImport.link")}
         </Link>
@@ -64,12 +61,12 @@ async function Content({ searchParams }: Props) {
           />
           <button
             type="submit"
-            className="h-12 shrink-0 rounded-md border border-zinc-400 px-4 font-medium"
+            className="border-line-strong h-12 shrink-0 rounded-md border bg-white px-4 font-medium"
           >
             {t("students.searchSubmit")}
           </button>
         </div>
-        <p id="student-search-help" className="text-sm text-zinc-600">
+        <p id="student-search-help" className="text-muted text-sm">
           {t("students.searchHelp")}
         </p>
       </form>
@@ -80,16 +77,25 @@ async function Content({ searchParams }: Props) {
       {results.length === 0 ? (
         <p>{query ? t("students.noResult") : t("students.empty")}</p>
       ) : (
-        <ul className="flex flex-col divide-y divide-zinc-200 rounded-md border border-zinc-300">
+        <ul className="divide-line border-line flex flex-col divide-y rounded-md border bg-white">
           {results.map((s) => (
             <li key={s.id}>
-              <Link href={`/eleves/${s.id}`} className="flex flex-col gap-0.5 p-3">
-                <span className="font-medium">
-                  {s.lastName} {s.firstNames}
+              <Link href={`/eleves/${s.id}`} className="flex items-center gap-3 p-3">
+                <span
+                  aria-hidden="true"
+                  className="bg-brand-soft text-brand flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-bold"
+                >
+                  {s.lastName[0]}
+                  {s.firstNames[0]}
                 </span>
-                <span className="text-sm text-zinc-600">
-                  {s.matricule}
-                  {s.primaryGuardianPhone && ` · ${s.primaryGuardianPhone}`}
+                <span className="flex min-w-0 flex-col">
+                  <span className="font-semibold">
+                    {s.lastName} {s.firstNames}
+                  </span>
+                  <span className="text-muted text-sm">
+                    {s.matricule}
+                    {s.primaryGuardianPhone && ` · ${s.primaryGuardianPhone}`}
+                  </span>
                 </span>
               </Link>
             </li>

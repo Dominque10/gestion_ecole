@@ -78,7 +78,7 @@ export function CollectPaymentForm({ enrollmentId }: { enrollmentId: string }) {
 export function RequestCancellationForm({ paymentId }: { paymentId: string }) {
   const [state, formAction] = useActionState(requestCancellationAction, idleFormState);
   return (
-    <details className="rounded-md bg-zinc-50 p-2">
+    <details className="bg-subtle rounded-md p-2">
       <summary className="min-h-11 cursor-pointer content-center text-sm font-medium">
         {t("finance.cancelRequestTitle")}
       </summary>
@@ -120,7 +120,7 @@ export function DecideCancellationForm({ cancellationId }: { cancellationId: str
           type="submit"
           name="decision"
           value="approve"
-          className="h-12 flex-1 rounded-md border border-red-700 px-3 font-semibold text-red-800"
+          className="border-danger-line text-danger h-12 flex-1 rounded-md border bg-white px-3 font-semibold"
         >
           {t("cash.approve")}
         </button>
@@ -128,7 +128,7 @@ export function DecideCancellationForm({ cancellationId }: { cancellationId: str
           type="submit"
           name="decision"
           value="reject"
-          className="h-12 flex-1 rounded-md border border-zinc-400 px-3 font-semibold"
+          className="border-line-strong h-12 flex-1 rounded-md border bg-white px-3 font-semibold"
         >
           {t("cash.reject")}
         </button>
@@ -177,7 +177,7 @@ export function CloseCashForm({ day }: { day: string }) {
 export function ReopenClosureForm({ closureId }: { closureId: string }) {
   const [state, formAction] = useActionState(reopenClosureAction, idleFormState);
   return (
-    <details className="rounded-md bg-zinc-50 p-2">
+    <details className="bg-subtle rounded-md p-2">
       <summary className="min-h-11 cursor-pointer content-center text-sm font-medium">
         {t("closure.reopenTitle")}
       </summary>

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import { DownloadPdfButton } from "@/components/download-pdf-button";
 import { t } from "@/i18n";
@@ -11,11 +10,8 @@ export const metadata: Metadata = { title: t("lists.title") };
 
 export default function ListsPage() {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-6">
-      <Link href="/accueil" className="text-blue-800 underline">
-        {t("nav.home")}
-      </Link>
-      <h1 className="text-2xl font-semibold">{t("lists.title")}</h1>
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-5 lg:max-w-4xl lg:p-8">
+      <h1 className="text-2xl font-bold lg:text-[28px]">{t("lists.title")}</h1>
       <p>{t("lists.intro")}</p>
       <Suspense fallback={<p>{t("session.loading")}</p>}>
         <Content />
@@ -32,10 +28,10 @@ async function Content() {
   return (
     <ul className="flex flex-col gap-3">
       {classes.map((c) => (
-        <li key={c.id} className="flex flex-col gap-3 rounded-md border border-zinc-300 p-4">
+        <li key={c.id} className="border-line flex flex-col gap-3 rounded-md border bg-white p-4">
           <div>
             <h2 className="text-lg font-semibold">{c.name}</h2>
-            <p className="text-sm text-zinc-600">
+            <p className="text-muted text-sm">
               {t("lists.line", { annee: c.yearLabel, niveau: c.levelName, n: c.count })}
             </p>
           </div>

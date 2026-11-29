@@ -153,14 +153,14 @@ function FeeFields({
             ))}
           </div>
           {e.levels && (
-            <p id="fee-levels-error" className="text-sm text-red-800">
+            <p id="fee-levels-error" className="text-danger text-sm">
               {e.levels}
             </p>
           )}
         </fieldset>
       )}
 
-      <div className="flex flex-col gap-4 rounded-md bg-zinc-100 p-4">
+      <div className="bg-fill flex flex-col gap-4 rounded-md p-4">
         <div className="flex flex-col gap-1">
           <label htmlFor="fee-total" className="font-medium">
             {t("fees.total")}
@@ -174,7 +174,7 @@ function FeeFields({
             aria-describedby="fee-total-help"
             className={`${inputClass} bg-white`}
           />
-          <p id="fee-total-help" className="text-sm text-zinc-600">
+          <p id="fee-total-help" className="text-muted text-sm">
             {totalError ?? t("fees.totalHelp")}
           </p>
         </div>
@@ -198,7 +198,7 @@ function FeeFields({
         <button
           type="button"
           onClick={compute}
-          className="h-12 rounded-md border border-zinc-400 bg-white font-semibold"
+          className="border-line-strong h-12 rounded-md border bg-white font-semibold"
         >
           {t("fees.compute")}
         </button>
@@ -207,7 +207,7 @@ function FeeFields({
       {drafts.length > 0 && (
         <fieldset className="flex flex-col gap-4">
           <legend className="mb-1 text-lg font-semibold">{t("fees.installmentsTitle")}</legend>
-          <p className="text-sm text-zinc-600">{t("fees.installmentsHelp")}</p>
+          <p className="text-muted text-sm">{t("fees.installmentsHelp")}</p>
           {drafts.map((draft, i) => {
             const n = i + 1;
             return (
@@ -244,7 +244,7 @@ function FeeFields({
           )}
         </fieldset>
       )}
-      {e.installments && <p className="text-sm text-red-800">{e.installments}</p>}
+      {e.installments && <p className="text-danger text-sm">{e.installments}</p>}
 
       <FormMessage status={state.status} message={state.message} />
       <SubmitButton label={t("fees.save")} />
@@ -294,7 +294,7 @@ export function DeleteFeeButton({
       <input type="hidden" name="name" value={name} />
       <button
         type="submit"
-        className="h-11 rounded-md border border-red-700 px-3 text-sm font-medium text-red-800"
+        className="border-danger-line text-danger h-11 rounded-md border bg-white px-3 text-sm font-medium"
       >
         {t("fees.delete")}
       </button>
@@ -306,7 +306,10 @@ export function DeleteFeeButton({
 export function SiblingDiscountForm({ percent, canEdit }: { percent: number; canEdit: boolean }) {
   const [state, formAction] = useActionState(siblingDiscountAction, idleFormState);
   return (
-    <form action={formAction} className="flex flex-col gap-3 rounded-md border border-zinc-300 p-4">
+    <form
+      action={formAction}
+      className="border-line flex flex-col gap-3 rounded-md border bg-white p-4"
+    >
       <h2 className="text-lg font-semibold">{t("finance.siblingTitle")}</h2>
       <p className="text-sm">{t("finance.siblingHelp")}</p>
       <Field
@@ -330,7 +333,10 @@ export function SiblingDiscountForm({ percent, canEdit }: { percent: number; can
 export function BulletinBlockingForm({ enabled, canEdit }: { enabled: boolean; canEdit: boolean }) {
   const [state, formAction] = useActionState(bulletinBlockingAction, idleFormState);
   return (
-    <form action={formAction} className="flex flex-col gap-3 rounded-md border border-zinc-300 p-4">
+    <form
+      action={formAction}
+      className="border-line flex flex-col gap-3 rounded-md border bg-white p-4"
+    >
       <h2 className="text-lg font-semibold">{t("fees.blockingTitle")}</h2>
       <label className="flex min-h-11 items-start gap-3">
         <input
@@ -342,7 +348,7 @@ export function BulletinBlockingForm({ enabled, canEdit }: { enabled: boolean; c
         />
         <span>{t("fees.blockingLabel")}</span>
       </label>
-      <p className="text-sm text-zinc-600">{t("fees.blockingHelp")}</p>
+      <p className="text-muted text-sm">{t("fees.blockingHelp")}</p>
       <FormMessage status={state.status} message={state.message} />
       {canEdit && <SubmitButton label={t("fees.blockingSave")} variant="secondary" />}
     </form>

@@ -43,7 +43,7 @@ test("appréciations de la matière, conseil de classe, clôture puis validation
 
   // 1. L'enseignant de mathématiques écrit ses appréciations.
   await page.goto(`/notes/${data.classId}/${data.subjectId}`);
-  await page.getByRole("link", { name: "Appréciations de la période" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Appréciations de la période" }).click();
   await expect(
     page.getByRole("heading", { name: "Appréciations — Mathématiques — 6e A" }),
   ).toBeVisible();
@@ -54,7 +54,10 @@ test("appréciations de la matière, conseil de classe, clôture puis validation
 
   // 2. Conseil : appréciation générale, mention « Avertissement » pour BOB.
   await page.goto(`/notes/resultats/${data.classId}`);
-  await page.getByRole("link", { name: "Conseil de classe de la période" }).click();
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: "Conseil de classe de la période" })
+    .click();
   await expect(
     page.getByRole("heading", { name: "Conseil de classe — 6e A — Trimestre 1" }),
   ).toBeVisible();
@@ -76,13 +79,16 @@ test("appréciations de la matière, conseil de classe, clôture puis validation
     page.getByText(/Le directeur pourra valider le conseil une fois la période close/),
   ).toBeVisible();
   await expect(page.getByRole("button", { name: "Valider le conseil de classe" })).toHaveCount(0);
-  await page.getByRole("link", { name: "Retour aux résultats" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Retour aux résultats" }).click();
   page.once("dialog", (dialog) => void dialog.accept());
   await page.getByRole("button", { name: "Clôturer « Trimestre 1 » pour la 6e A" }).click();
   await expect(page.getByText(/Période close le/)).toBeVisible();
 
   // 4. Validation : tout est figé.
-  await page.getByRole("link", { name: "Conseil de classe de la période" }).click();
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: "Conseil de classe de la période" })
+    .click();
   page.once("dialog", (dialog) => void dialog.accept());
   await page.getByRole("button", { name: "Valider le conseil de classe" }).click();
   await expect(page.getByText(/Conseil validé le .* par Marie Mabiala/)).toBeVisible();

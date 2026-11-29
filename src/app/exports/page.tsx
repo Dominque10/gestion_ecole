@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import { ExportCard } from "@/components/export-card";
 import { inputClass } from "@/components/styles";
@@ -17,11 +16,8 @@ type Props = Pick<PageProps<"/exports">, "searchParams">;
 
 export default function ExportsPage({ searchParams }: Props) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-6">
-      <Link href="/accueil" className="text-blue-800 underline">
-        {t("nav.home")}
-      </Link>
-      <h1 className="text-2xl font-semibold">{t("exports.title")}</h1>
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-5 lg:max-w-4xl lg:p-8">
+      <h1 className="text-2xl font-bold lg:text-[28px]">{t("exports.title")}</h1>
       <p>{t("exports.intro")}</p>
       <Suspense fallback={<p>{t("session.loading")}</p>}>
         <Content searchParams={searchParams} />
@@ -68,7 +64,7 @@ async function Content({ searchParams }: Props) {
   return (
     <>
       {choices.years.length > 1 && (
-        <form method="get" className="flex items-end gap-3 rounded-md bg-zinc-100 p-3">
+        <form method="get" className="bg-fill flex items-end gap-3 rounded-md p-3">
           <div className="flex flex-1 flex-col gap-1">
             <label htmlFor="exports-year" className="font-medium">
               {t("exports.fields.year")}
@@ -86,10 +82,7 @@ async function Content({ searchParams }: Props) {
               ))}
             </select>
           </div>
-          <button
-            type="submit"
-            className="h-12 rounded-md bg-blue-700 px-4 font-semibold text-white"
-          >
+          <button type="submit" className="bg-brand h-12 rounded-md px-4 font-semibold text-white">
             {t("dashboard.results.show")}
           </button>
         </form>

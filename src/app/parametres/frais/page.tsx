@@ -19,11 +19,8 @@ type Props = Pick<PageProps<"/parametres/frais">, "searchParams">;
 
 export default function FeesPage({ searchParams }: Props) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-6">
-      <Link href="/accueil" className="text-blue-800 underline">
-        {t("nav.home")}
-      </Link>
-      <h1 className="text-2xl font-semibold">{t("fees.title")}</h1>
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-5 lg:max-w-4xl lg:p-8">
+      <h1 className="text-2xl font-bold lg:text-[28px]">{t("fees.title")}</h1>
       <p>{t("fees.intro")}</p>
       <Suspense fallback={<p>{t("session.loading")}</p>}>
         <Content searchParams={searchParams} />
@@ -51,7 +48,7 @@ async function Content({ searchParams }: Props) {
 
   return (
     <>
-      <form method="get" className="flex flex-col gap-3 rounded-md bg-zinc-100 p-4">
+      <form method="get" className="bg-fill flex flex-col gap-3 rounded-md p-4">
         <label htmlFor="fees-year" className="font-medium">
           {t("fees.year")}
         </label>
@@ -69,7 +66,7 @@ async function Content({ searchParams }: Props) {
         </select>
         <button
           type="submit"
-          className="h-12 rounded-md border border-zinc-400 bg-white font-medium"
+          className="border-line-strong h-12 rounded-md border bg-white font-medium"
         >
           {t("fees.show")}
         </button>
@@ -78,9 +75,7 @@ async function Content({ searchParams }: Props) {
       <SiblingDiscountForm percent={siblingPercent} canEdit={can(principal, "settings:write")} />
       <BulletinBlockingForm enabled={blocking} canEdit={can(principal, "settings:write")} />
 
-      {year.status === "archived" && (
-        <p className="rounded-md bg-zinc-100 p-3">{t("fees.readOnly")}</p>
-      )}
+      {year.status === "archived" && <p className="bg-fill rounded-md p-3">{t("fees.readOnly")}</p>}
 
       {levels.map((level) => {
         const levelFees = fees.filter((f) => f.levelId === level.id);
@@ -91,7 +86,7 @@ async function Content({ searchParams }: Props) {
           <section
             key={level.id}
             aria-labelledby={`level-${level.id}`}
-            className="flex flex-col gap-3 rounded-md border border-zinc-300 p-4"
+            className="border-line flex flex-col gap-3 rounded-md border bg-white p-4"
           >
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 id={`level-${level.id}`} className="text-lg font-semibold">
@@ -104,16 +99,16 @@ async function Content({ searchParams }: Props) {
               )}
             </div>
             {levelFees.length === 0 ? (
-              <p className="text-zinc-600">{t("fees.levelEmpty")}</p>
+              <p className="text-muted">{t("fees.levelEmpty")}</p>
             ) : (
-              <ul className="flex flex-col divide-y divide-zinc-200">
+              <ul className="divide-line flex flex-col divide-y">
                 {levelFees.map((fee) => (
                   <li key={fee.name} className="flex flex-col gap-2 py-3">
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                       <span className="font-medium">{fee.name}</span>
                       <span className="font-semibold">{formatXAF(fee.total)}</span>
                     </div>
-                    <p className="text-sm text-zinc-600">
+                    <p className="text-muted text-sm">
                       {t(`fees.kind.${fee.kind}`)} ·{" "}
                       {fee.mandatory ? t("fees.mandatoryBadge") : t("fees.optionalBadge")}
                     </p>
@@ -132,7 +127,7 @@ async function Content({ searchParams }: Props) {
                       <div className="flex gap-2">
                         <Link
                           href={`/parametres/frais/modifier?annee=${year.id}&niveau=${level.id}&nom=${encodeURIComponent(fee.name)}`}
-                          className="flex h-11 items-center rounded-md border border-zinc-400 px-3 text-sm font-medium"
+                          className="border-line-strong flex h-11 items-center rounded-md border bg-white px-3 text-sm font-medium"
                         >
                           {t("fees.edit")}
                         </Link>

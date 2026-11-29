@@ -26,7 +26,7 @@ test("le directeur ajoute les niveaux du collège et ses matières", async ({ pa
   await loginAsDirector(page);
 
   // Niveaux : un clic pour le collège, puis un niveau renommé.
-  await page.getByRole("link", { name: "Niveaux" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Niveaux" }).click();
   await page.getByRole("button", { name: "Ajouter les niveaux du collège" }).click();
   await expect(
     page.getByRole("status").filter({ hasText: "4 niveau(x) ajouté(s)." }),

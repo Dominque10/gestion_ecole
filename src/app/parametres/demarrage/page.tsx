@@ -9,11 +9,8 @@ export const metadata: Metadata = { title: t("setup.title") };
 
 export default function SetupPage() {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-6">
-      <Link href="/accueil" className="text-blue-800 underline">
-        {t("nav.home")}
-      </Link>
-      <h1 className="text-2xl font-semibold">{t("setup.title")}</h1>
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-5 lg:max-w-4xl lg:p-8">
+      <h1 className="text-2xl font-bold lg:text-[28px]">{t("setup.title")}</h1>
       <p>{t("setup.intro")}</p>
       <Suspense fallback={<p>{t("session.loading")}</p>}>
         <Content />
@@ -34,12 +31,12 @@ async function Content() {
       {status.next ? (
         <Link
           href={SETUP_LINKS[status.next]}
-          className="flex h-12 items-center justify-center rounded-md bg-blue-700 px-4 font-semibold text-white"
+          className="bg-brand flex h-12 items-center justify-center rounded-md px-4 font-semibold text-white"
         >
           {t("setup.continue", { etape: t(`setup.steps.${status.next}`) })}
         </Link>
       ) : (
-        <p role="status" className="rounded-md bg-green-50 p-3 text-green-900">
+        <p role="status" className="bg-ok-soft text-ok rounded-md p-3">
           {t("setup.allDone")}
         </p>
       )}
@@ -48,14 +45,14 @@ async function Content() {
           <li key={step}>
             <Link
               href={SETUP_LINKS[step]}
-              className="flex items-center justify-between gap-3 rounded-md border border-zinc-300 p-3"
+              className="border-line flex items-center justify-between gap-3 rounded-md border bg-white p-3"
             >
               <span>
                 {i + 1}. {t(`setup.steps.${step}`)}
               </span>
               <span
-                className={`shrink-0 rounded px-2 py-0.5 text-sm font-medium ${
-                  done ? "bg-green-100 text-green-900" : "bg-amber-100 text-amber-900"
+                className={`shrink-0 rounded-full px-2.5 py-0.5 text-sm font-medium ${
+                  done ? "bg-ok-soft text-ok" : "bg-warn-soft text-warn"
                 }`}
               >
                 {done ? t("setup.done") : t("setup.todo")}

@@ -78,7 +78,7 @@ export function TimeSlotItem({ slot, canEdit }: { slot: TimeSlot; canEdit: boole
       <div className="flex items-center justify-between gap-2">
         <span>
           <span className="font-medium">{slot.label}</span>{" "}
-          <span className="text-zinc-600">
+          <span className="text-muted">
             {slot.startTime} – {slot.endTime}
           </span>
         </span>
@@ -88,7 +88,7 @@ export function TimeSlotItem({ slot, canEdit }: { slot: TimeSlot; canEdit: boole
               type="button"
               onClick={() => setEditing((v) => !v)}
               aria-expanded={editing}
-              className="h-11 rounded-md border border-zinc-400 px-3 text-sm font-medium"
+              className="border-line-strong h-11 rounded-md border bg-white px-3 text-sm font-medium"
             >
               {t("timeSlots.edit")}
             </button>
@@ -103,7 +103,7 @@ export function TimeSlotItem({ slot, canEdit }: { slot: TimeSlot; canEdit: boole
               <input type="hidden" name="id" value={slot.id} />
               <button
                 type="submit"
-                className="h-11 rounded-md border border-red-700 px-3 text-sm font-medium text-red-800"
+                className="border-danger-line text-danger h-11 rounded-md border bg-white px-3 text-sm font-medium"
               >
                 {t("timeSlots.delete")}
               </button>

@@ -99,17 +99,17 @@ export function ImageField({
   }
 
   return (
-    <section className="flex flex-col gap-3 rounded-md border border-zinc-300 p-4">
+    <section className="border-line flex flex-col gap-3 rounded-md border bg-white p-4">
       <h3 className="font-semibold">{t(IMAGE_LABELS[kind])}</h3>
       {version ? (
         // eslint-disable-next-line @next/next/no-img-element -- image privée servie par l'API, déjà réduite
         <img
           src={`/api/v1/school/images/${kind}?v=${encodeURIComponent(version)}`}
           alt={t(IMAGE_LABELS[kind])}
-          className="max-h-40 w-auto self-start rounded border border-zinc-200 bg-white object-contain"
+          className="border-line max-h-40 w-auto self-start rounded border bg-white object-contain"
         />
       ) : (
-        <p className="text-zinc-600">{t("schoolProfile.none")}</p>
+        <p className="text-muted">{t("schoolProfile.none")}</p>
       )}
       {canEdit && (
         <>
@@ -122,12 +122,12 @@ export function ImageField({
               id={inputId}
               type="file"
               accept="image/*"
-              className="text-base file:mr-3 file:h-12 file:rounded-md file:border file:border-zinc-400 file:bg-white file:px-4"
+              className="file:border-line-strong text-base file:mr-3 file:h-12 file:rounded-md file:border file:bg-white file:px-4"
             />
             <button
               type="submit"
               disabled={preparing || uploading}
-              className="h-12 rounded-md bg-blue-700 px-4 text-base font-semibold text-white disabled:opacity-60"
+              className="bg-brand h-12 rounded-md px-4 text-base font-semibold text-white disabled:opacity-60"
             >
               {preparing || uploading ? t("form.saving") : t("schoolProfile.upload")}
             </button>

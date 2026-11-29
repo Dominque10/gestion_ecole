@@ -17,11 +17,11 @@ type Props = Pick<PageProps<"/inscriptions/reinscription">, "searchParams">;
 
 export default function ReEnrollPage({ searchParams }: Props) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-6">
-      <Link href="/inscriptions" className="text-blue-800 underline">
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-5 lg:max-w-4xl lg:p-8">
+      <Link href="/inscriptions" className="text-brand underline">
         {t("enrollments.listTitle")}
       </Link>
-      <h1 className="text-2xl font-semibold">{t("enrollments.reEnrollTitle")}</h1>
+      <h1 className="text-2xl font-bold lg:text-[28px]">{t("enrollments.reEnrollTitle")}</h1>
       <p>{t("enrollments.reEnrollIntro")}</p>
       <Suspense fallback={<p>{t("session.loading")}</p>}>
         <Content searchParams={searchParams} />
@@ -79,7 +79,7 @@ async function Content({ searchParams }: Props) {
 
   return (
     <>
-      <form method="get" className="flex flex-col gap-3 rounded-md bg-zinc-100 p-4">
+      <form method="get" className="bg-fill flex flex-col gap-3 rounded-md p-4">
         <label htmlFor="re-target" className="font-medium">
           {t("enrollments.targetYear")}
         </label>
@@ -115,7 +115,7 @@ async function Content({ searchParams }: Props) {
         </select>
         <button
           type="submit"
-          className="h-12 rounded-md border border-zinc-400 bg-white font-medium"
+          className="border-line-strong h-12 rounded-md border bg-white font-medium"
         >
           {t("enrollments.showClass")}
         </button>

@@ -12,7 +12,7 @@ export function ClosureDetails({ closure }: { closure: Closure }) {
         {t("closure.total", { montant: formatXAF(closure.total) })}
       </p>
       <p>{t("closure.counted", { montant: formatXAF(closure.countedCash) })}</p>
-      <p className={closure.difference === 0 ? "" : "font-semibold text-red-800"}>
+      <p className={closure.difference === 0 ? "" : "text-danger font-semibold"}>
         {closure.difference === 0
           ? t("closure.differenceNone")
           : t("closure.difference", { montant: formatXAF(closure.difference) })}

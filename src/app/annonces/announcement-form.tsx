@@ -14,7 +14,7 @@ export function AnnouncementForm({ levels, classes }: { levels: Option[]; classe
   const [audience, setAudience] = useState(v.public ?? "school");
   const [body, setBody] = useState(v.texte ?? "");
   return (
-    <form action={formAction} className="flex flex-col gap-4 rounded-md bg-zinc-100 p-4">
+    <form action={formAction} className="bg-fill flex flex-col gap-4 rounded-md p-4">
       <fieldset className="flex flex-col gap-1">
         <legend className="mb-1 font-medium">{t("announcements.audience")}</legend>
         {(["school", "level", "class"] as const).map((a) => (
@@ -84,7 +84,7 @@ export function AnnouncementForm({ levels, classes }: { levels: Option[]; classe
           onChange={(e) => setBody(e.target.value)}
           className={`${inputClass} h-auto bg-white py-2`}
         />
-        <p className="text-sm text-zinc-600">{t("announcements.count", { n: body.length })}</p>
+        <p className="text-muted text-sm">{t("announcements.count", { n: body.length })}</p>
       </div>
       <label className="flex min-h-11 items-start gap-3">
         <input

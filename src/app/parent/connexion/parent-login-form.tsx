@@ -51,7 +51,7 @@ export function ParentLoginForm() {
         <input type="hidden" name="telephone" value={requestState.phone} />
         <button
           type="submit"
-          className="h-12 w-full rounded-md border border-zinc-400 px-4 font-medium"
+          className="border-line-strong h-12 w-full rounded-md border bg-white px-4 font-medium"
         >
           {t("parent.resend")}
         </button>
@@ -59,7 +59,7 @@ export function ParentLoginForm() {
       <button
         type="button"
         onClick={() => window.location.reload()}
-        className="text-center text-blue-800 underline"
+        className="text-brand text-center underline"
       >
         {t("parent.otherPhone")}
       </button>

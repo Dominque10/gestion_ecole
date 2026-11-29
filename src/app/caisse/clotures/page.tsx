@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import { t } from "@/i18n";
 import { formatDay } from "@/lib/dates";
@@ -14,11 +13,8 @@ type Props = Pick<PageProps<"/caisse/clotures">, "searchParams">;
 
 export default function ClosuresPage({ searchParams }: Props) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-6">
-      <Link href="/accueil" className="text-blue-800 underline">
-        {t("nav.home")}
-      </Link>
-      <h1 className="text-2xl font-semibold">{t("closure.listTitle")}</h1>
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-5 lg:max-w-4xl lg:p-8">
+      <h1 className="text-2xl font-bold lg:text-[28px]">{t("closure.listTitle")}</h1>
       <Suspense fallback={<p>{t("session.loading")}</p>}>
         <Content searchParams={searchParams} />
       </Suspense>
@@ -33,7 +29,7 @@ async function Content({ searchParams }: Props) {
   return (
     <>
       {reopened && (
-        <p role="status" className="rounded-md bg-green-50 p-3 text-green-900">
+        <p role="status" className="bg-ok-soft text-ok rounded-md p-3">
           {t("closure.reopened")}
         </p>
       )}
@@ -42,16 +38,17 @@ async function Content({ searchParams }: Props) {
       ) : (
         <ul className="flex flex-col gap-3">
           {closures.map((c) => (
-            <li key={c.id} className="flex flex-col gap-2 rounded-md border border-zinc-300 p-3">
+            <li
+              key={c.id}
+              className="border-line flex flex-col gap-2 rounded-md border bg-white p-3"
+            >
               <p className="flex flex-wrap items-center justify-between gap-2 font-medium">
                 <span>
                   {t("closure.listLine", { date: formatDay(c.day), caissier: c.cashierName })}
                 </span>
                 <span
-                  className={`rounded px-2 py-0.5 text-sm ${
-                    c.status === "closed"
-                      ? "bg-green-100 text-green-900"
-                      : "bg-zinc-200 text-zinc-800"
+                  className={`rounded-full px-2.5 py-0.5 text-sm ${
+                    c.status === "closed" ? "bg-ok-soft text-ok" : "bg-track text-ink-soft"
                   }`}
                 >
                   {c.status === "closed" ? t("closure.closedBadge") : t("closure.reopenedBadge")}

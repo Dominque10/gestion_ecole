@@ -42,9 +42,12 @@ test("le directeur consulte les résultats de la 6e A, clôture le trimestre pui
   await page.getByRole("button", { name: "Se connecter" }).click();
   await expect(page).toHaveURL(/\/accueil$/);
 
-  await page.getByRole("link", { name: "Notes", exact: true }).click();
-  await page.getByRole("link", { name: "Résultats de la classe et clôture des périodes" }).click();
-  await page.getByRole("link", { name: "6e A" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Notes", exact: true }).click();
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: "Résultats de la classe et clôture des périodes" })
+    .click();
+  await page.getByRole("main").getByRole("link", { name: "6e A" }).click();
   await expect(page.getByRole("heading", { name: "Résultats — 6e A" })).toBeVisible();
 
   // Rangs, moyennes, mention et chiffres de la classe.

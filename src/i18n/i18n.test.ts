@@ -3,7 +3,7 @@ import { t } from "./index";
 
 describe("t (textes de l'interface)", () => {
   it("renvoie le texte français d'une clé", () => {
-    expect(t("app.name")).toBe("Gestion scolaire");
+    expect(t("app.name")).toBe("Tambwisa");
   });
 
   it("lève une erreur explicite pour une clé inconnue", () => {

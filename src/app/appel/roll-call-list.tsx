@@ -117,8 +117,8 @@ export function RollCallList({
       }}
       className="flex flex-col gap-4"
     >
-      {!readOnly && <p className="text-sm text-zinc-700">{t("attendance.help")}</p>}
-      {!taken && <p className="text-sm text-zinc-600">{t("attendance.notTaken")}</p>}
+      {!readOnly && <p className="text-muted text-sm">{t("attendance.help")}</p>}
+      {!taken && <p className="text-muted text-sm">{t("attendance.notTaken")}</p>}
       <p aria-live="polite" className="font-medium">
         {t("attendance.summary", {
           presents: counts.present,
@@ -126,7 +126,7 @@ export function RollCallList({
           retards: counts.late,
         })}
       </p>
-      <ol className="flex flex-col divide-y divide-zinc-200 rounded-md border border-zinc-300">
+      <ol className="divide-line border-line flex flex-col divide-y rounded-md border bg-white">
         {students.map((s) => {
           const id = s.enrollmentId;
           const name = `${s.lastName} ${s.firstNames}`;
@@ -136,16 +136,14 @@ export function RollCallList({
             <li
               key={id}
               className={`flex flex-col gap-1 px-3 py-2 ${
-                value === "absent" ? "bg-red-50" : value === "late" ? "bg-amber-50" : ""
+                value === "absent" ? "bg-danger-soft" : value === "late" ? "bg-warn-soft" : ""
               }`}
             >
               <div className="flex items-center gap-2">
                 <span className="flex-1 font-medium">
                   {name}
                   {justified.includes(id) && value !== "present" && (
-                    <span className="ml-2 text-sm text-green-800">
-                      {t("attendance.justifiedBadge")}
-                    </span>
+                    <span className="text-ok ml-2 text-sm">{t("attendance.justifiedBadge")}</span>
                   )}
                 </span>
                 {(["absent", "late"] as const).map((status) => (
@@ -164,9 +162,9 @@ export function RollCallList({
                     className={`h-11 min-w-20 rounded-md border px-3 text-sm font-medium ${
                       value === status
                         ? status === "absent"
-                          ? "border-red-700 bg-red-700 text-white"
-                          : "border-amber-700 bg-amber-600 text-white"
-                        : "border-zinc-400 bg-white"
+                          ? "border-danger-line bg-danger text-white"
+                          : "border-warn bg-warn text-white"
+                        : "border-line-strong bg-white"
                     }`}
                   >
                     {t(status === "absent" ? "attendance.absent" : "attendance.late")}
@@ -180,11 +178,11 @@ export function RollCallList({
       </ol>
       {message && <FormMessage status={message.status} message={message.text} />}
       {!readOnly && (
-        <div className="sticky bottom-0 bg-white py-2">
+        <div className="sticky bottom-16 bg-white py-2 lg:bottom-0">
           <button
             type="submit"
             disabled={pending}
-            className="h-12 w-full rounded-md bg-blue-700 px-4 text-base font-semibold text-white disabled:opacity-60"
+            className="bg-brand h-12 w-full rounded-md px-4 text-base font-semibold text-white disabled:opacity-60"
           >
             {pending ? t("attendance.saving") : t("attendance.save")}
           </button>
@@ -197,11 +195,11 @@ export function RollCallList({
 function MarkNote({ mark }: { mark: PendingMark }) {
   const db = offlineDb();
   if (mark.state === "pending") {
-    return <p className="text-sm text-amber-800">{t("attendance.pending")}</p>;
+    return <p className="text-warn text-sm">{t("attendance.pending")}</p>;
   }
   return (
     <div className="flex flex-col gap-2 text-sm">
-      <p className="text-red-800">
+      <p className="text-danger">
         {mark.state === "conflict"
           ? t("attendance.conflictRow", {
               mienne: statusText(mark.value),
@@ -214,7 +212,7 @@ function MarkNote({ mark }: { mark: PendingMark }) {
           <button
             type="button"
             onClick={() => void keepMyMark(db, mark).then(() => requestSync(mark.owner))}
-            className="h-10 rounded-md border border-blue-700 px-3 font-medium text-blue-800"
+            className="border-brand text-brand h-10 rounded-md border bg-white px-3 font-medium"
           >
             {t("attendance.keepMine")}
           </button>
@@ -222,7 +220,7 @@ function MarkNote({ mark }: { mark: PendingMark }) {
         <button
           type="button"
           onClick={() => void discardMark(db, mark)}
-          className="h-10 rounded-md border border-zinc-400 px-3"
+          className="border-line-strong h-10 rounded-md border bg-white px-3"
         >
           {mark.state === "conflict" ? t("attendance.keepCurrent") : t("offline.discard")}
         </button>

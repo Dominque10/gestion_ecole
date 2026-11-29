@@ -15,11 +15,8 @@ type Props = Pick<PageProps<"/tableau-de-bord">, "searchParams">;
 
 export default function DashboardPage({ searchParams }: Props) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-6">
-      <Link href="/accueil" className="text-blue-800 underline">
-        {t("nav.home")}
-      </Link>
-      <h1 className="text-2xl font-semibold">{t("dashboard.title")}</h1>
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-5 lg:max-w-6xl lg:p-8">
+      <h1 className="text-2xl font-bold lg:text-[28px]">{t("dashboard.title")}</h1>
       <Suspense fallback={<p>{t("session.loading")}</p>}>
         <Content searchParams={searchParams} />
       </Suspense>
@@ -70,10 +67,10 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 /** Chiffre clé : un libellé, une grande valeur, un détail. */
 function Tile({ label, value, detail }: { label: string; value: string; detail?: string }) {
   return (
-    <div className="flex flex-col gap-1 rounded-md border border-zinc-300 p-3">
-      <span className="text-sm text-zinc-700">{label}</span>
-      <span className="text-2xl font-semibold tabular-nums">{value}</span>
-      {detail && <span className="text-sm text-zinc-700">{detail}</span>}
+    <div className="border-line flex flex-col gap-1 rounded-lg border bg-white p-3 lg:p-5">
+      <span className="text-muted text-sm">{label}</span>
+      <span className="text-xl font-bold tabular-nums lg:text-2xl">{value}</span>
+      {detail && <span className="text-muted text-sm">{detail}</span>}
     </div>
   );
 }
@@ -86,15 +83,12 @@ function RateRow({ label, rate, detail }: { label: string; rate: number | null; 
         <span className="font-medium">{label}</span>
         <span className="font-semibold tabular-nums">{percent(rate)}</span>
       </div>
-      <div aria-hidden className="h-2 w-full rounded-full bg-zinc-200">
+      <div aria-hidden className="bg-track h-2 w-full rounded-full">
         {rate !== null && rate > 0 && (
-          <div
-            className="h-2 rounded-full bg-blue-700"
-            style={{ width: `${Math.min(rate, 100)}%` }}
-          />
+          <div className="bg-brand h-2 rounded-full" style={{ width: `${Math.min(rate, 100)}%` }} />
         )}
       </div>
-      <span className="text-sm text-zinc-700">{detail}</span>
+      <span className="text-muted text-sm">{detail}</span>
     </li>
   );
 }
@@ -102,7 +96,7 @@ function RateRow({ label, rate, detail }: { label: string; rate: number | null; 
 function HeadcountSection({ h }: { h: NonNullable<Dashboard["headcount"]> }) {
   return (
     <Section title={t("dashboard.headcount.title")}>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Tile
           label={t("dashboard.headcount.enrolled")}
           value={String(h.enrolled)}
@@ -118,7 +112,7 @@ function HeadcountSection({ h }: { h: NonNullable<Dashboard["headcount"]> }) {
         <Tile label={t("dashboard.headcount.left")} value={String(h.left)} />
       </div>
       {h.left > 0 && (
-        <p className="text-sm text-zinc-700">
+        <p className="text-muted text-sm">
           {t("dashboard.headcount.leftDetail", {
             mois: h.leftThisMonth,
             transfert: h.leftByReason.transfer,
@@ -130,11 +124,11 @@ function HeadcountSection({ h }: { h: NonNullable<Dashboard["headcount"]> }) {
       {h.rows.length > 0 && (
         <>
           <h3 className="font-semibold">{t("dashboard.headcount.byClass")}</h3>
-          <ul className="flex flex-col divide-y divide-zinc-200">
+          <ul className="divide-line border-line flex flex-col divide-y rounded-lg border bg-white px-4">
             {h.rows.map((r) => (
               <li key={`${r.levelName}-${r.className}`} className="flex justify-between gap-3 py-2">
                 <span>{r.className ?? `${r.levelName} · ${t("dashboard.headcount.noClass")}`}</span>
-                <span className="text-zinc-700 tabular-nums">
+                <span className="text-muted tabular-nums">
                   {t("dashboard.headcount.classLine", {
                     n: r.enrolled,
                     filles: r.girls,
@@ -153,7 +147,7 @@ function HeadcountSection({ h }: { h: NonNullable<Dashboard["headcount"]> }) {
 function FinanceSection({ f }: { f: NonNullable<Dashboard["finance"]> }) {
   return (
     <Section title={t("dashboard.finance.title")}>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Tile
           label={t("dashboard.finance.today")}
           value={formatXAF(f.today)}
@@ -175,13 +169,13 @@ function FinanceSection({ f }: { f: NonNullable<Dashboard["finance"]> }) {
         value={formatXAF(f.arrears)}
         detail={t("dashboard.finance.arrearsDetail", { n: f.arrearsStudents })}
       />
-      <p className="text-sm text-zinc-700">
+      <p className="text-muted text-sm">
         {t("dashboard.finance.expected", {
           attendu: formatXAF(f.expected),
           paye: formatXAF(f.paid),
         })}
       </p>
-      <Link href="/impayes" className="text-blue-800 underline">
+      <Link href="/impayes" className="text-brand underline">
         {t("dashboard.finance.arrearsLink")}
       </Link>
     </Section>
@@ -203,11 +197,11 @@ function OnlineSection({ o }: { o: NonNullable<Dashboard["online"]> }) {
         {o.recovered > 0 && <li>{t("dashboard.online.recovered", { n: o.recovered })}</li>}
       </ul>
       {o.stuck > 0 ? (
-        <p className="rounded-md border border-amber-600 bg-amber-50 p-3" role="status">
+        <p className="border-warn-line bg-warn-soft rounded-md border p-3" role="status">
           ⚠ {t("dashboard.online.stuck", { n: o.stuck })}
         </p>
       ) : (
-        <p className="text-sm text-zinc-700">{t("dashboard.online.allClear")}</p>
+        <p className="text-muted text-sm">{t("dashboard.online.allClear")}</p>
       )}
     </Section>
   );
@@ -217,11 +211,11 @@ function ResultsSection({ r }: { r: NonNullable<Dashboard["results"]> }) {
   const summary = r.summary;
   return (
     <Section title={t("dashboard.results.title")}>
-      <p className="text-sm text-zinc-700">{t("dashboard.results.passRule")}</p>
+      <p className="text-muted text-sm">{t("dashboard.results.passRule")}</p>
       {r.periods.length > 0 && (
         <>
           <h3 className="font-semibold">{t("dashboard.results.byPeriod")}</h3>
-          <ul className="flex flex-col divide-y divide-zinc-200">
+          <ul className="divide-line border-line flex flex-col divide-y rounded-lg border bg-white px-4">
             {r.periods.map((p) => (
               <RateRow
                 key={p.id}
@@ -235,7 +229,7 @@ function ResultsSection({ r }: { r: NonNullable<Dashboard["results"]> }) {
               />
             ))}
           </ul>
-          <form method="get" className="flex items-end gap-3 rounded-md bg-zinc-100 p-3">
+          <form method="get" className="bg-fill flex items-end gap-3 rounded-md p-3">
             <div className="flex flex-1 flex-col gap-1">
               <label htmlFor="dashboard-period" className="font-medium">
                 {t("dashboard.results.period")}
@@ -255,7 +249,7 @@ function ResultsSection({ r }: { r: NonNullable<Dashboard["results"]> }) {
             </div>
             <button
               type="submit"
-              className="h-12 rounded-md bg-blue-700 px-4 font-semibold text-white"
+              className="bg-brand h-12 rounded-md px-4 font-semibold text-white"
             >
               {t("dashboard.results.show")}
             </button>
@@ -267,7 +261,7 @@ function ResultsSection({ r }: { r: NonNullable<Dashboard["results"]> }) {
           <h3 className="font-semibold">
             {t("dashboard.results.byClass")} · {r.period.label}
           </h3>
-          <ul className="flex flex-col divide-y divide-zinc-200">
+          <ul className="divide-line border-line flex flex-col divide-y rounded-lg border bg-white px-4">
             {summary.classes.map((c) => (
               <RateRow
                 key={c.classId}
@@ -289,7 +283,7 @@ function ResultsSection({ r }: { r: NonNullable<Dashboard["results"]> }) {
           {summary.subjects.length > 0 && (
             <>
               <h3 className="font-semibold">{t("dashboard.results.bySubject")}</h3>
-              <ul className="flex flex-col divide-y divide-zinc-200">
+              <ul className="divide-line border-line flex flex-col divide-y rounded-lg border bg-white px-4">
                 {summary.subjects.map((s) => (
                   <RateRow
                     key={s.subjectId}
@@ -319,12 +313,12 @@ function AttendanceSection({ a }: { a: NonNullable<Dashboard["attendance"]> }) {
     });
   return (
     <Section title={t("dashboard.attendance.title")}>
-      <p className="text-sm text-zinc-700">{t("dashboard.attendance.intro")}</p>
+      <p className="text-muted text-sm">{t("dashboard.attendance.intro")}</p>
       {a.year.recorded === 0 ? (
         <p>{t("dashboard.attendance.noRollCall")}</p>
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Tile
               label={t("dashboard.attendance.month")}
               value={percent(a.month.rate)}
@@ -339,7 +333,7 @@ function AttendanceSection({ a }: { a: NonNullable<Dashboard["attendance"]> }) {
           {a.classes.length > 0 && (
             <>
               <h3 className="font-semibold">{t("dashboard.attendance.worst")}</h3>
-              <ul className="flex flex-col divide-y divide-zinc-200">
+              <ul className="divide-line border-line flex flex-col divide-y rounded-lg border bg-white px-4">
                 {a.classes.map((c) => (
                   <RateRow
                     key={c.className}

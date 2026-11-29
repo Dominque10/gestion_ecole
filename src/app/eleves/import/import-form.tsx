@@ -48,9 +48,9 @@ export function ImportForm({
         type="file"
         accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"
         aria-describedby="import-file-help"
-        className="text-base file:mr-3 file:h-12 file:rounded-md file:border file:border-zinc-400 file:bg-white file:px-4"
+        className="file:border-line-strong text-base file:mr-3 file:h-12 file:rounded-md file:border file:bg-white file:px-4"
       />
-      <p id="import-file-help" className="text-sm text-zinc-600">
+      <p id="import-file-help" className="text-muted text-sm">
         {t("studentImport.fileHelp")}
       </p>
       {canValidate && (
@@ -58,7 +58,7 @@ export function ImportForm({
           <input type="checkbox" name="validated" className="mt-1 size-5" />
           <span>
             {t("studentImport.validated")}
-            <span className="block text-sm text-zinc-600">{t("studentImport.validatedHelp")}</span>
+            <span className="text-muted block text-sm">{t("studentImport.validatedHelp")}</span>
           </span>
         </label>
       )}
@@ -68,7 +68,7 @@ export function ImportForm({
           name="mode"
           value="check"
           disabled={pending}
-          className="h-12 rounded-md border border-zinc-400 bg-white px-4 font-semibold disabled:opacity-60"
+          className="border-line-strong h-12 rounded-md border bg-white px-4 font-semibold disabled:opacity-60"
         >
           {pending ? t("studentImport.working") : t("studentImport.check")}
         </button>
@@ -77,7 +77,7 @@ export function ImportForm({
           name="mode"
           value="import"
           disabled={pending}
-          className="h-12 rounded-md bg-blue-700 px-4 font-semibold text-white disabled:opacity-60"
+          className="bg-brand h-12 rounded-md px-4 font-semibold text-white disabled:opacity-60"
         >
           {pending ? t("studentImport.working") : t("studentImport.import")}
         </button>
@@ -88,8 +88,8 @@ export function ImportForm({
           role={state.status === "error" || state.errors.length > 0 ? "alert" : "status"}
           className={`rounded-md p-3 ${
             state.status === "error" || state.errors.length > 0
-              ? "bg-red-50 text-red-800"
-              : "bg-green-50 text-green-900"
+              ? "bg-danger-soft text-danger"
+              : "bg-ok-soft text-ok"
           }`}
         >
           {state.message}
@@ -98,7 +98,7 @@ export function ImportForm({
       {state.errors.length > 0 && (
         <section className="flex flex-col gap-2">
           <h2 className="text-lg font-semibold">{t("studentImport.reportTitle")}</h2>
-          <ul className="flex flex-col divide-y divide-zinc-200 rounded-md border border-zinc-300 text-sm">
+          <ul className="divide-line border-line flex flex-col divide-y rounded-md border bg-white text-sm">
             {state.errors.slice(0, SHOWN_ERRORS).map((e, i) => (
               <li key={`${e.line}-${e.column}-${i}`} className="p-2">
                 <span className="font-semibold">

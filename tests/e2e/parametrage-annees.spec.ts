@@ -29,7 +29,7 @@ test("le directeur prépare l'année, ajuste les trimestres, l'active, puis pass
   await expect(page).toHaveURL(/\/accueil$/);
 
   // 1. Création : l'année et les dates sont proposées, 3 trimestres sont calculés.
-  await page.getByRole("link", { name: "Années scolaires" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Années scolaires" }).click();
   await expect(page.getByRole("heading", { name: "Préparer une nouvelle année" })).toBeVisible();
   await field(page, "Nom de l'année").fill("2026-2027");
   await field(page, "Date de rentrée").fill("2026-10-01");
@@ -67,7 +67,7 @@ test("le directeur prépare l'année, ajuste les trimestres, l'active, puis pass
   await expect(page.getByRole("button", { name: "Supprimer cette année" })).toHaveCount(0);
 
   // 4. Année suivante : son activation archive 2026-2027, après confirmation.
-  await page.getByRole("link", { name: "Toutes les années" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Toutes les années" }).click();
   // Attendre la liste : la page de l'année a aussi des champs « Nom de l'année » et « Date de rentrée ».
   await expect(page.getByRole("heading", { name: "Préparer une nouvelle année" })).toBeVisible();
   await field(page, "Nom de l'année").fill("2027-2028");

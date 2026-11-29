@@ -36,7 +36,7 @@ const rankText = (rank: number | null, tied: boolean) =>
 
 export default function CouncilPage({ params, searchParams }: Props) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-6">
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-5 lg:max-w-4xl lg:p-8">
       <Suspense fallback={<p>{t("session.loading")}</p>}>
         <Content params={params} searchParams={searchParams} />
       </Suspense>
@@ -64,11 +64,11 @@ async function Content({ params, searchParams }: Props) {
     <>
       <Link
         href={`/notes/resultats/${classId}?periode=${council.periodKey}`}
-        className="text-blue-800 underline"
+        className="text-brand underline"
       >
         {t("council.backToResults")}
       </Link>
-      <h1 className="text-2xl font-semibold">
+      <h1 className="text-2xl font-bold lg:text-[28px]">
         {t("council.heading", {
           classe: council.className,
           periode: council.annual ? t("results.annual") : council.periodLabel,
@@ -93,13 +93,16 @@ async function Content({ params, searchParams }: Props) {
             <option value={ANNUAL}>{t("results.annual")}</option>
           </select>
         </div>
-        <button type="submit" className="h-12 rounded-md border border-zinc-400 px-4 font-medium">
+        <button
+          type="submit"
+          className="border-line-strong h-12 rounded-md border bg-white px-4 font-medium"
+        >
           {t("grading.showPeriod")}
         </button>
       </form>
 
       <section
-        className={`flex flex-col gap-3 rounded-md p-4 ${locked ? "bg-zinc-100" : "border border-zinc-300"}`}
+        className={`flex flex-col gap-3 rounded-md p-4 ${locked ? "bg-fill" : "border-line border"}`}
       >
         <p>
           {locked
@@ -117,7 +120,7 @@ async function Content({ params, searchParams }: Props) {
         {decides && locked && <ReopenCouncilForm hidden={hidden} />}
       </section>
 
-      <section className="flex flex-col gap-3 rounded-md border border-zinc-300 p-4">
+      <section className="border-line flex flex-col gap-3 rounded-md border bg-white p-4">
         <h2 className="text-lg font-semibold">{t("bulletins.title")}</h2>
         <p>
           {council.publishedAt
@@ -144,17 +147,17 @@ async function Content({ params, searchParams }: Props) {
             {council.students.map((s) => (
               <li
                 key={`${s.enrollmentId}-${s.generalComment}-${s.mention}-${s.decision}-${locked}`}
-                className="flex flex-col gap-3 rounded-md border border-zinc-300 p-3"
+                className="border-line flex flex-col gap-3 rounded-md border bg-white p-3"
               >
                 <input type="hidden" name="eleve" value={s.enrollmentId} />
                 <div className="flex flex-wrap items-baseline gap-x-3">
-                  <span className="w-24 text-sm text-zinc-600">{rankText(s.rank, s.tied)}</span>
+                  <span className="text-muted w-24 text-sm">{rankText(s.rank, s.tied)}</span>
                   <span className="flex-1 font-medium">
                     {s.lastName} {s.firstNames}
                   </span>
                   <span className="font-semibold">{num(s.average)}</span>
                 </div>
-                <p className="text-sm text-zinc-700">
+                <p className="text-muted text-sm">
                   {t("council.attendance", {
                     absences: s.attendance.absences,
                     nonjustifiees: s.attendance.unjustified,
@@ -162,7 +165,7 @@ async function Content({ params, searchParams }: Props) {
                   })}
                 </p>
                 <details>
-                  <summary className="cursor-pointer text-sm font-medium text-blue-800">
+                  <summary className="text-brand cursor-pointer text-sm font-medium">
                     {t("council.subjectComments", {
                       n: Object.values(s.subjectComments).filter((c) => c !== "").length,
                       total: council.subjects.length,
@@ -172,7 +175,7 @@ async function Content({ params, searchParams }: Props) {
                     {Object.entries(s.subjectComments).map(([id, text]) => (
                       <li key={id}>
                         <span className="font-medium">{subjectName.get(id)} : </span>
-                        {text || <span className="text-zinc-500">{t("council.noComment")}</span>}
+                        {text || <span className="text-muted">{t("council.noComment")}</span>}
                       </li>
                     ))}
                   </ul>

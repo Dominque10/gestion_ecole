@@ -85,10 +85,10 @@ test("le comptable encaisse et édite le reçu ; le directeur valide une annulat
 }) => {
   // 1. Le comptable retrouve l'élève et encaisse 30 000 FCFA en espèces.
   await login(page, E2E_ACCOUNTANT.phoneLocal, E2E_ACCOUNTANT.password);
-  await page.getByRole("link", { name: "Caisse", exact: true }).click();
+  await page.getByRole("main").getByRole("link", { name: "Caisse", exact: true }).click();
   await page.getByRole("searchbox", { name: "Rechercher l'élève" }).fill("ngoma");
   await page.getByRole("button", { name: "Rechercher" }).click();
-  await page.getByRole("link", { name: "Encaisser" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Encaisser" }).click();
   await expect(page.getByText("Reste à payer : 125 000 FCFA")).toBeVisible();
 
   // Trop-perçu refusé.
@@ -125,7 +125,7 @@ test("le comptable encaisse et édite le reçu ; le directeur valide une annulat
 
   // 4. Le directeur valide l'annulation : écriture inverse, le reste à payer revient à 125 000.
   await login(page, E2E_ACCOUNT.phoneLocal, E2E_ACCOUNT.password);
-  await page.getByRole("link", { name: "Annulations à décider" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Annulations à décider" }).click();
   await expect(
     page.getByRole("heading", { name: "Demandes d'annulation à décider (1)" }),
   ).toBeVisible();
@@ -170,7 +170,7 @@ test("clôture de caisse avec écart, encaissement bloqué, réouverture par le 
 
   // Le directeur voit la clôture et la rouvre, avec un motif ; il consulte les impayés.
   await login(page, E2E_ACCOUNT.phoneLocal, E2E_ACCOUNT.password);
-  await page.getByRole("link", { name: "Clôtures de caisse" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Clôtures de caisse" }).click();
   await expect(page.getByText(/· Jean Comptable/)).toBeVisible();
   await page.getByText("Rouvrir cette caisse").click();
   await page.getByRole("textbox", { name: "Motif de la réouverture" }).fill("Encaissement oublié");
@@ -179,8 +179,8 @@ test("clôture de caisse avec écart, encaissement bloqué, réouverture par le 
   await expect(page.getByRole("status").filter({ hasText: "Caisse rouverte." })).toBeVisible();
 
   await page.getByRole("link", { name: "Accueil" }).click();
-  await page.getByRole("link", { name: "Impayés" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Impayés" }).click();
   // Inscription soldée, 1re tranche (due le 1er octobre) : 45 000 restant en retard.
   await expect(page.getByText("Total en retard : 45 000 FCFA (1 élève(s))")).toBeVisible();
-  await expect(page.getByRole("link", { name: "NGOMA Paul" })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("link", { name: "NGOMA Paul" })).toBeVisible();
 });

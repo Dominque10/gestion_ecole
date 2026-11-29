@@ -54,7 +54,7 @@ export function PreEnrollForm({
 }) {
   const [state, formAction] = useActionState(preEnrollAction, idleFormState);
   return (
-    <form action={formAction} className="flex flex-col gap-4 rounded-md bg-zinc-50 p-4">
+    <form action={formAction} className="bg-subtle flex flex-col gap-4 rounded-md p-4">
       <h3 className="font-semibold">{t("enrollments.preEnrollTitle")}</h3>
       <input type="hidden" name="studentId" value={studentId} />
       <Select id="pre-year" name="yearId" label={t("enrollments.year")} options={years} />
@@ -70,7 +70,7 @@ export function ValidateEnrollmentButton({ enrollmentId }: { enrollmentId: strin
   return (
     <form action={formAction} className="flex flex-col gap-2">
       <input type="hidden" name="enrollmentId" value={enrollmentId} />
-      <p className="text-sm text-zinc-600">{t("enrollments.validateHelp")}</p>
+      <p className="text-muted text-sm">{t("enrollments.validateHelp")}</p>
       <SubmitButton label={t("enrollments.validate")} />
       <FormMessage status={state.status} message={state.message} />
     </form>
@@ -88,7 +88,7 @@ export function AssignClassForm({
 }) {
   const [state, formAction] = useActionState(assignClassAction, idleFormState);
   if (options.length === 0)
-    return <p className="text-sm text-zinc-600">{t("enrollments.noClassForLevel")}</p>;
+    return <p className="text-muted text-sm">{t("enrollments.noClassForLevel")}</p>;
   const places = (o: (typeof options)[number]) =>
     o.capacity === null
       ? t("enrollments.placesFree")
@@ -120,7 +120,7 @@ export function AssignClassForm({
 export function DepartureForm({ enrollmentId, today }: { enrollmentId: string; today: string }) {
   const [state, formAction] = useActionState(departureAction, idleFormState);
   return (
-    <details className="rounded-md bg-zinc-50 p-3">
+    <details className="bg-subtle rounded-md p-3">
       <summary className="min-h-11 cursor-pointer content-center font-medium">
         {t("enrollments.departureTitle")}
       </summary>

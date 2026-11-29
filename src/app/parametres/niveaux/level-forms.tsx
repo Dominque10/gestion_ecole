@@ -61,7 +61,7 @@ export function CreateLevelForm() {
           id="cycle"
           name="cycle"
           defaultValue={state.values.cycle ?? "primary"}
-          className="h-12 rounded-md border border-zinc-400 bg-white px-3 text-base"
+          className="border-line-strong h-12 rounded-md border bg-white px-3 text-base"
         >
           {CYCLES.map((cycle) => (
             <option key={cycle} value={cycle}>

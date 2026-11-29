@@ -92,10 +92,16 @@ test("sans réseau, l'enseignant crée une composition et note ; tout part au re
   await context.setOffline(true);
   await page.goto("/notes");
   await expect(page).toHaveURL(/\/notes\/hors-ligne/);
-  await page.getByRole("link", { name: /Mathématiques — 6e A/ }).click();
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: /Mathématiques — 6e A/ })
+    .click();
 
   // a) L'interrogation existante : ADA passe de 10 à 12.
-  await page.getByRole("link", { name: /Interrogation — 5 nov\. 2026/ }).click();
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: /Interrogation — 5 nov\. 2026/ })
+    .click();
   const ada = page.getByRole("textbox", { name: "Note de ADA Test" });
   await expect(ada).toHaveValue("10");
   await ada.fill("12");
@@ -106,7 +112,7 @@ test("sans réseau, l'enseignant crée une composition et note ; tout part au re
   await expect(page.getByText("Enregistrée sur le téléphone, en attente d'envoi")).toBeVisible();
 
   // b) Une composition créée sur le téléphone, notée tout de suite.
-  await page.getByRole("link", { name: "Retour aux évaluations" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Retour aux évaluations" }).click();
   await page.getByRole("radio", { name: "Composition" }).check();
   await page.getByLabel("Date", { exact: true }).fill("2026-11-20");
   await page.getByRole("button", { name: "Créer et saisir les notes" }).click();
@@ -130,8 +136,11 @@ test("sans réseau, l'enseignant crée une composition et note ; tout part au re
   await expect(page.getByText("1 note(s) à vérifier : voir les cases signalées.")).toBeVisible();
 
   // L'enseignant voit le conflit sur l'interrogation et garde sa note.
-  await page.getByRole("link", { name: "Retour aux évaluations" }).click();
-  await page.getByRole("link", { name: /Interrogation — 5 nov\. 2026/ }).click();
+  await page.getByRole("main").getByRole("link", { name: "Retour aux évaluations" }).click();
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: /Interrogation — 5 nov\. 2026/ })
+    .click();
   await expect(
     page.getByText(
       "Changée sur le serveur pendant votre saisie. Votre note : 12 ; note actuelle : 14.",

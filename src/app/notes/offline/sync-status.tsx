@@ -47,7 +47,7 @@ export function SyncStatus({ owner }: { owner: Owner }) {
   return (
     <div
       role="status"
-      className="flex flex-col gap-2 rounded-md border border-amber-600 bg-amber-50 p-3"
+      className="border-warn-line bg-warn-soft flex flex-col gap-2 rounded-md border p-3"
     >
       <p>{message}</p>
       {waiting > 0 && conflicts > 0 && (
@@ -57,7 +57,7 @@ export function SyncStatus({ owner }: { owner: Owner }) {
         <button
           type="button"
           onClick={() => void requestSync(owner)}
-          className="h-11 rounded-md border border-zinc-400 bg-white px-4 font-medium"
+          className="border-line-strong h-11 rounded-md border bg-white px-4 font-medium"
         >
           {t("offline.sendNow")}
         </button>

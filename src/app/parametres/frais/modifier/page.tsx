@@ -14,7 +14,7 @@ type Props = Pick<PageProps<"/parametres/frais/modifier">, "searchParams">;
 
 export default function EditFeePage({ searchParams }: Props) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-6">
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-5 lg:max-w-4xl lg:p-8">
       <Suspense fallback={<p>{t("session.loading")}</p>}>
         <Content searchParams={searchParams} />
       </Suspense>
@@ -42,10 +42,10 @@ async function Content({ searchParams }: Props) {
 
   return (
     <>
-      <Link href={`/parametres/frais?annee=${yearId}`} className="text-blue-800 underline">
+      <Link href={`/parametres/frais?annee=${yearId}`} className="text-brand underline">
         {t("fees.back")}
       </Link>
-      <h1 className="text-2xl font-semibold">
+      <h1 className="text-2xl font-bold lg:text-[28px]">
         {t("fees.editTitle", { nom: fee.name, niveau: level.name })}
       </h1>
       <FeeForm

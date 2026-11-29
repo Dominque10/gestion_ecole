@@ -18,7 +18,7 @@ type Props = Pick<PageProps<"/notes/evaluation/[id]">, "params">;
 
 export default function GradeSheetPage({ params }: Props) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-6">
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-5 lg:max-w-4xl lg:p-8">
       <Suspense fallback={<p>{t("session.loading")}</p>}>
         <Content params={params} />
       </Suspense>
@@ -38,7 +38,7 @@ async function Content({ params }: Props) {
     if (error instanceof GradingError) {
       return (
         <>
-          <Link href="/notes" className="text-blue-800 underline">
+          <Link href="/notes" className="text-brand underline">
             {t("grading.backToCourses")}
           </Link>
           <p role="alert">{refusalMessage(error)}</p>
@@ -55,19 +55,19 @@ async function Content({ params }: Props) {
     <>
       <Link
         href={`/notes/${sheet.classId}/${sheet.subjectId}?periode=${sheet.periodId}`}
-        className="text-blue-800 underline"
+        className="text-brand underline"
       >
         {t("grading.backToCourse")}
       </Link>
       <div>
-        <h1 className="text-2xl font-semibold">
+        <h1 className="text-2xl font-bold lg:text-[28px]">
           {t("grading.sheetTitle", {
             type: t(`grading.kinds.${sheet.kind}`),
             date: formatDay(sheet.date),
           })}
         </h1>
         {sheet.title && <p className="font-medium">{sheet.title}</p>}
-        <p className="text-sm text-zinc-600">
+        <p className="text-muted text-sm">
           {t("grading.sheetSubtitle", {
             matiere: sheet.subjectName,
             classe: sheet.className,
@@ -77,7 +77,7 @@ async function Content({ params }: Props) {
         </p>
       </div>
 
-      {sheet.closed && <p className="rounded-md bg-zinc-100 p-3">{t("results.lockedBanner")}</p>}
+      {sheet.closed && <p className="bg-fill rounded-md p-3">{t("results.lockedBanner")}</p>}
       {writable && <SyncStatus owner={owner} />}
 
       {sheet.rows.length === 0 ? (
@@ -113,7 +113,7 @@ async function Content({ params }: Props) {
       )}
 
       {canManage && (
-        <details className="rounded-md border border-zinc-300 p-4">
+        <details className="border-line rounded-md border bg-white p-4">
           <summary className="cursor-pointer font-medium">{t("grading.editAssessment")}</summary>
           <div className="mt-4 flex flex-col gap-6">
             <EditAssessmentForm

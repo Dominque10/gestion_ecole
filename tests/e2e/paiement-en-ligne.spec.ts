@@ -66,7 +66,10 @@ test("le parent paie l'échéance en retard ; la confirmation signée de l'opér
   await page.getByRole("button", { name: "Entrer" }).click();
   await page.getByRole("button", { name: /ADA Test/ }).click();
 
-  await page.getByRole("link", { name: "Payer en ligne (Airtel Money, MTN MoMo)" }).click();
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: "Payer en ligne (Airtel Money, MTN MoMo)" })
+    .click();
   // L'échéance en retard est cochée d'office ; l'autre non.
   await expect(page.getByRole("checkbox", { name: /Scolarité T1/ })).toBeChecked();
   await expect(page.getByRole("checkbox", { name: /Scolarité T2/ })).not.toBeChecked();
@@ -114,7 +117,10 @@ test("le parent paie l'échéance en retard ; la confirmation signée de l'opér
   );
   expect(payments).toEqual([{ amount: 50000, reference: "MTN-555" }]);
 
-  await page.getByRole("link", { name: "Retour à la page de mon enfant" }).click();
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: "Retour à la page de mon enfant" })
+    .click();
   await expect(page.getByText("Reste à payer")).toBeVisible();
   await expect(page.getByText("50 000 FCFA", { exact: true }).first()).toBeVisible();
   await expect(page.getByText(/en retard/)).toHaveCount(0);

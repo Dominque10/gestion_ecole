@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import { t } from "@/i18n";
 import { formatDateTime } from "@/lib/dates";
@@ -14,11 +13,8 @@ export const metadata: Metadata = { title: t("announcements.title") };
 
 export default function AnnouncementsPage() {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-6">
-      <Link href="/accueil" className="text-blue-800 underline">
-        {t("nav.home")}
-      </Link>
-      <h1 className="text-2xl font-semibold">{t("announcements.title")}</h1>
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-5 lg:max-w-4xl lg:p-8">
+      <h1 className="text-2xl font-bold lg:text-[28px]">{t("announcements.title")}</h1>
       <p>{t("announcements.intro")}</p>
       <Suspense fallback={<p>{t("session.loading")}</p>}>
         <Content />
@@ -56,10 +52,13 @@ async function Content() {
         ) : (
           <ul className="flex flex-col gap-3">
             {list.map((a) => (
-              <li key={a.id} className="flex flex-col gap-1 rounded-md border border-zinc-300 p-3">
+              <li
+                key={a.id}
+                className="border-line flex flex-col gap-1 rounded-md border bg-white p-3"
+              >
                 <span className="font-semibold">{a.title}</span>
                 <span>{a.body}</span>
-                <span className="text-sm text-zinc-600">
+                <span className="text-muted text-sm">
                   {formatDateTime(a.createdAt)} · {a.authorName} ·{" "}
                   {a.audience === "school"
                     ? t("announcements.audiences.school")

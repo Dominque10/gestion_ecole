@@ -43,7 +43,7 @@ export function GridForm({
       noValidate
     >
       <KeyFields gridKey={gridKey} />
-      <ul className="flex flex-col divide-y divide-zinc-200 rounded-md border border-zinc-300 px-4">
+      <ul className="divide-line border-line flex flex-col divide-y rounded-md border bg-white px-4">
         {subjects.map((subject) => {
           const taught = subject.id in grid;
           return (
@@ -72,7 +72,7 @@ export function GridForm({
                 aria-label={t("coefficients.coefficient", { matiere: subject.name })}
                 className={`${inputClass} w-20 text-center`}
               />
-              <label className="flex min-h-11 w-full items-center gap-3 pl-8 text-sm text-zinc-700">
+              <label className="text-muted flex min-h-11 w-full items-center gap-3 pl-8 text-sm">
                 <input
                   type="checkbox"
                   name={`fac-${subject.id}`}

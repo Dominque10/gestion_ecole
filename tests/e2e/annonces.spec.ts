@@ -43,7 +43,7 @@ test("le directeur publie une annonce ; le parent la reçoit par SMS et la lit d
   await page.getByLabel("Téléphone ou email").fill(E2E_ACCOUNT.phoneLocal);
   await page.getByLabel("Mot de passe").fill(E2E_ACCOUNT.password);
   await page.getByRole("button", { name: "Se connecter" }).click();
-  await page.getByRole("link", { name: "Annonces aux parents" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Annonces aux parents" }).click();
 
   await page.getByRole("radio", { name: "Une classe" }).check();
   await page.getByLabel("Classe", { exact: true }).selectOption({ label: "6e A" });

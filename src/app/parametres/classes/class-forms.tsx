@@ -62,7 +62,7 @@ function Select({
         ))}
       </select>
       {error && (
-        <p id={`${id}-error`} className="text-sm text-red-800">
+        <p id={`${id}-error`} className="text-danger text-sm">
           {error}
         </p>
       )}
@@ -139,7 +139,7 @@ function ClassFields({
         emptyLabel={t("classes.noHeadTeacher")}
         disabled={disabled}
       />
-      {teachers.length === 0 && <p className="text-sm text-zinc-600">{t("classes.noTeachers")}</p>}
+      {teachers.length === 0 && <p className="text-muted text-sm">{t("classes.noTeachers")}</p>}
     </>
   );
 }

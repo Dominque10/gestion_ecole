@@ -28,11 +28,8 @@ const FILTERS: Record<Tab, EnrollmentFilter> = {
 
 export default function EnrollmentsPage({ searchParams }: Props) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-6">
-      <Link href="/accueil" className="text-blue-800 underline">
-        {t("nav.home")}
-      </Link>
-      <h1 className="text-2xl font-semibold">{t("enrollments.listTitle")}</h1>
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-5 lg:max-w-4xl lg:p-8">
+      <h1 className="text-2xl font-bold lg:text-[28px]">{t("enrollments.listTitle")}</h1>
       <p>{t("enrollments.listIntro")}</p>
       <Suspense fallback={<p>{t("session.loading")}</p>}>
         <Content searchParams={searchParams} />
@@ -60,7 +57,7 @@ async function Content({ searchParams }: Props) {
 
   return (
     <>
-      <form method="get" className="flex flex-col gap-3 rounded-md bg-zinc-100 p-4">
+      <form method="get" className="bg-fill flex flex-col gap-3 rounded-md p-4">
         <label htmlFor="enrollments-year" className="font-medium">
           {t("enrollments.year")}
         </label>
@@ -78,7 +75,7 @@ async function Content({ searchParams }: Props) {
         </select>
         <button
           type="submit"
-          className="h-12 rounded-md border border-zinc-400 bg-white font-medium"
+          className="border-line-strong h-12 rounded-md border bg-white font-medium"
         >
           {t("enrollments.show")}
         </button>
@@ -87,7 +84,7 @@ async function Content({ searchParams }: Props) {
       {can(principal, "students:write") && year.status !== "archived" && (
         <Link
           href={`/inscriptions/reinscription?annee=${year.id}`}
-          className="flex h-12 items-center justify-center rounded-md border border-zinc-400 px-4 font-medium"
+          className="border-line-strong flex h-12 items-center justify-center rounded-md border bg-white px-4 font-medium"
         >
           {t("enrollments.reEnrollLink")}
         </Link>
@@ -100,7 +97,7 @@ async function Content({ searchParams }: Props) {
             href={`/inscriptions?annee=${year.id}&liste=${key}`}
             aria-current={key === tab ? "page" : undefined}
             className={`flex min-h-12 items-center justify-center rounded-md border px-2 text-center text-sm font-medium ${
-              key === tab ? "border-blue-700 bg-blue-700 text-white" : "border-zinc-400"
+              key === tab ? "border-brand bg-brand text-white" : "border-line-strong"
             }`}
           >
             {t(`enrollments.tabs.${key}`, { n: counts[key] })}
@@ -111,14 +108,14 @@ async function Content({ searchParams }: Props) {
       {rows.length === 0 ? (
         <p>{t("enrollments.emptyTab")}</p>
       ) : (
-        <ul className="flex flex-col divide-y divide-zinc-200 rounded-md border border-zinc-300">
+        <ul className="divide-line border-line flex flex-col divide-y rounded-md border bg-white">
           {rows.map((r) => (
             <li key={r.id}>
               <Link href={`/eleves/${r.studentId}`} className="flex flex-col gap-0.5 p-3">
                 <span className="font-medium">
                   {r.lastName} {r.firstNames}
                 </span>
-                <span className="text-sm text-zinc-600">
+                <span className="text-muted text-sm">
                   {r.matricule} · {r.levelName}
                   {r.className && ` · ${r.className}`}
                 </span>

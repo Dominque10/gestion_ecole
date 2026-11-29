@@ -22,8 +22,8 @@ type Props = Pick<PageProps<"/appel/[classId]">, "params" | "searchParams">;
 
 export default function ClassRollCallPage({ params, searchParams }: Props) {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-6">
-      <Link href="/appel" className="text-blue-800 underline">
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-5 lg:max-w-4xl lg:p-8">
+      <Link href="/appel" className="text-brand underline">
         {t("attendance.backToClasses")}
       </Link>
       <Suspense fallback={<p>{t("session.loading")}</p>}>
@@ -79,7 +79,7 @@ async function Content({ params, searchParams }: Props) {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold">
+      <h1 className="text-2xl font-bold lg:text-[28px]">
         {t("attendance.classTitle", { classe: setup.className })}
       </h1>
       {writable && (
@@ -102,7 +102,7 @@ async function Content({ params, searchParams }: Props) {
       {setup.slots.length === 0 ? (
         <p>{t("attendance.noSlots")}</p>
       ) : (
-        <form method="get" className="flex flex-col gap-3 rounded-md bg-zinc-100 p-4">
+        <form method="get" className="bg-fill flex flex-col gap-3 rounded-md p-4">
           <div className="flex gap-3">
             <div className="flex flex-1 flex-col gap-1">
               <label htmlFor="roll-date" className="font-medium">
@@ -158,7 +158,7 @@ async function Content({ params, searchParams }: Props) {
           )}
           <button
             type="submit"
-            className="h-12 rounded-md border border-zinc-400 bg-white px-4 font-medium"
+            className="border-line-strong h-12 rounded-md border bg-white px-4 font-medium"
           >
             {t("attendance.show")}
           </button>
@@ -168,7 +168,7 @@ async function Content({ params, searchParams }: Props) {
       {call && slotId && (
         <>
           {call.recordedByName && (
-            <p className="text-sm text-zinc-600">
+            <p className="text-muted text-sm">
               {t("attendance.alreadyTaken", { nom: call.recordedByName })}
             </p>
           )}

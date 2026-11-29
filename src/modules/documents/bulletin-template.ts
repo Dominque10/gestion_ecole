@@ -2,7 +2,7 @@
 // tableau des matières, résultats, appréciations, absences, cachet et signature (hypothèse B2 : format
 // à ajuster dès qu'une école fournira son modèle).
 import type { Bulletin } from "@/modules/grading/bulletins";
-import { escapeHtml, htmlDocument } from "./html";
+import { BRAND, BRAND_SOFT, escapeHtml, htmlDocument } from "./html";
 import type { SchoolHeader } from "./school-templates";
 
 const num = (value: number | null) => (value === null ? "—" : value.toFixed(2).replace(".", ","));
@@ -135,12 +135,12 @@ ${signature(school, b, options.printedOn)}
 .ident td { padding: 6px 4px; }
 .grid { margin-top: 6px; }
 .grid th, .grid td { border: 1px solid #999; }
-.grid thead th { background: #eef2ff; }
+.grid thead th { background: ${BRAND_SOFT}; color: ${BRAND}; }
 .grid tr { page-break-inside: avoid; }
 .total td { font-weight: bold; background: #f4f4f5; }
-.summary { margin-top: 8px; border: 2px solid #1d4ed8; }
+.summary { margin-top: 8px; border: 2px solid ${BRAND}; }
 .summary td { padding: 6px; width: 25%; }
-.avg { font-size: 18px; font-weight: bold; }
+.avg { font-size: 18px; font-weight: bold; color: ${BRAND}; }
 .council { margin-top: 8px; }
 .council td { border: 1px solid #999; padding: 6px; }
 .sign { margin-top: 14px; }

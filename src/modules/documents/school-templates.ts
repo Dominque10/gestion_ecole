@@ -1,6 +1,6 @@
 // Gabarits : liste de classe (A4), cartes scolaires (8 par page A4), certificats (A4).
 import type { CertificateData, ClassRoster } from "@/modules/students/enrollments";
-import { escapeHtml, htmlDocument } from "./html";
+import { BRAND, BRAND_SOFT, escapeHtml, htmlDocument } from "./html";
 
 export type SchoolHeader = {
   name: string;
@@ -60,7 +60,7 @@ Effectif : ${roster.students.length} (${boys} garçon(s), ${roster.students.leng
     `Liste ${roster.className}`,
     "A4",
     body,
-    ".grid th, .grid td { border: 1px solid #999; } .grid thead { display: table-header-group; } .grid tr { page-break-inside: avoid; }",
+    `.grid th, .grid td { border: 1px solid #999; } .grid thead { display: table-header-group; background: ${BRAND_SOFT}; color: ${BRAND}; } .grid tr { page-break-inside: avoid; }`,
   );
 }
 
@@ -89,12 +89,12 @@ export function studentCardsHtml(
   const css = `
 .sheet { display: grid; grid-template-columns: 85.6mm 85.6mm; gap: 6mm; justify-content: center; }
 .card { width: 85.6mm; height: 54mm; border: 1px solid #333; border-radius: 3mm; padding: 2.5mm; overflow: hidden; page-break-inside: avoid; font-size: 9px; }
-.card-head { display: flex; align-items: center; gap: 2mm; font-weight: bold; font-size: 10px; border-bottom: 1px solid #999; padding-bottom: 1mm; }
+.card-head { display: flex; align-items: center; gap: 2mm; font-weight: bold; font-size: 10px; border-bottom: 1px solid ${BRAND}; padding-bottom: 1mm; }
 .card-head img { height: 7mm; }
 .card-body { display: flex; gap: 2.5mm; margin-top: 2mm; }
 .photo { width: 22mm; height: 28mm; border: 1px solid #999; display: flex; align-items: center; justify-content: center; color: #999; flex-shrink: 0; }
 .photo img { width: 100%; height: 100%; object-fit: cover; }
-.label { font-weight: bold; color: #1d4ed8; }
+.label { font-weight: bold; color: ${BRAND}; }
 .name { font-size: 11px; font-weight: bold; margin: 1mm 0; }`;
   return htmlDocument(`Cartes ${roster.className}`, "A4", `<div class="sheet">${cards}</div>`, css);
 }

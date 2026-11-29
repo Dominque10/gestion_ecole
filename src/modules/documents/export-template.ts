@@ -1,7 +1,7 @@
 // Gabarit PDF des exports (4g) : en-tête de l'école, titre, précisions, tableau (en-tête répété sur
 // chaque page), totaux. A4 en portrait, ou en paysage pour les tableaux larges.
 import type { Cell, ExportTable } from "@/modules/exports/table";
-import { escapeHtml, htmlDocument, money } from "./html";
+import { BRAND, BRAND_SOFT, escapeHtml, htmlDocument, money } from "./html";
 import { header, type SchoolHeader } from "./school-templates";
 
 function cellHtml(value: Cell, kind: ExportTable["columns"][number]["kind"]): string {
@@ -40,7 +40,7 @@ ${table.totals ? `<tfoot>${row(table.totals, "th")}</tfoot>` : ""}
     `${table.landscape ? "@page { size: A4 landscape; margin: 12mm; }" : ""}
 .grid { font-size: 10px; }
 .grid th, .grid td { border: 1px solid #999; }
-.grid thead { display: table-header-group; background: #eee; }
+.grid thead { display: table-header-group; background: ${BRAND_SOFT}; color: ${BRAND}; }
 .grid tfoot { display: table-row-group; }
 .grid tr { page-break-inside: avoid; }`,
   );

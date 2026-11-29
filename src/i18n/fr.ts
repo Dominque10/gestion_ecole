@@ -29,6 +29,8 @@ export const fr = {
     title: "Connexion",
     welcome: "Bienvenue",
     audience: "Connectez-vous à l'espace de votre école",
+    show: "Afficher",
+    hide: "Masquer",
     parentQuestion: "Vous êtes parent ?",
     schoolCode: "Code de l'école",
     schoolCodeHelp:

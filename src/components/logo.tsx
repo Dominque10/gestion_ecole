@@ -21,14 +21,15 @@ export function Logo() {
 /** Logo complet (symbole, nom, devise), blanc et doré : seulement sur fond vert foncé. */
 export function FullLogo({ className = "" }: { className?: string }) {
   return (
-    <img
-      src="/brand/logo.webp"
-      srcSet="/brand/logo-380.webp 380w, /brand/logo.webp 640w"
-      sizes="(min-width: 64rem) 330px, 190px"
-      alt={t("app.name")}
-      width={640}
-      height={452}
-      className={`h-auto ${className}`}
-    />
+    <picture className="contents">
+      <source media="(min-width: 64rem)" srcSet="/brand/logo.webp" />
+      <img
+        src="/brand/logo-380.webp"
+        alt={t("app.name")}
+        width={640}
+        height={452}
+        className={`h-auto ${className}`}
+      />
+    </picture>
   );
 }

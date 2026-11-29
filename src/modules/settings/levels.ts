@@ -8,7 +8,10 @@ import { cycleRank, DEFAULT_LEVELS, type Cycle } from "./defaults";
 import { isForeignKeyViolation, isUniqueViolation, SettingsError } from "./errors";
 import { LevelSchema, NameSchema, type LevelInput } from "./schemas";
 
-function context(principal: Principal, action: "settings:read" | "settings:write") {
+function context(
+  principal: Principal,
+  action: "structure:read" | "settings:read" | "settings:write",
+) {
   authorize(principal, action);
   return { schoolId: principal.schoolId as string, userId: principal.userId };
 }
@@ -36,7 +39,7 @@ const SUBJECT_CODES = { taken: "subjectNameTaken", inUse: "subjectInUse" } as co
 export type Level = { id: string; cycle: Cycle; name: string; position: number };
 
 export async function listLevels(principal: Principal): Promise<Level[]> {
-  const ctx = context(principal, "settings:read");
+  const ctx = context(principal, "structure:read");
   const rows = await withSchool(ctx, (tx) =>
     tx
       .select({ id: levels.id, cycle: levels.cycle, name: levels.name, position: levels.position })

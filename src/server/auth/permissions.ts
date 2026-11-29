@@ -19,6 +19,8 @@ const PLATFORM_ACTIONS = ["school:create", "school:subscription", "dashboard:glo
 /** Actions dans une école, avec les rôles autorisés. */
 const SCHOOL_ACTIONS = {
   "settings:read": ["director", "support"],
+  /** Lire la liste des années et des niveaux, rien d'autre (décision D41). */
+  "structure:read": ["director", "secretary", "accountant", "teacher", "support"],
   "settings:write": ["director"],
   /** Comptes du personnel et leurs rôles (décision D3). */
   "staff:manage": ["director"],

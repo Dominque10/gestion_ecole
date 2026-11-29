@@ -21,6 +21,7 @@ const platformAdmin: Principal = { userId: "x", schoolId: null, roles: [], isSup
 // Une ligne par ligne du tableau §3 du cahier des charges (colonnes : rôles autorisés).
 const MATRIX: Record<SchoolAction, MembershipRole[]> = {
   "settings:read": ["director", "support"],
+  "structure:read": ["director", "secretary", "accountant", "teacher", "support"],
   "settings:write": ["director"],
   "staff:manage": ["director"],
   "students:read": ["director", "secretary", "accountant", "teacher", "support"],
@@ -84,7 +85,7 @@ describe("Tableau des droits (§3)", () => {
 
   it("le Support ne peut que lire le paramétrage et les élèves", () => {
     const allowed = ALL_SCHOOL_ACTIONS.filter((a) => can(as("support"), a));
-    expect(allowed.sort()).toEqual(["settings:read", "students:read"]);
+    expect(allowed.sort()).toEqual(["settings:read", "structure:read", "students:read"]);
   });
 
   it("sans rôle, aucune action d'école", () => {

@@ -44,8 +44,8 @@ Contraintes du terrain à garder en tête en permanence :
   - ✅ Sg – Site de démonstration (D38) : `DEMO_SITE=true` (distinct de `DEMO_MODE`, H159) ; école fictive créée par les
     fonctions métier (`src/modules/demo/`, `pnpm demo:seed [--reset|--nightly]`), service Compose `demo`
     (`COMPOSE_PROFILES=demo`) qui la remet à neuf chaque nuit ; comptes affichés sur `/connexion`, code parent à l'écran ;
-    guide chapitre 8 ; Va : n'efface rien si une autre école existe (`assertDemoDatabase`) ; H161, H162 validées (D39),
-    H159, H160, H163 corrigées, à revalider
+    guide chapitre 8 ; Va : n'efface rien si une autre école existe (`assertDemoDatabase`) ; H159 à H163
+    validées (D39, D42)
 - **Visuel (D40)** : identité Tambwisa. Couleurs : seulement les jetons de `src/app/globals.css` (`brand`, `muted`, `line`, `ok`…),
   jamais `blue-700` etc. Cadre du personnel : `src/components/shell/` (menu : `menu.ts`), posé par le `layout.tsx` de chaque rubrique,
   jamais à la racine (page hors connexion). Fait : Va à Ve ; reste Vf (paramètres, PDF)

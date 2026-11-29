@@ -26,7 +26,10 @@ export type AcademicYear = {
   periods: PeriodDraft[];
 };
 
-function context(principal: Principal, action: "settings:read" | "settings:write") {
+function context(
+  principal: Principal,
+  action: "structure:read" | "settings:read" | "settings:write",
+) {
   authorize(principal, action);
   return { schoolId: principal.schoolId as string, userId: principal.userId };
 }
@@ -72,7 +75,7 @@ async function replacePeriods(tx: Tx, schoolId: string, yearId: string, drafts: 
 }
 
 export async function listYears(principal: Principal): Promise<AcademicYear[]> {
-  const ctx = context(principal, "settings:read");
+  const ctx = context(principal, "structure:read");
   return withSchool(ctx, async (tx) => {
     const years = await tx
       .select()
@@ -104,6 +107,7 @@ export async function listYears(principal: Principal): Promise<AcademicYear[]> {
 }
 
 export async function getYear(principal: Principal, yearId: string): Promise<AcademicYear> {
+  context(principal, "settings:read");
   const year = (await listYears(principal)).find((y) => y.id === yearId);
   if (!year) throw new SettingsError("yearNotFound");
   return year;

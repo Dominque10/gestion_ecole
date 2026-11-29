@@ -260,7 +260,12 @@ describe("Droits et isolation", () => {
       );
       await expect(activateYear(as(a, role), year2)).rejects.toBeInstanceOf(ForbiddenError);
     }
-    await expect(listYears(as(a, "teacher"))).rejects.toBeInstanceOf(ForbiddenError);
+    // Lecture de la liste ouverte au personnel (décision D41) ; le détail d'une année, non.
+    for (const role of ["secretary", "accountant", "teacher"] as const) {
+      await expect(listYears(as(a, role))).resolves.toHaveLength(2);
+      await expect(getYear(as(a, role), year2)).rejects.toBeInstanceOf(ForbiddenError);
+    }
+    await expect(listYears(as(a, "parent"))).rejects.toBeInstanceOf(ForbiddenError);
   });
 
   it("une école ne voit ni ne touche les années d'une autre", async () => {

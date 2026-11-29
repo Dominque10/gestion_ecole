@@ -1,30 +1,33 @@
+/* eslint-disable @next/next/no-img-element -- images de marque fixes, déjà à leur taille et compressées */
 import { t } from "@/i18n";
 
-/** Logo Tambwisa : « t » et point jaune. Décoratif : le nom est toujours écrit à côté ou dans le titre. */
-export function LogoMark({ size = 36, inverted = false }: { size?: number; inverted?: boolean }) {
+/** Symbole Tambwisa sur son carré vert. Décoratif : le nom est toujours écrit à côté ou dans le titre. */
+export function LogoMark({ size = 40 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 56 56" aria-hidden="true" className="shrink-0">
-      <rect width="56" height="56" rx="14" className={inverted ? "fill-white" : "fill-brand"} />
-      <text
-        x="28"
-        y="38"
-        textAnchor="middle"
-        fontSize="30"
-        fontWeight="700"
-        className={inverted ? "fill-brand" : "fill-white"}
-      >
-        t
-      </text>
-      <circle cx="41" cy="15" r="5" className="fill-accent" />
-    </svg>
+    <img src="/brand/mark.webp" alt="" width={size} height={size} className="shrink-0 rounded-md" />
   );
 }
 
-export function Logo({ inverted = false }: { inverted?: boolean }) {
+/** Symbole et nom, pour le menu et les bandeaux étroits. */
+export function Logo() {
   return (
     <span className="flex items-center gap-2.5 text-[19px] font-bold">
-      <LogoMark inverted={inverted} />
+      <LogoMark />
       {t("app.name")}
     </span>
+  );
+}
+
+/** Logo complet (symbole, nom, devise), blanc et doré : seulement sur fond vert foncé. */
+export function FullLogo({ className = "" }: { className?: string }) {
+  return (
+    <img
+      src="/brand/logo.webp"
+      alt={t("app.name")}
+      width={640}
+      height={452}
+      loading="lazy"
+      className={`h-auto ${className}`}
+    />
   );
 }

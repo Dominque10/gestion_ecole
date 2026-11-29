@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { Logo } from "@/components/logo";
+import { FullLogo, Logo } from "@/components/logo";
 import { t } from "@/i18n";
 import { DEMO_PARENT, DEMO_PASSWORD, DEMO_SCHOOL, DEMO_STAFF } from "@/modules/demo/accounts";
 import { isDemoSite } from "@/server/env";
@@ -13,20 +13,23 @@ export const metadata: Metadata = { title: t("login.title") };
 export default function LoginPage() {
   return (
     <main className="flex flex-1 flex-col lg:flex-row">
-      <div className="bg-brand flex flex-col gap-8 p-5 text-white lg:flex-1 lg:justify-between lg:p-12">
-        <Logo inverted />
+      <div className="bg-brand flex flex-col gap-8 p-5 text-white lg:flex-1 lg:justify-between lg:p-10">
+        <div className="lg:hidden">
+          <Logo />
+        </div>
+        <FullLogo className="hidden w-56 lg:block" />
         <div className="hidden max-w-lg flex-col gap-3.5 lg:flex">
           <p className="text-[34px] leading-tight font-bold tracking-tight">{t("login.pitch")}</p>
           <p className="text-brand-pale">{t("login.pitchDetail")}</p>
         </div>
-        {/* eslint-disable-next-line @next/next/no-img-element -- dessin fixe, non téléchargé sur téléphone (masqué et « lazy ») */}
+        {/* eslint-disable-next-line @next/next/no-img-element -- image fixe, non téléchargée sur téléphone (masquée et « lazy ») */}
         <img
-          src="/connexion.svg"
+          src="/brand/connexion.webp"
           alt=""
-          width={520}
-          height={340}
+          width={1080}
+          height={589}
           loading="lazy"
-          className="hidden h-auto w-full max-w-[540px] lg:block"
+          className="hidden h-auto w-full max-w-[640px] rounded-2xl lg:block"
         />
         <ul className="text-brand-pale hidden flex-col gap-2.5 text-[15px] lg:flex">
           {(["login.pitchOffline", "login.pitchSchools"] as const).map((key) => (

@@ -69,8 +69,11 @@ test("le directeur remplit les grilles d'appréciation du primaire en un clic (H
   await page.getByRole("button", { name: "Remplir avec les grilles usuelles du primaire" }).click();
   await expect(label(3, 10)).toHaveValue("Bien");
   await expect(threshold(3, 10)).toHaveValue("7");
-  // Une ligne retouchée avant d'enregistrer.
+  // Une ligne retouchée avant d'enregistrer ; rang alphabétique et décision proposée (H173, H174).
   await threshold(2, 20).fill("16");
+  await page.getByRole("radio", { name: /ordre alphabétique/ }).check();
+  await page.getByLabel("Passe en classe supérieure à partir de").fill("10");
+  await page.getByLabel("Passe avec rachat à partir de (facultatif)").fill("9");
   await page.getByRole("button", { name: "Enregistrer les règles" }).click();
   await expect(page.locator("p[role=status]")).toContainText("Règles de calcul enregistrées.");
 
@@ -79,4 +82,6 @@ test("le directeur remplit les grilles d'appréciation du primaire en un clic (H
   await expect(label(2, 20)).toHaveValue("Très bien");
   await expect(threshold(2, 20)).toHaveValue("16");
   await expect(label(10, 20)).toHaveValue("");
+  await expect(page.getByRole("radio", { name: /ordre alphabétique/ })).toBeChecked();
+  await expect(page.getByLabel("Passe avec rachat à partir de (facultatif)")).toHaveValue("9");
 });

@@ -22,8 +22,12 @@ export type AssessmentInfo = {
   kind: AssessmentKind;
   maxScore: number;
 };
+/** Nom et prénoms, pour le départage alphabétique des rangs (H173). */
+export type SortName = readonly [lastName: string, firstNames: string];
+
 export type StudentGrades = {
   enrollmentId: string;
+  name?: SortName;
   /** Valeur de chaque évaluation notée pour cet élève (absente = pas de note). */
   grades: Record<string, GradeValue>;
 };
@@ -153,19 +157,30 @@ export function appreciationFor(
   );
 }
 
+const byName = (a: SortName | undefined, b: SortName | undefined) => {
+  const collate = (x: string, y: string) => x.localeCompare(y, "fr", { sensitivity: "base" });
+  return collate(a?.[0] ?? "", b?.[0] ?? "") || collate(a?.[1] ?? "", b?.[1] ?? "");
+};
+
 /**
  * Rangs selon la règle de l'école, sur la moyenne arrondie :
- * competition 1, 2, 2, 4 ; dense 1, 2, 2, 3 ; tiebreak : départage par la moyenne exacte.
+ * competition 1, 2, 2, 4 ; dense 1, 2, 2, 3 ; tiebreak : départage par la moyenne exacte ;
+ * alphabetical : à moyenne égale, ordre alphabétique, jamais d'ex æquo (H173).
  */
 export function rankAverages<K>(
-  items: readonly { key: K; average: number | null; exact: number | null }[],
+  items: readonly { key: K; average: number | null; exact: number | null; name?: SortName }[],
   mode: GradingRules["ranking"],
 ): Map<K, { rank: number; tied: boolean }> {
   const ranked = items.filter((i) => i.average !== null);
   const compare = (a: (typeof ranked)[number], b: (typeof ranked)[number]) => {
     const byAverage = (b.average as number) - (a.average as number);
-    if (byAverage !== 0 || mode !== "tiebreak") return byAverage;
-    return (b.exact ?? 0) - (a.exact ?? 0);
+    if (byAverage !== 0) return byAverage;
+    if (mode === "tiebreak") return (b.exact ?? 0) - (a.exact ?? 0);
+    if (mode === "alphabetical") {
+      // Homonymes : l'ordre d'arrivée départage, pour ne jamais afficher d'ex æquo.
+      return byName(a.name, b.name) || ranked.indexOf(a) - ranked.indexOf(b);
+    }
+    return 0;
   };
   const result = new Map<K, { rank: number; tied: boolean }>();
   for (const item of ranked) {
@@ -290,7 +305,12 @@ export function computePeriodResults(input: {
   });
 
   const ranks = rankAverages(
-    students.map((s) => ({ key: s.enrollmentId, average: s.average, exact: s.exact })),
+    students.map((s, i) => ({
+      key: s.enrollmentId,
+      average: s.average,
+      exact: s.exact,
+      name: input.students[i].name,
+    })),
     rules.ranking,
   );
   return {
@@ -325,7 +345,29 @@ export type AnnualStudentResult = {
   tied: boolean;
   mention: string | null;
   appreciation: string | null;
+  /** Décision proposée au conseil selon les seuils de l'école (H174) ; null = aucune proposition. */
+  proposedDecision: ProposedDecision | null;
 };
+
+export type ProposedDecision = "promoted" | "buyback" | "repeat";
+
+/**
+ * Décision proposée selon la moyenne annuelle arrondie (seuils sur 20, ramenés au barème) : passe,
+ * passe avec rachat, sinon redouble. Aucune proposition sans seuil de passage ou sans moyenne.
+ */
+export function proposeDecision(
+  rules: Pick<GradingRules, "decisionThresholds">,
+  scale: number,
+  average: number | null,
+): ProposedDecision | null {
+  const { promotedFrom, buybackFrom } = rules.decisionThresholds;
+  if (average === null || promotedFrom === null) return null;
+  const reaches = (threshold: number) =>
+    average >= Number(((threshold * scale) / 20).toPrecision(12));
+  if (reaches(promotedFrom)) return "promoted";
+  if (buybackFrom !== null && reaches(buybackFrom)) return "buyback";
+  return "repeat";
+}
 
 /**
  * Moyenne annuelle à partir des moyennes générales (arrondies) des périodes : chacune pèse autant, ou
@@ -349,7 +391,7 @@ export function annualAverage(
 export function computeAnnualResults(input: {
   rules: GradingRules;
   scale: number;
-  students: readonly { enrollmentId: string; periods: (number | null)[] }[];
+  students: readonly { enrollmentId: string; periods: (number | null)[]; name?: SortName }[];
 }): { students: AnnualStudentResult[]; classStats: Stats } {
   const { rules, scale } = input;
   const students = input.students.map((s) => {
@@ -362,7 +404,12 @@ export function computeAnnualResults(input: {
     };
   });
   const ranks = rankAverages(
-    students.map((s) => ({ key: s.enrollmentId, average: s.average, exact: s.exact })),
+    students.map((s, i) => ({
+      key: s.enrollmentId,
+      average: s.average,
+      exact: s.exact,
+      name: input.students[i].name,
+    })),
     rules.ranking,
   );
   return {
@@ -372,6 +419,7 @@ export function computeAnnualResults(input: {
       tied: ranks.get(s.enrollmentId)?.tied ?? false,
       mention: mentionFor(rules, scale, s.average),
       appreciation: appreciationFor(rules, scale, s.average),
+      proposedDecision: proposeDecision(rules, scale, s.average),
     })),
     classStats: stats(
       students.map((s) => s.average),

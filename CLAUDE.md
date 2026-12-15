@@ -61,6 +61,10 @@ Contraintes du terrain à garder en tête en permanence :
     `PRIMARY_APPRECIATIONS` proposées en un clic), `appreciationFor` (grille la plus proche du barème : sur 12 → sur 10) ;
     `appreciation` sur chaque résultat de matière, chaque élève et la moyenne annuelle ; bulletin : appréciation puis
     observation du maître (champs facultatifs, photographies anciennes intactes). Aucune migration
+  - ✅ Pc – Rang `alphabetical` (à moyenne égale : nom puis prénoms, jamais d'ex æquo ; `rankAverages` reçoit `name`) ;
+    `grading_rules.decisionThresholds` (`promotedFrom`, `buybackFrom`, sur 20, null = aucune proposition) →
+    `proposeDecision`, `proposedDecision` des résultats annuels ; nouvelle décision `buyback` « Passe avec rachat »
+    (migration 0045) ; le conseil voit la proposition, la décision proposée est retenue à la validation si rien n'est choisi
 - Phase 4 – Parents et pilote : **terminée, jalon technique validé le 2026-11-23 (D29)** ; bilan d'une école pilote et test « parent sans aide » à faire dès qu'une école est disponible. Plan réalisé : `docs/plan-phase-4.md` (D20), sous-étapes 4a → 4g
   - ✅ 4a – Connexion des parents par code SMS (`src/server/auth/parent.ts`, pages `/parent`), sélecteur d'enfant
     toutes écoles confondues, règles RLS « parent » ; hypothèses H107 à H110 validées (D21)

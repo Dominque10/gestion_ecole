@@ -363,6 +363,7 @@ export const fr = {
     competition: "1er, 2e ex æquo, 2e ex æquo, 4e",
     dense: "1er, 2e ex æquo, 2e ex æquo, 3e",
     tiebreak: "Départager avec plus de décimales, sinon même rang",
+    alphabetical: "Jamais d'ex æquo : à moyenne égale, ordre alphabétique (nom, puis prénoms)",
     optionalSubjects: "Matières facultatives",
     optionalSubjectsHelp:
       "Une matière est facultative quand elle est cochée comme telle dans les coefficients.",
@@ -397,6 +398,11 @@ export const fr = {
       "Seuil sur 20 (divisé par 2 pour un barème sur 10). Laissez une ligne vide pour la retirer. Avertissement et blâme sont décidés par le conseil de classe.",
     mentionLabel: "Mention {n}",
     mentionThreshold: "Seuil de la mention {n}",
+    decisions: "Décision proposée en fin d'année",
+    decisionsHelp:
+      "Proposée au conseil de classe selon la moyenne annuelle, qui la confirme ou la change. Seuils sur 20 (divisés par 2 pour un barème sur 10 : 10 → 5, 9 → 4,50). Laissez vide pour ne rien proposer.",
+    promotedFrom: "Passe en classe supérieure à partir de",
+    buybackFrom: "Passe avec rachat à partir de (facultatif)",
     appreciations: "Appréciations automatiques",
     appreciationsHelp:
       "Chaque moyenne reçoit une appréciation : celle de la première ligne atteinte (« à partir de »). Une matière sur 10 (ou sur 12) prend la grille sur 10, une matière sur 20 la grille sur 20. Le maître peut ajouter son observation. Laissez les grilles vides pour ne rien afficher.",
@@ -1355,8 +1361,10 @@ export const fr = {
     noMention: "Aucune",
     decision: "Décision du conseil",
     decisionNone: "— à choisir —",
+    proposedDecision: "Proposée selon la moyenne : {decision}",
     decisions: {
       promoted: "Admis(e) en classe supérieure",
+      buyback: "Passe avec rachat",
       repeat: "Redouble",
       excluded: "Exclu(e)",
     },

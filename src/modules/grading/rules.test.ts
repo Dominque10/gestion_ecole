@@ -167,3 +167,32 @@ describe("Grilles d'appréciation (H171)", () => {
     expect(gradingRulesFromForm(formFields(overrides))).toBeNull();
   });
 });
+
+describe("Rang alphabétique et seuils de décision (H173, H174)", () => {
+  it("par défaut : pas de proposition ; règles anciennes complétées", () => {
+    expect(DEFAULT_GRADING_RULES.decisionThresholds).toEqual({
+      promotedFrom: null,
+      buybackFrom: null,
+    });
+    expect(readGradingRules({ ranking: "dense" }).decisionThresholds.promotedFrom).toBeNull();
+  });
+
+  it("lus dans le formulaire (sur 20, virgule acceptée) ; rang alphabétique", () => {
+    const rules = gradingRulesFromForm(
+      formFields({ ranking: "alphabetical", passage: "10", rachat: "9" }),
+    );
+    expect(rules?.ranking).toBe("alphabetical");
+    expect(rules?.decisionThresholds).toEqual({ promotedFrom: 10, buybackFrom: 9 });
+    expect(
+      gradingRulesFromForm(formFields({ passage: "10,5", rachat: "" }))?.decisionThresholds,
+    ).toEqual({ promotedFrom: 10.5, buybackFrom: null });
+  });
+
+  it.each([
+    ["seuil illisible", { passage: "dix" }],
+    ["rachat sans seuil de passage", { passage: "", rachat: "9" }],
+    ["rachat au-dessus du passage", { passage: "10", rachat: "10" }],
+  ])("refusés : %s", (_, overrides) => {
+    expect(gradingRulesFromForm(formFields(overrides))).toBeNull();
+  });
+});

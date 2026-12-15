@@ -11,6 +11,7 @@ const rank = (value: number | null, tied: boolean) =>
 
 const DECISIONS: Record<string, { M: string; F: string }> = {
   promoted: { M: "Admis en classe supérieure", F: "Admise en classe supérieure" },
+  buyback: { M: "Passe avec rachat", F: "Passe avec rachat" },
   repeat: { M: "Redouble", F: "Redouble" },
   excluded: { M: "Exclu", F: "Exclue" },
 };

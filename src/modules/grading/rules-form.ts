@@ -23,10 +23,15 @@ export type AppreciationGrid = (typeof APPRECIATION_GRIDS)[number];
 export const appreciationField = (grid: AppreciationGrid, i: number) => `appr${grid}-${i}`;
 export const appreciationMinField = (grid: AppreciationGrid, i: number) => `apprmin${grid}-${i}`;
 
+/** Seuils de la décision proposée (sur 20) ; vides = pas de proposition. */
+export const PROMOTED_FIELD = "passage";
+export const BUYBACK_FIELD = "rachat";
+
 /** Noms de tous les champs libres du formulaire (gardés pour les réafficher après une erreur). */
 export function freeFieldNames(): string[] {
   const names: string[] = [];
   for (let i = 0; i < MENTION_ROWS; i++) names.push(`mention-${i}`, `seuil-${i}`);
+  names.push(PROMOTED_FIELD, BUYBACK_FIELD);
   for (const grid of APPRECIATION_GRIDS) {
     for (let i = 0; i < APPRECIATION_LEVELS; i++) {
       names.push(appreciationField(grid, i), appreciationMinField(grid, i));
@@ -66,6 +71,13 @@ export function gradingRulesFromForm(fields: Record<string, string>): GradingRul
   const on10 = readGrid(fields, "10");
   const on20 = readGrid(fields, "20");
   if (!on10 || !on20) return null;
+  const optionalThreshold = (name: string): number | null | undefined => {
+    const text = (fields[name] ?? "").trim();
+    return text === "" ? null : (parseThreshold(text) ?? undefined);
+  };
+  const promotedFrom = optionalThreshold(PROMOTED_FIELD);
+  const buybackFrom = optionalThreshold(BUYBACK_FIELD);
+  if (promotedFrom === undefined || buybackFrom === undefined) return null;
   const parsed = GradingRulesSchema.safeParse({
     primaryScale: Number(fields.primaryScale),
     subjectAverage: fields.subjectAverage,
@@ -81,6 +93,7 @@ export function gradingRulesFromForm(fields: Record<string, string>): GradingRul
     generalAverage: fields.generalAverage,
     mentions,
     appreciations: { on10, on20 },
+    decisionThresholds: { promotedFrom, buybackFrom },
   });
   return parsed.success ? sortMentions(parsed.data) : null;
 }

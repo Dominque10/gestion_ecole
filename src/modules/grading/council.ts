@@ -35,7 +35,7 @@ import {
 export const ANNUAL = "annee";
 /** Mentions que seul le conseil peut donner (hypothèse H71). */
 export const COUNCIL_ONLY_MENTIONS = ["Avertissement", "Blâme"] as const;
-export const DECISIONS = ["promoted", "repeat", "excluded"] as const;
+export const DECISIONS = ["promoted", "buyback", "repeat", "excluded"] as const;
 export type Decision = (typeof DECISIONS)[number];
 export const COMMENT_MAX = 300;
 
@@ -306,6 +306,8 @@ export type CouncilStudent = {
   mention: string | null;
   generalComment: string;
   decision: Decision | null;
+  /** Décision proposée selon les seuils de l'école (H174), retenue si le conseil n'en choisit pas. */
+  proposedDecision: Decision | null;
   subjectComments: Record<string, string>;
   attendance: AttendanceTotals;
 };
@@ -343,6 +345,8 @@ export type Computed = {
       tied: boolean;
       mention: string | null;
       appreciation: string | null;
+      /** Décision proposée (fiche annuelle seulement). */
+      proposedDecision?: Decision | null;
     }
   >;
   closed: boolean;
@@ -374,6 +378,7 @@ export async function compute(
       scale: setup.scale,
       students: setup.roster.map((r) => ({
         enrollmentId: r.enrollmentId,
+        name: [r.lastName, r.firstNames] as const,
         periods: perPeriod.map(
           (res) => res.students.find((s) => s.enrollmentId === r.enrollmentId)?.average ?? null,
         ),
@@ -461,6 +466,7 @@ export async function getCouncil(
           mention: card?.mention ?? null,
           generalComment: card?.generalComment ?? "",
           decision: card?.decision ?? null,
+          proposedDecision: p?.proposedDecision ?? null,
           subjectComments: Object.fromEntries(
             k.setup.subjects.map((s) => [
               s.subjectId,
@@ -559,7 +565,9 @@ export async function validateCouncil(
       const ids = k.setup.roster.map((r) => r.enrollmentId);
       for (const id of ids) await ensureCard(tx, k.c, ctx.schoolId, id, periodId);
       const cards = await loadCards(tx, ids, periodId);
-      if (periodId === null && ids.some((id) => !cards.get(id)?.decision)) {
+      const decisionOf = (id: string) =>
+        cards.get(id)?.decision ?? k.proposals.get(id)?.proposedDecision ?? null;
+      if (periodId === null && ids.some((id) => !decisionOf(id))) {
         throw new GradingError("decisionMissing");
       }
       for (const id of ids) {
@@ -568,6 +576,8 @@ export async function validateCouncil(
           .update(reportCards)
           .set({
             mention: card.mention ?? k.proposals.get(id)?.mention ?? "",
+            // La décision proposée est retenue quand le conseil n'en a pas choisi (H174).
+            ...(periodId === null ? { decision: decisionOf(id) } : {}),
             councilValidatedAt: new Date(),
             councilValidatedBy: ctx.userId,
             updatedAt: new Date(),

@@ -5,6 +5,7 @@ import {
   computeAnnualResults,
   computePeriodResults,
   mentionFor,
+  proposeDecision,
   rankAverages,
   roundAverage,
   subjectAverage,
@@ -530,5 +531,101 @@ describe("Appréciations automatiques (école pilote primaire, H171)", () => {
       students: [{ enrollmentId: "x", periods: [5, 5, 5] }],
     });
     expect(annual.students[0].appreciation).toBe("Passable");
+  });
+});
+
+describe("Rang sans ex æquo, départage alphabétique (H173)", () => {
+  const item = (key: string, average: number | null, last: string, first = "Jean") => ({
+    key,
+    average,
+    exact: average,
+    name: [last, first] as const,
+  });
+
+  it("à moyenne égale : nom, puis prénoms ; accents et casse ignorés ; jamais d'ex æquo", () => {
+    const ranks = rankAverages(
+      [
+        item("z", 7, "ZOLA"),
+        item("e2", 7, "Ébéné", "Paul"),
+        item("e1", 7, "EBENE", "Anne"),
+        item("b", 8, "BOUKA"),
+        item("n", null, "AAA"),
+        item("d", 5, "DIATA"),
+      ],
+      "alphabetical",
+    );
+    expect(Object.fromEntries([...ranks].map(([k, v]) => [k, v.rank]))).toEqual({
+      b: 1,
+      e1: 2,
+      e2: 3,
+      z: 4,
+      d: 5,
+    });
+    expect([...ranks.values()].some((r) => r.tied)).toBe(false);
+  });
+
+  it("homonymes parfaits : l'ordre d'arrivée départage", () => {
+    const ranks = rankAverages([item("a", 6, "MBEMBA"), item("b", 6, "MBEMBA")], "alphabetical");
+    expect([ranks.get("a")?.rank, ranks.get("b")?.rank]).toEqual([1, 2]);
+  });
+
+  it("dans les résultats de période : la moyenne arrondie compte d'abord", () => {
+    const results = computePeriodResults({
+      rules: rules({ ranking: "alphabetical" }),
+      scale: 20,
+      subjects: [{ subjectId: "m", coefficient: 1, optional: false }],
+      assessments: [a("q", "quiz")],
+      students: [
+        { enrollmentId: "x", name: ["ZOLA", "Ana"], grades: { q: s(12) } },
+        { enrollmentId: "y", name: ["ABALO", "Ben"], grades: { q: s(12) } },
+        { enrollmentId: "w", name: ["YOKA", "Cé"], grades: { q: s(14) } },
+      ],
+    });
+    expect(results.students.map((x) => [x.enrollmentId, x.rank, x.tied])).toEqual([
+      ["x", 3, false],
+      ["y", 2, false],
+      ["w", 1, false],
+    ]);
+    expect(results.students[0]).not.toHaveProperty("name");
+  });
+});
+
+describe("Décision proposée en fin d'année (H174)", () => {
+  const pilot = rules({ decisionThresholds: { promotedFrom: 10, buybackFrom: 9 } });
+
+  it("primaire sur 10 : 5 passe ; 4,50 à 4,99 passe avec rachat ; sinon redouble", () => {
+    expect(proposeDecision(pilot, 10, 5)).toBe("promoted");
+    expect(proposeDecision(pilot, 10, 4.99)).toBe("buyback");
+    expect(proposeDecision(pilot, 10, 4.5)).toBe("buyback");
+    expect(proposeDecision(pilot, 10, 4.49)).toBe("repeat");
+    expect(proposeDecision(pilot, 10, null)).toBeNull();
+  });
+
+  it("sur 20 : seuils tels quels ; sans rachat, redouble sous le seuil de passage", () => {
+    const college = rules({ decisionThresholds: { promotedFrom: 10, buybackFrom: null } });
+    expect(proposeDecision(college, 20, 10)).toBe("promoted");
+    expect(proposeDecision(college, 20, 9.99)).toBe("repeat");
+  });
+
+  it("par défaut : aucune proposition (le conseil choisit seul)", () => {
+    expect(proposeDecision(rules(), 20, 15)).toBeNull();
+  });
+
+  it("dans les résultats annuels, sur la moyenne annuelle arrondie", () => {
+    const annual = computeAnnualResults({
+      rules: pilot,
+      scale: 10,
+      students: [
+        { enrollmentId: "x", periods: [5, 5, 5] },
+        { enrollmentId: "y", periods: [4.5, 4.5, 4.6] },
+        { enrollmentId: "z", periods: [4, 4.5, 4.9] },
+      ],
+    });
+    // y : 4,533 → 4,53 ; z : 4,466 → 4,47
+    expect(annual.students.map((x) => x.proposedDecision)).toEqual([
+      "promoted",
+      "buyback",
+      "repeat",
+    ]);
   });
 });

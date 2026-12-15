@@ -14,7 +14,9 @@ import {
   APPRECIATION_GRIDS,
   appreciationField,
   appreciationMinField,
+  BUYBACK_FIELD,
   MENTION_ROWS,
+  PROMOTED_FIELD,
   type AppreciationGrid,
 } from "@/modules/grading/rules-form";
 import { saveGradingRulesAction } from "./actions";
@@ -69,6 +71,7 @@ const GROUPS: {
       { value: "competition", label: "gradingRules.competition" },
       { value: "dense", label: "gradingRules.dense" },
       { value: "tiebreak", label: "gradingRules.tiebreak" },
+      { value: "alphabetical", label: "gradingRules.alphabetical" },
     ],
   },
   {
@@ -249,6 +252,27 @@ export function GradingRulesForm({ rules, readOnly }: { rules: GradingRules; rea
             </div>
           );
         })}
+      </fieldset>
+
+      <fieldset className="flex flex-col gap-2" disabled={readOnly}>
+        <legend className="mb-1 font-medium">{t("gradingRules.decisions")}</legend>
+        <p className="text-muted text-sm">{t("gradingRules.decisionsHelp")}</p>
+        {(
+          [
+            [PROMOTED_FIELD, "gradingRules.promotedFrom", rules.decisionThresholds.promotedFrom],
+            [BUYBACK_FIELD, "gradingRules.buybackFrom", rules.decisionThresholds.buybackFrom],
+          ] as const
+        ).map(([name, label, value]) => (
+          <label key={name} className="flex items-center gap-3">
+            <span className="flex-1">{t(label)}</span>
+            <input
+              name={name}
+              inputMode="decimal"
+              defaultValue={v[name] ?? (value === null ? "" : formatThreshold(value))}
+              className={`${inputClass} w-24 text-center`}
+            />
+          </label>
+        ))}
       </fieldset>
 
       <fieldset className="flex flex-col gap-3" disabled={readOnly}>

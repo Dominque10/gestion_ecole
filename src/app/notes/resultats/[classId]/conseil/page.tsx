@@ -237,7 +237,13 @@ async function Content({ params, searchParams }: Props) {
                         defaultValue={s.decision ?? ""}
                         className={`${inputClass} bg-white`}
                       >
-                        <option value="">{t("council.decisionNone")}</option>
+                        <option value="">
+                          {s.proposedDecision
+                            ? t("council.proposedDecision", {
+                                decision: t(`council.decisions.${s.proposedDecision}`),
+                              })
+                            : t("council.decisionNone")}
+                        </option>
                         {DECISIONS.map((d) => (
                           <option key={d} value={d}>
                             {t(`council.decisions.${d}`)}
@@ -246,8 +252,8 @@ async function Content({ params, searchParams }: Props) {
                       </select>
                     ) : (
                       <p id={`dec-${s.enrollmentId}`}>
-                        {s.decision
-                          ? t(`council.decisions.${s.decision}`)
+                        {(s.decision ?? s.proposedDecision)
+                          ? t(`council.decisions.${(s.decision ?? s.proposedDecision)!}`)
                           : t("council.decisionNone")}
                       </p>
                     )}

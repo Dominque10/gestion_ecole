@@ -1,5 +1,6 @@
-// École pilote primaire, étapes Pa et Pb : barème par matière (H169), moyenne en points (H170),
-// matière non notée (H175), appréciations automatiques (H171), de la grille jusqu'au bulletin.
+// École pilote primaire, étapes Pa à Pc : barème par matière (H169), moyenne en points (H170),
+// matière non notée (H175), appréciations automatiques (H171), rang alphabétique (H173) et décision
+// proposée avec rachat (H174), de la grille jusqu'au bulletin et au conseil de classe.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Principal } from "@/server/auth/permissions";
 import { closeDb } from "@/server/db/client";
@@ -10,8 +11,9 @@ import {
   saveGrades,
 } from "@/modules/grading/assessments";
 import { getBulletins } from "@/modules/grading/bulletins";
+import { ANNUAL, getCouncil, saveCouncil, validateCouncil } from "@/modules/grading/council";
 import { GradingError } from "@/modules/grading/errors";
-import { getClassResults } from "@/modules/grading/results";
+import { closePeriod, getClassResults } from "@/modules/grading/results";
 import { DEFAULT_GRADING_RULES, PRIMARY_APPRECIATIONS } from "@/modules/grading/rules";
 import { updateGradingRules } from "@/modules/grading/settings";
 import { createClass } from "@/modules/settings/classes";
@@ -247,5 +249,84 @@ describe("Appréciations automatiques (H171)", () => {
       ["Français", "Assez bien"],
       ["Dessin", null],
     ]);
+  });
+});
+
+describe("Rang sans ex æquo et décision proposée (H173, H174)", () => {
+  const primaryRules = {
+    ...DEFAULT_GRADING_RULES,
+    primaryScale: 10 as const,
+    subjectAverage: "allEqual" as const,
+    generalAverage: "points" as const,
+    mentions: [],
+    appreciations: PRIMARY_APPRECIATIONS,
+    ranking: "alphabetical" as const,
+    decisionThresholds: { promotedFrom: 10, buybackFrom: 9 },
+  };
+
+  it("à moyenne égale, l'ordre alphabétique départage ; aucun ex æquo", async () => {
+    // ZOE (nom plus loin dans l'alphabet) et CYD obtiennent la même moyenne que ADA (7).
+    pupil.ZOE = await enrolled("ZOE", "06 700 40 03");
+    pupil.CYD = await enrolled("CYD", "06 700 40 04");
+    pupil.DAN = await enrolled("DAN", "06 700 40 05");
+    await evaluate("Français", 10, { ZOE: "6", CYD: "4", DAN: "2" });
+    await evaluate("Mathématiques", 20, { ZOE: "15", CYD: "10", DAN: "8" });
+    await updateGradingRules(director(), primaryRules);
+
+    const results = await getClassResults(director(), ce2Class, t1);
+    const ranks = Object.fromEntries(
+      results.students.map((s) => [s.lastName, [s.average, s.rank, s.tied]]),
+    );
+    expect(ranks).toEqual({
+      ADA: [7, 1, false],
+      ZOE: [7, 2, false],
+      BOB: [5.67, 3, false],
+      CYD: [4.67, 4, false],
+      DAN: [3.33, 5, false],
+    });
+  });
+
+  it("le conseil reçoit la décision proposée ; validé sans choix, elle est retenue", async () => {
+    const council = await getCouncil(director(), ce2Class, ANNUAL);
+    const proposed = Object.fromEntries(
+      council.students.map((s) => [s.lastName, s.proposedDecision]),
+    );
+    // 5 et plus : passe ; 4,50 à 4,99 : passe avec rachat ; sinon redouble.
+    expect(proposed).toEqual({
+      ADA: "promoted",
+      BOB: "promoted",
+      ZOE: "promoted",
+      CYD: "buyback",
+      DAN: "repeat",
+    });
+
+    // Le conseil change une décision (rachat refusé), les autres restent celles proposées.
+    await saveCouncil(director(), ce2Class, ANNUAL, [
+      { enrollmentId: pupil.CYD, decision: "repeat" },
+      { enrollmentId: pupil.DAN, decision: "buyback" },
+    ]);
+    const { rows: periods } = await adminQuery<{ id: string }>(
+      "select id from periods where academic_year_id = $1 order by position",
+      [year],
+    );
+    await closePeriod(director(), ce2Class, periods[periods.length - 1].id);
+    await validateCouncil(director(), ce2Class, ANNUAL);
+
+    const { rows } = await adminQuery<{ last_name: string; decision: string }>(
+      `select s.last_name, rc.decision from report_cards rc
+       join enrollments e on e.id = rc.enrollment_id join students s on s.id = e.student_id
+       where rc.kind = 'annual' and e.class_id = $1 order by s.last_name`,
+      [ce2Class],
+    );
+    expect(rows.map((r) => [r.last_name, r.decision])).toEqual([
+      ["ADA", "promoted"],
+      ["BOB", "promoted"],
+      ["CYD", "repeat"],
+      ["DAN", "buyback"],
+      ["ZOE", "promoted"],
+    ]);
+
+    const set = await getBulletins(director(), ce2Class, ANNUAL);
+    expect(set.bulletins.find((b) => b.student.lastName === "DAN")?.decision).toBe("buyback");
   });
 });

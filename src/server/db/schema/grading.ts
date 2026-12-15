@@ -167,7 +167,13 @@ export const grades = pgTable(
 
 export const reportCardKind = pgEnum("report_card_kind", ["period", "annual"]);
 /** Décision de fin d'année du conseil de classe (hypothèse H99). */
-export const councilDecision = pgEnum("council_decision", ["promoted", "repeat", "excluded"]);
+export const councilDecision = pgEnum("council_decision", [
+  "promoted",
+  "repeat",
+  "excluded",
+  // Passe avec rachat (école pilote n° 1, H174).
+  "buyback",
+]);
 
 /**
  * Fiche du conseil de classe (sous-étape 3f), une par élève et par période, plus une pour l'année :

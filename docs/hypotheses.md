@@ -255,3 +255,5 @@ Plan : `docs/plan-primaire-pilote.md` (validé, D44 ; hypothèses validées, D43
 | H176 | En-tête officiel (République du Congo, devise, ministère) et **trois cases de signature** (maître, direction, parent) sur les bulletins du primaire ; textes exacts repris des bulletins vierges de l'école | Pf | ✅ |
 | H177 | Un bouton « Affecter ce maître à toutes les matières de la classe » sur la fiche de la classe (aucun droit nouveau : directeur) | Pg | ✅ |
 | H178 | Moyennes arrondies **au centième** (réglage actuel, D10), aussi pour les mois ; l'appréciation se lit sur la moyenne arrondie | Pa, Pd | ✅ |
+| H179 | Rang alphabétique : deux élèves aux **mêmes nom, prénoms et moyenne** sont départagés par l'ordre de la liste de classe (cas très rare ; jamais d'ex æquo) | Pc | ⏳ |
+| H180 | Seuils de la décision proposée **saisis sur 20**, comme ceux des mentions (10 et 9 donnent 5 et 4,50 au primaire sur 10) ; sans seuil, aucune proposition (écoles existantes inchangées) | Pc | ⏳ |

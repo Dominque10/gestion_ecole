@@ -231,6 +231,7 @@ export async function periodResults(
     assessments: list,
     students: setup.roster.map((r) => ({
       enrollmentId: r.enrollmentId,
+      name: [r.lastName, r.firstNames] as const,
       grades: byStudent.get(r.enrollmentId) ?? {},
     })),
   });
@@ -349,6 +350,7 @@ export async function getAnnualResults(
       scale: setup.scale,
       students: setup.roster.map((r) => ({
         enrollmentId: r.enrollmentId,
+        name: [r.lastName, r.firstNames] as const,
         periods: perPeriod.map(
           (res) => res.students.find((s) => s.enrollmentId === r.enrollmentId)?.average ?? null,
         ),

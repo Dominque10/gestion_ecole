@@ -7,8 +7,11 @@ export const PRIMARY_SCALES = [10, 20] as const;
 /** Moyenne d'une matière : (devoirs + composition × poids) / (1 + poids), ou toutes les notes égales. */
 export const SUBJECT_AVERAGE_MODES = ["continuousAndComposition", "allEqual"] as const;
 export const ROUNDING_MODES = ["hundredth", "tenth", "hundredthTruncated"] as const;
-/** competition : 1, 2, 2, 4 ; dense : 1, 2, 2, 3 ; tiebreak : départage sur la moyenne non arrondie. */
-export const RANKING_MODES = ["competition", "dense", "tiebreak"] as const;
+/**
+ * competition : 1, 2, 2, 4 ; dense : 1, 2, 2, 3 ; tiebreak : départage sur la moyenne non arrondie ;
+ * alphabetical : à moyenne égale, ordre alphabétique (nom, puis prénoms), jamais d'ex æquo (H173).
+ */
+export const RANKING_MODES = ["competition", "dense", "tiebreak", "alphabetical"] as const;
 export const OPTIONAL_SUBJECT_MODES = ["bonusAboveHalf", "normal", "excluded"] as const;
 export const ABSENCE_MODES = ["excluded", "zero"] as const;
 export const ANNUAL_AVERAGE_MODES = ["periodsMean", "lastDouble"] as const;
@@ -58,6 +61,20 @@ export const AppreciationsSchema = z.object({
 });
 export type Appreciations = z.infer<typeof AppreciationsSchema>;
 
+/**
+ * Décision de fin d'année proposée au conseil selon la moyenne annuelle (H174) : seuils sur 20 (divisés
+ * par 2 pour un barème sur 10), null = aucune proposition. Le conseil confirme ou change.
+ */
+export const DecisionThresholdsSchema = z
+  .object({
+    promotedFrom: z.number().min(0).max(20).nullable(),
+    buybackFrom: z.number().min(0).max(20).nullable(),
+  })
+  .refine(
+    (d) => d.buybackFrom === null || (d.promotedFrom !== null && d.buybackFrom < d.promotedFrom),
+  );
+export type DecisionThresholds = z.infer<typeof DecisionThresholdsSchema>;
+
 export const GradingRulesSchema = z.object({
   primaryScale: z.union([z.literal(10), z.literal(20)]),
   subjectAverage: z.enum(SUBJECT_AVERAGE_MODES),
@@ -78,6 +95,7 @@ export const GradingRulesSchema = z.object({
     .max(8)
     .refine((list) => new Set(list.map((m) => m.label.toLowerCase())).size === list.length),
   appreciations: AppreciationsSchema,
+  decisionThresholds: DecisionThresholdsSchema,
 });
 export type GradingRules = z.infer<typeof GradingRulesSchema>;
 
@@ -100,6 +118,7 @@ export const DEFAULT_GRADING_RULES: GradingRules = {
     { label: "Tableau d'honneur", minAverage: 12 },
   ],
   appreciations: { on10: [], on20: [] },
+  decisionThresholds: { promotedFrom: null, buybackFrom: null },
 };
 
 /**

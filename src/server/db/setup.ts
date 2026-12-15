@@ -3,6 +3,9 @@
 // ce fichier est aussi exécuté directement par Node.
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import pg from "pg";
 
 /** Nom imposé du rôle applicatif : les migrations lui accordent les droits. */
@@ -54,13 +57,40 @@ export async function ensureDatabase(adminUrl: string, appUrl: string): Promise<
   }
 }
 
-/** Applique les migrations du dossier drizzle/ avec le compte administrateur. */
+type Journal = { entries: { tag: string }[] } & Record<string, unknown>;
+
+/**
+ * Applique les migrations du dossier drizzle/ avec le compte administrateur, **chacune dans sa propre
+ * transaction**. Drizzle les applique toutes dans une seule : sur une base neuve, une valeur ajoutée à
+ * une énumération (ALTER TYPE … ADD VALUE) ne pouvait alors pas servir dans une migration suivante
+ * (erreur 55P03 « unsafe use of new value », trouvée le 2026-12-15 sur la migration 0048).
+ * On présente donc à Drizzle un journal qui grandit d'une migration à la fois.
+ */
 export async function runMigrations(adminUrl: string, migrationsFolder = "drizzle"): Promise<void> {
+  const journal = JSON.parse(
+    readFileSync(path.join(migrationsFolder, "meta", "_journal.json"), "utf8"),
+  ) as Journal;
+  const staging = mkdtempSync(path.join(tmpdir(), "migrations-"));
   const pool = new pg.Pool({ connectionString: adminUrl, max: 1 });
   try {
-    await migrate(drizzle(pool), { migrationsFolder });
+    mkdirSync(path.join(staging, "meta"));
+    for (const entry of journal.entries) {
+      copyFileSync(
+        path.join(migrationsFolder, `${entry.tag}.sql`),
+        path.join(staging, `${entry.tag}.sql`),
+      );
+    }
+    const db = drizzle(pool);
+    for (let n = 1; n <= journal.entries.length; n++) {
+      writeFileSync(
+        path.join(staging, "meta", "_journal.json"),
+        JSON.stringify({ ...journal, entries: journal.entries.slice(0, n) }),
+      );
+      await migrate(db, { migrationsFolder: staging });
+    }
   } finally {
     await pool.end();
+    rmSync(staging, { recursive: true, force: true });
   }
 }
 

@@ -233,11 +233,11 @@ Plan validé : décision D30 (`docs/plan-mise-en-service.md`). Hypothèses compl
 | H161 | Les paiements de la démonstration sont tous **datés du jour de la remise à neuf** (un paiement est daté au moment où il est saisi et ne se modifie jamais) ; la « caisse principale » est close, celle du compte « Caisse » reste ouverte pour que le visiteur encaisse | Sg | ✅ |
 | H162 | Remise à neuf à **03:30** (heure de Brazzaville) : toute la base et les fichiers sont effacés, sauf les comptes super-administrateurs, puis l'école est recréée. Les visiteurs partagent les mêmes comptes : l'un d'eux peut changer un mot de passe ou bloquer un compte 15 minutes ; tout revient la nuit suivante | Sg | ✅ |
 | H163 | Pendant les vacances (juillet à septembre), la démonstration montre l'**année qui vient de finir**, avec ses trois trimestres clôturés et leurs bulletins (corrigé et testé, Va : le 3e trimestre restait ouvert) | Sg | ✅ |
-| H182 | Une vraie école peut démarrer **sans aucun prestataire** (`PAYMENT_PROVIDER`, `SMS_PROVIDER`, `WHATSAPP_PROVIDER` = `none`, réglage par défaut de `deploy/install.sh` hors démonstration) : tout le reste fonctionne normalement | Mise en service | ⏳ |
-| H183 | Sans SMS, l'**espace parents est fermé** : la page de connexion l'annonce (« pas encore ouvert : l'école vous préviendra ») au lieu d'envoyer un code qui ne partirait pas | Mise en service | ⏳ |
-| H184 | Sans paiement en ligne, le bouton « Payer » disparaît ; la page de l'enfant indique « Paiement à la caisse de l'école (espèces ou Mobile Money) » ; toute confirmation reçue est rejetée | Mise en service | ⏳ |
-| H185 | Sans prestataire de messages, chaque message prévu (absence, reçu, bulletin) est **noté « non envoyé »** dans le journal des messages, sans coût, et jamais renvoyé plus tard ; un bandeau le rappelle dans « Messages aux parents » | Mise en service | ⏳ |
-| H186 | Pages d'erreur en français : « Page introuvable » (lien vers l'accueil) et « Un problème est survenu » (Réessayer, référence à donner au support) ; aucune information technique affichée | Mise en service | ⏳ |
+| H182 | Une vraie école peut démarrer **sans aucun prestataire** (`PAYMENT_PROVIDER`, `SMS_PROVIDER`, `WHATSAPP_PROVIDER` = `none`, réglage par défaut de `deploy/install.sh` hors démonstration) : tout le reste fonctionne normalement | Mise en service | ✅ |
+| H183 | Sans SMS, l'**espace parents est fermé** : la page de connexion l'annonce (« pas encore ouvert : l'école vous préviendra ») au lieu d'envoyer un code qui ne partirait pas | Mise en service | ✅ |
+| H184 | Sans paiement en ligne, le bouton « Payer » disparaît ; la page de l'enfant indique « Paiement à la caisse de l'école (espèces ou Mobile Money) » ; toute confirmation reçue est rejetée | Mise en service | ✅ |
+| H185 | Sans prestataire de messages, chaque message prévu (absence, reçu, bulletin) est **noté « non envoyé »** dans le journal des messages, sans coût, et jamais renvoyé plus tard ; un bandeau le rappelle dans « Messages aux parents » | Mise en service | ✅ |
+| H186 | Pages d'erreur en français : « Page introuvable » (lien vers l'accueil) et « Un problème est survenu » (Réessayer, référence à donner au support) ; aucune information technique affichée | Mise en service | ✅ |
 
 ## École pilote n° 1 — primaire
 

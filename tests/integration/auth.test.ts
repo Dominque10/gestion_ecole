@@ -281,7 +281,7 @@ describe("Accès Support (décision A7)", () => {
         .where(eq(auditLogs.schoolId, a.schoolId)),
     );
     expect(logs.map((l) => l.action)).toEqual(
-      expect.arrayContaining(["support.grant", "support.read"]),
+      expect.arrayContaining(["support.grant", "support.open", "support.read"]),
     );
 
     // Expiré : la session ouverte tombe d'elle-même.

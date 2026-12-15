@@ -2,7 +2,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { and, eq, ne, sql } from "drizzle-orm";
 import { setSchoolContext, withAuth, type Tx } from "@/server/db/client";
-import { memberships, sessions, users } from "@/server/db/schema";
+import { auditLogs, memberships, sessions, users } from "@/server/db/schema";
 import { hashPassword, PASSWORD_MIN_LENGTH, verifyDummyPassword, verifyPassword } from "./password";
 import type { MembershipRole, Principal } from "./permissions";
 import { parseIdentifier } from "./phone";
@@ -106,6 +106,15 @@ export async function login(input: LoginInput, now = new Date()): Promise<LoginR
       if (!schoolId) return { ok: false, reason: "invalid" } as const;
       roles = await activeRoles(tx, schoolId, user.id, now);
       if (roles.length === 0) return { ok: false, reason: "invalid" } as const;
+      // Décision A7 : chaque ouverture d'un accès Support est tracée (la RLS vise l'école ci-dessus).
+      if (roles.every((r) => r === "support")) {
+        await tx.insert(auditLogs).values({
+          schoolId,
+          actorUserId: user.id,
+          action: "support.open",
+          entityType: "session",
+        });
+      }
     }
 
     const token = randomBytes(32).toString("base64url");

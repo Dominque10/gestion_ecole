@@ -32,6 +32,7 @@ const MENU: readonly MenuGroup[] = [
       { href: "/tableau-de-bord", label: "nav.dashboard", action: "dashboard:finance" },
       { href: "/parent", label: "nav.parentSpace", action: "parent:view" },
       { href: "/plateforme/ecoles", label: "nav.schools", action: "school:create" },
+      { href: "/journal", label: "nav.journal", action: "audit:read" },
     ],
   },
   {
@@ -89,6 +90,7 @@ const MENU: readonly MenuGroup[] = [
         action: "notifications:templates",
       },
       { href: "/parametres/personnel", label: "nav.staff", action: "staff:manage" },
+      { href: "/parametres/support", label: "nav.support", action: "support:grant" },
     ],
   },
 ];

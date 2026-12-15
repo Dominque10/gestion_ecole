@@ -4,6 +4,7 @@ import { LogoutButton } from "@/app/accueil/logout-button";
 import { Logo } from "@/components/logo";
 import { t } from "@/i18n";
 import { getSchoolLabel } from "@/modules/settings/school-label";
+import { isSupportOnly } from "@/server/auth/permissions";
 import { getSession } from "@/server/auth/session";
 import { menuFor, shortcutsFor } from "./menu";
 import { BottomLinks, SideLinks } from "./nav-links";
@@ -20,6 +21,9 @@ export function StaffShell({ children }: { children: ReactNode }) {
         <SideMenu />
       </Suspense>
       <div className="staff-content flex min-w-0 flex-1 flex-col pb-20 lg:pb-0 print:pb-0">
+        <Suspense fallback={null}>
+          <SupportBanner />
+        </Suspense>
         {children}
       </div>
       <Suspense fallback={null}>
@@ -32,6 +36,20 @@ export function StaffShell({ children }: { children: ReactNode }) {
 async function currentSession() {
   const session = await getSession();
   return session && !session.mustChangePassword ? session : null;
+}
+
+/** Accès Support (A7) : rappel permanent de la lecture seule et du journal. */
+async function SupportBanner() {
+  const session = await currentSession();
+  if (!session || !isSupportOnly(session.principal)) return null;
+  return (
+    <p
+      role="status"
+      className="bg-warn-soft border-warn-line border-b px-5 py-2.5 text-sm print:hidden"
+    >
+      {t("supportAccess.banner")}
+    </p>
+  );
 }
 
 async function SideMenu() {

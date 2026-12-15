@@ -45,6 +45,10 @@ Contraintes du terrain à garder en tête en permanence :
     (par défaut dans `install.sh` hors démonstration) : espace parents fermé (`reason: "unavailable"`), bouton « Payer »
     masqué (`onlinePaymentEnabled`), messages notés « non envoyé » (`noProvider`). Pages d'erreur françaises :
     `src/app/not-found.tsx`, `error.tsx`, `global-error.tsx` (`ErrorPanel`) ; Next 16.4 : la fonction s'appelle `retry`
+  - ✅ Accès du support et journal (H187 à H189 validées) : `/parametres/support` (`getSupportAccess`, durées `SUPPORT_DURATIONS`),
+    connexion du support tracée (`support.open`), bandeau dans `StaffShell` ; `/journal` (`src/modules/audit/`, `audit:read`) :
+    **toute nouvelle action écrite dans `audit_logs` reçoit un libellé `journal.actions.*` et un thème `AUDIT_CATEGORIES`**
+    (test `describe.test.ts`, qui lit le code)
   - ✅ Sg – Site de démonstration (D38) : `DEMO_SITE=true` (distinct de `DEMO_MODE`, H159) ; école fictive créée par les
     fonctions métier (`src/modules/demo/`, `pnpm demo:seed [--reset|--nightly]`), service Compose `demo`
     (`COMPOSE_PROFILES=demo`) qui la remet à neuf chaque nuit ; comptes affichés sur `/connexion`, code parent à l'écran ;

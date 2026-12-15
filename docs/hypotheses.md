@@ -238,6 +238,9 @@ Plan validé : décision D30 (`docs/plan-mise-en-service.md`). Hypothèses compl
 | H184 | Sans paiement en ligne, le bouton « Payer » disparaît ; la page de l'enfant indique « Paiement à la caisse de l'école (espèces ou Mobile Money) » ; toute confirmation reçue est rejetée | Mise en service | ✅ |
 | H185 | Sans prestataire de messages, chaque message prévu (absence, reçu, bulletin) est **noté « non envoyé »** dans le journal des messages, sans coût, et jamais renvoyé plus tard ; un bandeau le rappelle dans « Messages aux parents » | Mise en service | ✅ |
 | H186 | Pages d'erreur en français : « Page introuvable » (lien vers l'accueil) et « Un problème est survenu » (Réessayer, référence à donner au support) ; aucune information technique affichée | Mise en service | ✅ |
+| H187 | Écran « Accès du support » (Paramètres, directeur) : un compte Support choisi par son nom, une durée de **2, 8, 24 (par défaut) ou 72 heures** ; l'accès en cours s'affiche avec sa fin et un bouton « Mettre fin maintenant » | Support | ✅ |
+| H188 | Chaque **connexion** du support est notée (en plus de chaque consultation) ; pendant l'accès, un bandeau rappelle au support la lecture seule et la trace dans le journal | Support | ✅ |
+| H189 | « Journal des opérations » réservé au **directeur** (menu « Vue d'ensemble ») : 50 lignes par page, la plus récente d'abord ; date, auteur (« Automatique » pour les tâches de fond), opération en clair, élève ou classe concernés, détails utiles (reçu, montant, note avant → après, motif) ; filtre par thème : caisse et frais, notes et bulletins, élèves, comptes et droits, accès du support, paramètres | Journal | ✅ |
 
 ## École pilote n° 1 — primaire
 

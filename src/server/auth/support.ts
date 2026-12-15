@@ -1,10 +1,26 @@
 // Accès Support (décision A7) : lecture seule, accordée par le directeur, 24 h par défaut, tracée.
-import { and, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { withSchool } from "@/server/db/client";
 import { auditLogs, memberships, users } from "@/server/db/schema";
 import { authorize, isSupportOnly, type Principal } from "./permissions";
 
 export const SUPPORT_DEFAULT_HOURS = 24;
+/** Durées proposées au directeur, en heures (la fonction accepte de 1 à 72). */
+export const SUPPORT_DURATIONS = [2, 8, 24, 72] as const;
+
+export type SupportAccess = {
+  /** Comptes Support de la plateforme (super-admins actifs) : nom seulement. */
+  accounts: { userId: string; name: string }[];
+  /** Accès accordés à l'école, en cours ou terminés. */
+  grants: {
+    userId: string;
+    name: string;
+    expiresAt: Date;
+    active: boolean;
+    grantedBy: string | null;
+  }[];
+};
 
 export class SupportGrantError extends Error {
   constructor(message: string) {
@@ -111,4 +127,45 @@ export async function recordSupportRead(principal: Principal, resource: string):
       entityType: resource,
     }),
   );
+}
+
+/** État de l'accès Support de l'école, pour l'écran du directeur. */
+export async function getSupportAccess(
+  director: Principal,
+  now = new Date(),
+): Promise<SupportAccess> {
+  authorize(director, "support:grant");
+  const ctx = schoolContext(director);
+  return withSchool(ctx, async (tx) => {
+    const accounts = await tx
+      .select({ userId: users.id, name: users.name })
+      .from(users)
+      .where(and(eq(users.isSuperadmin, true), eq(users.status, "active")))
+      .orderBy(asc(users.name));
+    const granter = alias(users, "granter");
+    const rows = await tx
+      .select({
+        userId: memberships.userId,
+        name: users.name,
+        expiresAt: memberships.expiresAt,
+        grantedBy: granter.name,
+      })
+      .from(memberships)
+      .innerJoin(users, eq(users.id, memberships.userId))
+      .leftJoin(granter, eq(granter.id, memberships.grantedBy))
+      .where(and(eq(memberships.schoolId, ctx.schoolId), eq(memberships.roles, ["support"])))
+      .orderBy(asc(users.name));
+    return {
+      accounts,
+      grants: rows
+        .filter((r) => r.expiresAt !== null)
+        .map((r) => ({
+          userId: r.userId,
+          name: r.name,
+          expiresAt: r.expiresAt!,
+          active: r.expiresAt! > now,
+          grantedBy: r.grantedBy,
+        })),
+    };
+  });
 }

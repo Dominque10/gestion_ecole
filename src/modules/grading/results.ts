@@ -24,7 +24,9 @@ import {
 import { dbGuardCode } from "@/modules/settings/errors";
 import {
   computeAnnualResults,
+  computeMonthResults,
   computePeriodResults,
+  monthsOf,
   type PeriodResults,
   type Stats,
   type StudentResult,
@@ -186,19 +188,15 @@ export async function loadSetup(tx: Tx, ctx: Ctx, c: ClassRow): Promise<Loaded> 
   return { rules, scale: scaleFor(c.cycle, rules), subjects: subjectRows, roster };
 }
 
-/** Calcul d'une période à partir de la base. */
-export async function periodResults(
-  tx: Tx,
-  c: ClassRow,
-  setup: Loaded,
-  periodId: string,
-): Promise<PeriodResults> {
+/** Évaluations et notes d'une classe sur une période, prêtes pour le calcul. */
+async function periodInput(tx: Tx, c: ClassRow, setup: Loaded, periodId: string) {
   const list = await tx
     .select({
       id: assessments.id,
       subjectId: assessments.subjectId,
       kind: assessments.kind,
       maxScore: assessments.maxScore,
+      date: assessments.date,
     })
     .from(assessments)
     .where(and(eq(assessments.classId, c.classId), eq(assessments.periodId, periodId)));
@@ -224,7 +222,7 @@ export async function periodResults(
     record[g.assessmentId] = gradeValueOf(g);
     byStudent.set(g.enrollmentId, record);
   }
-  return computePeriodResults({
+  return {
     rules: setup.rules,
     scale: setup.scale,
     subjects: setup.subjects,
@@ -234,7 +232,33 @@ export async function periodResults(
       name: [r.lastName, r.firstNames] as const,
       grades: byStudent.get(r.enrollmentId) ?? {},
     })),
-  });
+  };
+}
+
+/** Calcul d'une période à partir de la base. */
+export async function periodResults(
+  tx: Tx,
+  c: ClassRow,
+  setup: Loaded,
+  periodId: string,
+): Promise<PeriodResults> {
+  return computePeriodResults(await periodInput(tx, c, setup, periodId));
+}
+
+/** Mois de la période (notes hors composition) et, si demandé, résultats d'un de ces mois (H165). */
+export async function periodAndMonthResults(
+  tx: Tx,
+  c: ClassRow,
+  setup: Loaded,
+  periodId: string,
+  month: string | undefined,
+): Promise<{ months: string[]; month: string | null; results: PeriodResults }> {
+  const input = await periodInput(tx, c, setup, periodId);
+  const months = monthsOf(input.assessments);
+  if (month !== undefined && months.includes(month)) {
+    return { months, month, results: computeMonthResults({ ...input, month }) };
+  }
+  return { months, month: null, results: computePeriodResults(input) };
 }
 
 export type Closure = {
@@ -278,6 +302,10 @@ export type ClassResults = {
   scale: number;
   periods: PeriodInfo[];
   period: PeriodInfo;
+  /** Mois de la période où la classe a eu des notes hors composition (« AAAA-MM »). */
+  months: string[];
+  /** Mois affiché ; null = toute la période. */
+  month: string | null;
   closure: Closure;
   subjects: SetupSubject[];
   students: (StudentResult & StudentIdentity)[];
@@ -285,11 +313,12 @@ export type ClassResults = {
   subjectStats: PeriodResults["subjectStats"];
 };
 
-/** Résultats d'une classe sur une période (par défaut la première). */
+/** Résultats d'une classe sur une période (par défaut la première), ou sur un mois de la période. */
 export async function getClassResults(
   principal: Principal,
   classId: string,
   periodId?: string,
+  month?: string,
 ): Promise<ClassResults> {
   const ctx = resultsContext(principal);
   return withSchool(ctx, async (tx) => {
@@ -298,7 +327,8 @@ export async function getClassResults(
     const period = list.find((p) => p.id === periodId) ?? list[0];
     if (!period) throw new GradingError("periodNotFound");
     const setup = await loadSetup(tx, ctx, c);
-    const results = await periodResults(tx, c, setup, period.id);
+    const computed = await periodAndMonthResults(tx, c, setup, period.id, month);
+    const results = computed.results;
     const identity = new Map(setup.roster.map((r) => [r.enrollmentId, r]));
     return {
       classId: c.classId,
@@ -307,6 +337,8 @@ export async function getClassResults(
       scale: setup.scale,
       periods: list,
       period,
+      months: computed.months,
+      month: computed.month,
       closure: await loadClosure(tx, period.id, c.classId),
       subjects: setup.subjects,
       students: results.students.map((s) => {

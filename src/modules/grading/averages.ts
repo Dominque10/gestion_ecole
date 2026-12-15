@@ -21,7 +21,12 @@ export type AssessmentInfo = {
   subjectId: string;
   kind: AssessmentKind;
   maxScore: number;
+  /** Date de l'évaluation (AAAA-MM-JJ) : elle donne son mois (H164). */
+  date: string;
 };
+
+/** Mois d'une évaluation, « AAAA-MM » (H164). */
+export const monthOf = (date: string) => date.slice(0, 7);
 /** Nom et prénoms, pour le départage alphabétique des rangs (H173). */
 export type SortName = readonly [lastName: string, firstNames: string];
 
@@ -118,10 +123,37 @@ export function subjectAverage(
 
   const continuous = assessments.filter((a) => a.kind !== "composition");
   const compositions = assessments.filter((a) => a.kind === "composition");
-  const c = mean(values(continuous));
   const x = mean(values(compositions));
   const w = rules.compositionWeight;
   const zero = rules.missingPart === "countZero";
+
+  if (rules.subjectAverage === "monthsAndComposition") {
+    // Chaque mois où la classe a eu des notes (hors composition) est une part. Comme pour les autres
+    // modes : si seul l'élève n'a pas de note un mois, ce qui existe pour lui ; si la classe n'a pas eu
+    // de composition, ce qui existe, ou 0 selon la règle de l'école (H166).
+    const months = new Map<string, AssessmentInfo[]>();
+    for (const a of continuous) {
+      const key = monthOf(a.date);
+      months.set(key, [...(months.get(key) ?? []), a]);
+    }
+    let sum = 0;
+    let parts = 0;
+    for (const list of months.values()) {
+      const m = mean(values(list));
+      if (m === null) continue;
+      sum += m;
+      parts += 1;
+    }
+    if (x !== null) {
+      sum += w * x;
+      parts += w;
+    } else if (compositions.length === 0 && zero && parts > 0) {
+      parts += w;
+    }
+    return parts === 0 ? null : sum / parts;
+  }
+
+  const c = mean(values(continuous));
   if (c !== null && x !== null) return (c + w * x) / (1 + w);
   if (c !== null) return compositions.length === 0 && zero ? c / (1 + w) : c;
   if (x !== null) return continuous.length === 0 && zero ? (w * x) / (1 + w) : x;
@@ -333,6 +365,31 @@ export function computePeriodResults(input: {
       ),
     })),
   };
+}
+
+/** Mois où la classe a eu des notes hors composition, dans l'ordre (H164, H167). */
+export function monthsOf(assessments: readonly Pick<AssessmentInfo, "kind" | "date">[]): string[] {
+  const months = new Set(
+    assessments.filter((a) => a.kind !== "composition").map((a) => monthOf(a.date)),
+  );
+  return [...months].sort();
+}
+
+/**
+ * Résultats d'un mois (H165) : seules les notes datées du mois comptent, hors compositions, toutes
+ * égales ; la moyenne générale, le rang et les appréciations se calculent comme pour la période.
+ */
+export function computeMonthResults(
+  input: Parameters<typeof computePeriodResults>[0] & { month: string },
+): PeriodResults {
+  const { month, ...rest } = input;
+  return computePeriodResults({
+    ...rest,
+    rules: { ...input.rules, subjectAverage: "allEqual" },
+    assessments: input.assessments.filter(
+      (a) => a.kind !== "composition" && monthOf(a.date) === month,
+    ),
+  });
 }
 
 export type AnnualStudentResult = {

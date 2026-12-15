@@ -25,6 +25,15 @@ export function formatDay(day: string): string {
   }).format(new Date(`${day}T00:00:00Z`));
 }
 
+/** Mois « AAAA-MM » en toutes lettres, ex. « octobre 2026 ». */
+export function formatMonth(month: string): string {
+  return new Intl.DateTimeFormat("fr-FR", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${month}-01T00:00:00Z`));
+}
+
 /** Début et fin (exclue) d'une journée de Brazzaville (UTC+1, sans heure d'été), en instants UTC. */
 export function brazzavilleDayRange(day: string): { from: Date; to: Date } {
   const from = new Date(`${day}T00:00:00+01:00`);

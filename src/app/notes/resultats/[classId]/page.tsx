@@ -4,7 +4,7 @@ import { ExportButtons } from "@/components/export-card";
 import { Suspense } from "react";
 import { inputClass } from "@/components/styles";
 import { t } from "@/i18n";
-import { formatDateTime } from "@/lib/dates";
+import { formatDateTime, formatMonth } from "@/lib/dates";
 import type { Stats } from "@/modules/grading/averages";
 import { GradingError } from "@/modules/grading/errors";
 import {
@@ -49,13 +49,15 @@ const first = (value: string | string[] | undefined) => (Array.isArray(value) ? 
 async function Content({ params, searchParams }: Props) {
   const { principal } = await requireAction("grades:write");
   const { classId } = await params;
-  const choice = first((await searchParams).periode);
+  const query = await searchParams;
+  const choice = first(query.periode);
+  const month = first(query.mois);
   let data: { annual: AnnualResults } | { period: ClassResults };
   try {
     data =
       choice === ANNUAL
         ? { annual: await getAnnualResults(principal, classId) }
-        : { period: await getClassResults(principal, classId, choice) };
+        : { period: await getClassResults(principal, classId, choice, month) };
   } catch (error) {
     if (error instanceof GradingError) return <p role="alert">{refusalMessage(error)}</p>;
     throw error;
@@ -89,17 +91,28 @@ async function Content({ params, searchParams }: Props) {
         periods={results.periods}
         choice={results.period.id}
       />
-      <ClosureBox results={results} principal={principal} />
-      <Link
-        href={`/notes/resultats/${results.classId}/conseil?periode=${results.period.id}`}
-        className="bg-brand flex min-h-12 items-center rounded-md px-4 font-semibold text-white"
-      >
-        {t("council.link")}
-      </Link>
+      <MonthsNav results={results} />
+      {results.month === null ? (
+        <>
+          <ClosureBox results={results} principal={principal} />
+          <Link
+            href={`/notes/resultats/${results.classId}/conseil?periode=${results.period.id}`}
+            className="bg-brand flex min-h-12 items-center rounded-md px-4 font-semibold text-white"
+          >
+            {t("council.link")}
+          </Link>
+        </>
+      ) : (
+        <p className="text-muted text-sm">
+          {t("results.monthHelp", { mois: formatMonth(results.month) })}
+        </p>
+      )}
       <PeriodView results={results} />
-      <ExportButtons
-        request={{ list: "results", classId: results.classId, periodKey: results.period.id }}
-      />
+      {results.month === null && (
+        <ExportButtons
+          request={{ list: "results", classId: results.classId, periodKey: results.period.id }}
+        />
+      )}
     </>
   );
 }
@@ -147,6 +160,42 @@ function Header({
         </button>
       </form>
     </>
+  );
+}
+
+/** Liens vers les mois de la période (notes hors composition, H164) et vers la période entière. */
+function MonthsNav({ results }: { results: ClassResults }) {
+  if (results.months.length === 0) return null;
+  const base = `/notes/resultats/${results.classId}?periode=${results.period.id}`;
+  const links = [
+    {
+      key: "periode",
+      href: base,
+      label: t("results.wholePeriod"),
+      current: results.month === null,
+    },
+    ...results.months.map((m) => ({
+      key: m,
+      href: `${base}&mois=${m}`,
+      label: formatMonth(m),
+      current: results.month === m,
+    })),
+  ];
+  return (
+    <nav aria-label={t("results.monthsNav")} className="flex flex-wrap gap-2">
+      {links.map((l) => (
+        <Link
+          key={l.key}
+          href={l.href}
+          aria-current={l.current ? "page" : undefined}
+          className={`flex min-h-11 items-center rounded-full border px-4 ${
+            l.current ? "bg-brand border-brand text-white" : "border-line bg-white"
+          }`}
+        >
+          {l.label}
+        </Link>
+      ))}
+    </nav>
   );
 }
 

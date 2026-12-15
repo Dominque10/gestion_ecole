@@ -1,6 +1,7 @@
-// École pilote primaire, étapes Pa à Pc : barème par matière (H169), moyenne en points (H170),
+// École pilote primaire, étapes Pa à Pd : barème par matière (H169), moyenne en points (H170),
 // matière non notée (H175), appréciations automatiques (H171), rang alphabétique (H173) et décision
-// proposée avec rachat (H174), de la grille jusqu'au bulletin et au conseil de classe.
+// proposée avec rachat (H174), trimestre par mois (H164 à H166), de la grille jusqu'au bulletin et au
+// conseil de classe.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Principal } from "@/server/auth/permissions";
 import { closeDb } from "@/server/db/client";
@@ -63,12 +64,17 @@ async function enrolled(lastName: string, phone: string) {
   return enrollment;
 }
 
-async function evaluate(subjectName: string, maxScore: number, values: Record<string, string>) {
+async function evaluate(
+  subjectName: string,
+  maxScore: number,
+  values: Record<string, string>,
+  { date = "2026-11-05", kind = "homework" as "homework" | "composition" } = {},
+) {
   const id = await createAssessment(director(), ce2Class, subject[subjectName], {
     periodId: t1,
-    kind: "homework",
+    kind,
     title: subjectName,
-    date: "2026-11-05",
+    date,
     maxScore,
   });
   await saveGrades(
@@ -328,5 +334,45 @@ describe("Rang sans ex æquo et décision proposée (H173, H174)", () => {
 
     const set = await getBulletins(director(), ce2Class, ANNUAL);
     expect(set.bulletins.find((b) => b.student.lastName === "DAN")?.decision).toBe("buyback");
+  });
+});
+
+describe("Trimestre par mois et résultats d'un mois (H164 à H166)", () => {
+  it("(octobre + novembre + composition) ÷ 3, matière par matière ; résultats du seul mois d'octobre", async () => {
+    await updateGradingRules(director(), {
+      ...DEFAULT_GRADING_RULES,
+      primaryScale: 10,
+      subjectAverage: "monthsAndComposition",
+      generalAverage: "points",
+      mentions: [],
+      ranking: "alphabetical",
+    });
+    // Français d'ADA : octobre 10, novembre 6 (note déjà saisie), composition de décembre 5.
+    await evaluate("Français", 10, { ADA: "10" }, { date: "2026-10-12" });
+    await evaluate("Français", 10, { ADA: "5" }, { date: "2026-12-10", kind: "composition" });
+
+    const trimester = await getClassResults(director(), ce2Class, t1);
+    expect(trimester.months).toEqual(["2026-10", "2026-11"]);
+    expect(trimester.month).toBeNull();
+    const ada = trimester.students.find((x) => x.lastName === "ADA")!;
+    const french = trimester.subjects.findIndex((x) => x.name === "Français");
+    // (10 + 6 + 5) ÷ 3 = 7
+    expect(ada.subjects[french].average).toBe(7);
+
+    const october = await getClassResults(director(), ce2Class, t1, "2026-10");
+    expect(october.month).toBe("2026-10");
+    // En octobre, seul le Français d'ADA est noté : 10 sur 10, 1re ; les autres sans moyenne.
+    expect(
+      october.students.map((x) => [x.lastName, x.subjects[french].average, x.average, x.rank]),
+    ).toEqual([
+      ["ADA", 10, 10, 1],
+      ["BOB", null, null, null],
+      ["CYD", null, null, null],
+      ["DAN", null, null, null],
+      ["ZOE", null, null, null],
+    ]);
+
+    // Un mois inconnu de la période : la période entière.
+    expect((await getClassResults(director(), ce2Class, t1, "2027-05")).month).toBeNull();
   });
 });

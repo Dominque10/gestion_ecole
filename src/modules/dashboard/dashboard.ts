@@ -356,6 +356,7 @@ async function loadResults(
       subjectId: assessments.subjectId,
       kind: assessments.kind,
       maxScore: assessments.maxScore,
+      date: assessments.date,
     })
     .from(assessments)
     .where(and(eq(assessments.schoolId, schoolId), eq(assessments.academicYearId, yearId)));

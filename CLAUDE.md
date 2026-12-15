@@ -65,6 +65,10 @@ Contraintes du terrain à garder en tête en permanence :
     `grading_rules.decisionThresholds` (`promotedFrom`, `buybackFrom`, sur 20, null = aucune proposition) →
     `proposeDecision`, `proposedDecision` des résultats annuels ; nouvelle décision `buyback` « Passe avec rachat »
     (migration 0045) ; le conseil voit la proposition, la décision proposée est retenue à la validation si rien n'est choisi
+  - ✅ Pd – Mode `subjectAverage: "monthsAndComposition"` : (mois 1 + mois 2 + composition × poids) ÷ (2 + poids), le mois
+    étant celui de la date de l'évaluation (`AssessmentInfo.date` obligatoire, `monthOf`) ; `computeMonthResults` (notes du
+    mois hors compositions, toutes égales) ; `getClassResults(…, periodId, month)` rend `months` et `month` ; page des
+    résultats : liens « Toute la période / octobre 2026… » (`?mois=AAAA-MM`). Aucune migration
 - Phase 4 – Parents et pilote : **terminée, jalon technique validé le 2026-11-23 (D29)** ; bilan d'une école pilote et test « parent sans aide » à faire dès qu'une école est disponible. Plan réalisé : `docs/plan-phase-4.md` (D20), sous-étapes 4a → 4g
   - ✅ 4a – Connexion des parents par code SMS (`src/server/auth/parent.ts`, pages `/parent`), sélecteur d'enfant
     toutes écoles confondues, règles RLS « parent » ; hypothèses H107 à H110 validées (D21)

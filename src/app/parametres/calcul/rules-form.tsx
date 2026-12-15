@@ -44,6 +44,7 @@ const GROUPS: {
     choices: [
       { value: "continuousAndComposition", label: "gradingRules.continuousAndComposition" },
       { value: "allEqual", label: "gradingRules.allEqual" },
+      { value: "monthsAndComposition", label: "gradingRules.monthsAndComposition" },
     ],
   },
   {

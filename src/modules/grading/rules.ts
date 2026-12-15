@@ -4,8 +4,16 @@ import { z } from "zod";
 
 /** Barème du primaire et du préscolaire ; collège et lycée sont toujours sur 20 (hypothèse H69). */
 export const PRIMARY_SCALES = [10, 20] as const;
-/** Moyenne d'une matière : (devoirs + composition × poids) / (1 + poids), ou toutes les notes égales. */
-export const SUBJECT_AVERAGE_MODES = ["continuousAndComposition", "allEqual"] as const;
+/**
+ * Moyenne d'une matière : (devoirs + composition × poids) / (1 + poids), toutes les notes égales, ou
+ * (mois 1 + mois 2 + composition × poids) / (2 + poids), chaque mois étant la moyenne de ses notes
+ * hors composition (primaire, H164 à H166).
+ */
+export const SUBJECT_AVERAGE_MODES = [
+  "continuousAndComposition",
+  "allEqual",
+  "monthsAndComposition",
+] as const;
 export const ROUNDING_MODES = ["hundredth", "tenth", "hundredthTruncated"] as const;
 /**
  * competition : 1, 2, 2, 4 ; dense : 1, 2, 2, 3 ; tiebreak : départage sur la moyenne non arrondie ;

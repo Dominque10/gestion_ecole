@@ -351,6 +351,8 @@ export const fr = {
     continuousAndComposition:
       "Moyenne des interrogations et devoirs, puis moyenne avec la composition",
     allEqual: "Toutes les notes comptent autant (composition comprise)",
+    monthsAndComposition:
+      "Par mois (primaire) : (moyenne du 1er mois + moyenne du 2e mois + composition) ÷ 3, le mois étant celui de la date de l'évaluation",
     compositionWeight: "Poids de la composition",
     weight1: "(Devoirs + Composition) / 2",
     weight2: "(Devoirs + 2 × Composition) / 3",
@@ -1401,6 +1403,10 @@ export const fr = {
     backToClasses: "Toutes les classes",
     classTitle: "Résultats — {classe}",
     annual: "Année (moyenne annuelle)",
+    monthsNav: "Résultats par mois",
+    wholePeriod: "Toute la période",
+    monthHelp:
+      "Moyennes du mois de {mois} : seules les notes datées de ce mois comptent, compositions exclues. Le rang du mois est calculé de la même façon que celui de la période.",
     annualHelp:
       "Moyenne annuelle calculée à partir des moyennes générales de chaque période, selon les règles de l'école.",
     closureTitle: "Clôture de la période",

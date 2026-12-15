@@ -3,8 +3,10 @@ import {
   annualAverage,
   appreciationFor,
   computeAnnualResults,
+  computeMonthResults,
   computePeriodResults,
   mentionFor,
+  monthsOf,
   proposeDecision,
   rankAverages,
   roundAverage,
@@ -27,11 +29,13 @@ const a = (
   kind: AssessmentInfo["kind"],
   maxScore = 20,
   subjectId = "m",
+  date = "2026-10-15",
 ): AssessmentInfo => ({
   id,
   subjectId,
   kind,
   maxScore,
+  date,
 });
 
 describe("Arrondi", () => {
@@ -626,6 +630,89 @@ describe("Décision proposée en fin d'année (H174)", () => {
       "promoted",
       "buyback",
       "repeat",
+    ]);
+  });
+});
+
+describe("Trimestre par mois : (mois 1 + mois 2 + composition) ÷ 3 (H164 à H166)", () => {
+  const months = rules({ subjectAverage: "monthsAndComposition" });
+  const list = [
+    a("o1", "quiz", 10, "m", "2026-10-08"),
+    a("o2", "homework", 10, "m", "2026-10-29"),
+    a("n1", "quiz", 10, "m", "2026-11-12"),
+    a("c", "composition", 10, "m", "2026-12-10"),
+  ];
+  const avg = (r: GradingRules, grades: Record<string, GradeValue>, l = list) =>
+    subjectAverage(r, 10, l, grades);
+
+  it("exemple du directeur : 5, 5 et 5 donnent 5", () => {
+    expect(avg(months, { o1: s(5), o2: s(5), n1: s(5), c: s(5) })).toBe(5);
+  });
+
+  it("octobre (6 et 8 → 7), novembre 5, composition 9 : (7 + 5 + 9) ÷ 3 = 7", () => {
+    const grades = { o1: s(6), o2: s(8), n1: s(5), c: s(9) };
+    expect(avg(months, grades)).toBe(7);
+    // Le mode « devoirs + composition » donnerait (6,33 + 9) ÷ 2 = 7,67 : le mode compte.
+    expect(avg(rules(), grades)).toBeCloseTo(7.667, 3);
+  });
+
+  it("élève sans note un mois : ce qui existe pour lui, (7 + 9) ÷ 2 = 8", () => {
+    expect(avg(months, { o1: s(6), o2: s(8), n1: ABSENT, c: s(9) })).toBe(8);
+  });
+
+  it("classe sans composition : ce qui existe (6), ou 0 selon la règle (4)", () => {
+    const noComposition = list.filter((x) => x.kind !== "composition");
+    const grades = { o1: s(6), o2: s(8), n1: s(5) };
+    expect(avg(months, grades, noComposition)).toBe(6);
+    expect(avg(rules({ ...months, missingPart: "countZero" }), grades, noComposition)).toBe(4);
+  });
+
+  it("poids de la composition 2 : (7 + 5 + 2 × 9) ÷ 4 = 7,5 ; aucune note : pas de moyenne", () => {
+    const grades = { o1: s(6), o2: s(8), n1: s(5), c: s(9) };
+    expect(avg(rules({ ...months, compositionWeight: 2 }), grades)).toBe(7.5);
+    expect(avg(months, {})).toBeNull();
+  });
+});
+
+describe("Résultats d'un mois (H165)", () => {
+  const assessments = [
+    a("o1", "quiz", 10, "fr", "2026-10-08"),
+    a("o2", "quiz", 20, "ma", "2026-10-20"),
+    a("n1", "quiz", 10, "fr", "2026-11-12"),
+    a("c", "composition", 10, "fr", "2026-10-30"),
+  ];
+
+  it("les mois de la période : notes hors composition, dans l'ordre", () => {
+    expect(monthsOf([...assessments].reverse())).toEqual(["2026-10", "2026-11"]);
+  });
+
+  it("seules les notes du mois comptent, compositions exclues ; rang et appréciation du mois", () => {
+    const results = computeMonthResults({
+      rules: rules({
+        subjectAverage: "monthsAndComposition",
+        generalAverage: "points",
+        ranking: "alphabetical",
+      }),
+      scale: 10,
+      month: "2026-10",
+      subjects: [
+        { subjectId: "fr", coefficient: 1, optional: false },
+        { subjectId: "ma", coefficient: 2, optional: false, maxScore: 20 },
+      ],
+      assessments,
+      students: [
+        {
+          enrollmentId: "x",
+          name: ["ZOLA", "A"],
+          grades: { o1: s(6), o2: s(15), n1: s(1), c: s(0) },
+        },
+        { enrollmentId: "y", name: ["ABALO", "B"], grades: { o1: s(9), o2: s(12), n1: s(10) } },
+      ],
+    });
+    // x : (6 + 15) ÷ 3 = 7 ; y : (9 + 12) ÷ 3 = 7 → départage alphabétique.
+    expect(results.students.map((r) => [r.enrollmentId, r.average, r.rank])).toEqual([
+      ["x", 7, 2],
+      ["y", 7, 1],
     ]);
   });
 });

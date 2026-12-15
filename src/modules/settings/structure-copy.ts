@@ -104,6 +104,8 @@ export async function copyStructure(
           subjectId: g.subjectId,
           coefficient: g.coefficient,
           optional: g.optional,
+          maxScore: g.maxScore,
+          graded: g.graded,
         })),
       );
     }

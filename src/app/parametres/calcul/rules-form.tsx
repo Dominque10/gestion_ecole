@@ -87,6 +87,15 @@ const GROUPS: {
     ],
   },
   {
+    name: "generalAverage",
+    legend: "gradingRules.generalAverage",
+    help: "gradingRules.generalAverageHelp",
+    choices: [
+      { value: "weighted", label: "gradingRules.weighted" },
+      { value: "points", label: "gradingRules.points" },
+    ],
+  },
+  {
     name: "generalAverageBase",
     legend: "gradingRules.generalAverageBase",
     choices: [

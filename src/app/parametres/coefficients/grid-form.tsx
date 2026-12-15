@@ -23,6 +23,8 @@ export function GridForm({
   subjects,
   grid,
   optional,
+  scales,
+  ungraded,
   readOnly,
 }: {
   gridKey: Key;
@@ -31,13 +33,17 @@ export function GridForm({
   grid: Record<string, number>;
   /** Matières facultatives de la grille. */
   optional: string[];
+  /** Barème propre de chaque matière (absent = barème de l'école). */
+  scales: Record<string, number>;
+  /** Matières non notées. */
+  ungraded: string[];
   readOnly: boolean;
 }) {
   const [state, formAction] = useActionState(saveGridAction, idleFormState);
   return (
     // La clé suit la grille enregistrée : les cases se remettent à jour après un ajout par défaut.
     <form
-      key={JSON.stringify([grid, optional])}
+      key={JSON.stringify([grid, optional, scales, ungraded])}
       action={formAction}
       className="flex flex-col gap-4"
       noValidate
@@ -60,28 +66,61 @@ export function GridForm({
                 />
                 {subject.name}
               </label>
-              <input
-                type="number"
-                name={`coef-${subject.id}`}
-                inputMode="numeric"
-                min={1}
-                max={20}
-                step={1}
-                defaultValue={grid[subject.id] ?? 1}
-                disabled={readOnly}
-                aria-label={t("coefficients.coefficient", { matiere: subject.name })}
-                className={`${inputClass} w-20 text-center`}
-              />
-              <label className="text-muted flex min-h-11 w-full items-center gap-3 pl-8 text-sm">
+              <div className="flex items-center gap-2">
+                <span className="text-muted text-sm" aria-hidden>
+                  {t("coefficients.coefShort")}
+                </span>
                 <input
-                  type="checkbox"
-                  name={`fac-${subject.id}`}
-                  defaultChecked={optional.includes(subject.id)}
+                  type="number"
+                  name={`coef-${subject.id}`}
+                  inputMode="numeric"
+                  min={1}
+                  max={20}
+                  step={1}
+                  defaultValue={grid[subject.id] ?? 1}
                   disabled={readOnly}
-                  className="size-5"
+                  aria-label={t("coefficients.coefficient", { matiere: subject.name })}
+                  className={`${inputClass} w-20 text-center`}
                 />
-                {t("coefficients.optional", { matiere: subject.name })}
-              </label>
+                <span className="text-muted text-sm" aria-hidden>
+                  {t("coefficients.scaleShort")}
+                </span>
+                <input
+                  type="number"
+                  name={`bareme-${subject.id}`}
+                  inputMode="numeric"
+                  min={1}
+                  max={100}
+                  step={1}
+                  defaultValue={scales[subject.id] ?? ""}
+                  placeholder={t("coefficients.scaleDefault")}
+                  disabled={readOnly}
+                  aria-label={t("coefficients.scale", { matiere: subject.name })}
+                  className={`${inputClass} w-20 text-center`}
+                />
+              </div>
+              <div className="flex w-full flex-wrap gap-x-6 pl-8">
+                <label className="text-muted flex min-h-11 items-center gap-3 text-sm">
+                  <input
+                    type="checkbox"
+                    name={`fac-${subject.id}`}
+                    defaultChecked={optional.includes(subject.id)}
+                    disabled={readOnly}
+                    className="size-5"
+                  />
+                  {t("coefficients.optional", { matiere: subject.name })}
+                </label>
+                <label className="text-muted flex min-h-11 items-center gap-3 text-sm">
+                  <input
+                    type="checkbox"
+                    name={`nonnotee-${subject.id}`}
+                    defaultChecked={ungraded.includes(subject.id)}
+                    disabled={readOnly}
+                    className="size-5"
+                  />
+                  {t("coefficients.ungraded", { matiere: subject.name })}
+                </label>
+              </div>
             </li>
           );
         })}

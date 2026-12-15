@@ -14,6 +14,7 @@ const formFields = (overrides: Record<string, string> = {}) => ({
   generalAverageBase: "roundedSubjects",
   missingPart: "useAvailable",
   emptySubject: "excluded",
+  generalAverage: "weighted",
   "mention-0": "Félicitations",
   "seuil-0": "16",
   "mention-1": "Encouragements",
@@ -105,5 +106,15 @@ describe("gradingRulesFromForm", () => {
     ["deux mentions du même nom", { "mention-1": "félicitations" }],
   ])("refuse : %s", (_label, overrides) => {
     expect(gradingRulesFromForm(formFields(overrides))).toBeNull();
+  });
+});
+
+describe("Moyenne générale en points (H170)", () => {
+  it("réglage lu dans le formulaire ; absent des règles enregistrées = pondérée", () => {
+    expect(gradingRulesFromForm(formFields({ generalAverage: "points" }))?.generalAverage).toBe(
+      "points",
+    );
+    expect(gradingRulesFromForm(formFields({ generalAverage: "autre" }))).toBeNull();
+    expect(readGradingRules({ primaryScale: 10 }).generalAverage).toBe("weighted");
   });
 });

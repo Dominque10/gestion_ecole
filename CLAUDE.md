@@ -53,6 +53,10 @@ Contraintes du terrain à garder en tête en permanence :
   adaptations `docs/plan-primaire-pilote.md` (Pa → Pg, validé D44, hypothèses H164 à H178 validées D43) : barème par matière,
   moyenne en points, appréciations à deux grilles, rang alphabétique, rachat, mois et bulletin mensuel.
   Aucune donnée réelle d'élève avant l'avis de l'avocat. Inscriptions de l'école : août-septembre 2027
+  - ✅ Pa – Barème par matière (`level_subjects.max_score`, vide = barème de l'école), matière non notée
+    (`level_subjects.graded`, aucune évaluation possible), réglage `generalAverage` (`weighted` par défaut ou
+    `points` : total des points ÷ somme des coefficients) ; chaque résultat de matière porte son barème (`scale`).
+    Migration 0044
 - Phase 4 – Parents et pilote : **terminée, jalon technique validé le 2026-11-23 (D29)** ; bilan d'une école pilote et test « parent sans aide » à faire dès qu'une école est disponible. Plan réalisé : `docs/plan-phase-4.md` (D20), sous-étapes 4a → 4g
   - ✅ 4a – Connexion des parents par code SMS (`src/server/auth/parent.ts`, pages `/parent`), sélecteur d'enfant
     toutes écoles confondues, règles RLS « parent » ; hypothèses H107 à H110 validées (D21)

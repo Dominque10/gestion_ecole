@@ -88,7 +88,7 @@ export function summarizeResults(
         if (subject.average === null) continue;
         const stats = bySubject.get(subject.subjectId) ?? { graded: 0, passed: 0 };
         stats.graded++;
-        if (passes(subject.average, c.scale)) stats.passed++;
+        if (passes(subject.average, subject.scale)) stats.passed++;
         bySubject.set(subject.subjectId, stats);
       }
     }

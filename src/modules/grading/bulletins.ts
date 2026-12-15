@@ -34,6 +34,10 @@ export type BulletinSubject = {
   name: string;
   coefficient: number;
   optional: boolean;
+  /** Barème propre de la matière (absent dans les bulletins publiés avant l'étape Pa). */
+  maxScore?: number | null;
+  /** false : matière affichée sans note (absent = notée). */
+  graded?: boolean;
   teacherName: string | null;
   average: number | null;
   points: number | null;
@@ -165,6 +169,8 @@ async function build(tx: Tx, ctx: Ctx, k: Computed): Promise<Bulletin[]> {
             name: s.name,
             coefficient: s.coefficient,
             optional: s.optional,
+            maxScore: s.maxScore,
+            graded: s.graded,
             teacherName: teachers.get(s.subjectId) ?? null,
             average: result.subjects[i].average,
             points: result.subjects[i].points,

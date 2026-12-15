@@ -47,10 +47,12 @@ describe("summarizeResults", () => {
     id: string,
     average: number | null,
     subjects: [string, number | null][],
+    scale = 20,
   ): StudentResult => ({
     enrollmentId: id,
     subjects: subjects.map(([subjectId, avg]) => ({
       subjectId,
+      scale,
       average: avg,
       exact: avg,
       points: avg,
@@ -101,7 +103,7 @@ describe("summarizeResults", () => {
           className: "CM2",
           levelName: "CM2",
           scale: 10,
-          results: results([student("d", 6, [["maths", 7]])], 6),
+          results: results([student("d", 6, [["maths", 7]], 10)], 6),
         },
       ],
       new Map([
@@ -118,6 +120,27 @@ describe("summarizeResults", () => {
     expect(summary.subjects.map((s) => [s.name, s.graded, s.passed, s.passRate])).toEqual([
       ["Mathématiques", 3, 1, 33.3],
       ["Français", 3, 3, 100],
+    ]);
+  });
+
+  it("matière à barème propre : 8 sur 20 échoue même dans une classe notée sur 10 (H169)", () => {
+    const summary = summarizeResults(
+      [
+        {
+          classId: "c1",
+          className: "CE2",
+          levelName: "CE2",
+          scale: 10,
+          results: results(
+            [student("a", 6, [["calcul", 8]], 20), student("b", 6, [["calcul", 14]], 20)],
+            6,
+          ),
+        },
+      ],
+      new Map([["calcul", "Calcul écrit"]]),
+    );
+    expect(summary.subjects.map((s) => [s.name, s.graded, s.passed])).toEqual([
+      ["Calcul écrit", 2, 1],
     ]);
   });
 

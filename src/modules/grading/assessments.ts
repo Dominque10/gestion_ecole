@@ -15,6 +15,7 @@ import {
   enrollments,
   grades,
   levels,
+  levelSubjects,
   periodClosures,
   periods,
   students,
@@ -113,10 +114,13 @@ export async function listCourses(principal: Principal): Promise<Course[]> {
       .innerJoin(subjects, eq(subjects.id, classSubjects.subjectId))
       .innerJoin(academicYears, eq(academicYears.id, classSubjects.academicYearId))
       .leftJoin(users, eq(users.id, classSubjects.teacherId))
+      .innerJoin(levelSubjects, gridLine)
       .where(
         and(
           eq(classSubjects.schoolId, ctx.schoolId),
           eq(academicYears.status, "active"),
+          // Une matière non notée (H175) n'a pas d'évaluation.
+          eq(levelSubjects.graded, true),
           ownCourse(ctx),
         ),
       )
@@ -130,7 +134,18 @@ type CourseRow = Course & {
   yearStart: string;
   yearEnd: string;
   cycle: "preschool" | "primary" | "college" | "lycee";
+  /** Barème propre de la matière dans la grille (H169) ; null = barème de l'école. */
+  subjectMaxScore: number | null;
+  graded: boolean;
 };
+
+/** Ligne de la grille des coefficients d'une matière de classe (niveau + série de la classe). */
+const gridLine = and(
+  eq(levelSubjects.academicYearId, classes.academicYearId),
+  eq(levelSubjects.levelId, classes.levelId),
+  eq(levelSubjects.series, classes.series),
+  eq(levelSubjects.subjectId, classSubjects.subjectId),
+);
 
 async function loadCourse(
   tx: Tx,
@@ -152,6 +167,8 @@ async function loadCourse(
       yearStart: academicYears.startDate,
       yearEnd: academicYears.endDate,
       cycle: levels.cycle,
+      subjectMaxScore: levelSubjects.maxScore,
+      graded: levelSubjects.graded,
     })
     .from(classSubjects)
     .innerJoin(classes, eq(classes.id, classSubjects.classId))
@@ -159,6 +176,7 @@ async function loadCourse(
     .innerJoin(subjects, eq(subjects.id, classSubjects.subjectId))
     .innerJoin(academicYears, eq(academicYears.id, classSubjects.academicYearId))
     .leftJoin(users, eq(users.id, classSubjects.teacherId))
+    .innerJoin(levelSubjects, gridLine)
     .where(
       and(
         eq(classSubjects.schoolId, ctx.schoolId),
@@ -294,7 +312,7 @@ export async function getCourse(
       yearStatus: course.yearStatus,
       periods: yearPeriods,
       currentPeriodId: currentPeriod(yearPeriods, todayInBrazzaville()),
-      defaultMaxScore: scaleFor(course.cycle, rules),
+      defaultMaxScore: course.subjectMaxScore ?? scaleFor(course.cycle, rules),
       closedPeriodIds: [...closed],
       studentCount: roster.length,
       students: roster,
@@ -406,6 +424,7 @@ export async function createAssessment(
     withSchool(ctx, async (tx) => {
       const course = await loadCourse(tx, ctx, classId, subjectId);
       if (course.yearStatus !== "active") throw new GradingError("yearNotActive");
+      if (!course.graded) throw new GradingError("subjectNotGraded");
       await checkPeriodAndDate(tx, course, data);
       if ((await closureState(tx, data.periodId, classId)) === "closed") {
         throw new GradingError("periodClosed");

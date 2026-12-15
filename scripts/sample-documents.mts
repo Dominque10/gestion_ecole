@@ -138,7 +138,49 @@ const bulletin: Bulletin = {
   councilDate: "2026-12-18T10:00:00Z",
 };
 
+// Primaire (école pilote) : barème sur 10, une matière sur 20 qui compte pour deux, une sur 12,
+// l'anglais affiché sans note (H169, H170, H175).
+const primary: Bulletin = {
+  ...bulletin,
+  className: "CE2",
+  levelName: "CE2",
+  classSize: 37,
+  scale: 10,
+  subjects: (
+    [
+      ["Calcul écrit", 2, 14.5, 20, true],
+      ["Dictée", 1, 6, null, true],
+      ["Expression écrite", 1, 9, 12, true],
+      ["Lecture", 1, 7.5, null, true],
+      ["Anglais", 1, null, null, false],
+    ] as const
+  ).map(([name, coefficient, average, maxScore, graded]) => ({
+    name,
+    coefficient,
+    optional: false,
+    maxScore,
+    graded,
+    teacherName: "M. Okemba",
+    average,
+    points: average,
+    classAverage: graded ? 6.4 : null,
+    highest: graded ? 9 : null,
+    lowest: graded ? 3 : null,
+    comment: "",
+  })),
+  totalCoefficients: 5,
+  totalPoints: 37,
+  average: 7.4,
+  rank: 4,
+  tied: false,
+};
+
 const docs: [string, string, "A4" | "A5" | "ticket"][] = [
+  [
+    "bulletin-primaire.pdf",
+    bulletinsHtml(school, [primary], { draft: false, printedOn: "2026-12-19" }),
+    "A4",
+  ],
   [
     "bulletin.pdf",
     bulletinsHtml(school, [bulletin], { draft: false, printedOn: "2026-12-19" }),

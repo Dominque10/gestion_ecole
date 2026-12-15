@@ -34,6 +34,7 @@ export function gradingRulesFromForm(fields: Record<string, string>): GradingRul
     generalAverageBase: fields.generalAverageBase,
     missingPart: fields.missingPart,
     emptySubject: fields.emptySubject,
+    generalAverage: fields.generalAverage,
     mentions,
   });
   return parsed.success ? sortMentions(parsed.data) : null;

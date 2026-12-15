@@ -322,6 +322,8 @@ async function loadResults(
       name: subjects.name,
       coefficient: levelSubjects.coefficient,
       optional: levelSubjects.optional,
+      maxScore: levelSubjects.maxScore,
+      graded: levelSubjects.graded,
     })
     .from(classSubjects)
     .innerJoin(classes, eq(classes.id, classSubjects.classId))

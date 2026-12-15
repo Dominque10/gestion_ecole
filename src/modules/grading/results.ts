@@ -123,10 +123,21 @@ export async function loadPeriods(tx: Tx, yearId: string): Promise<PeriodInfo[]>
     .orderBy(asc(periods.position));
 }
 
+export type SetupSubject = {
+  subjectId: string;
+  name: string;
+  coefficient: number;
+  optional: boolean;
+  /** Barème propre ; null = barème de l'école (H169). */
+  maxScore: number | null;
+  /** false : affichée sans note (H175). */
+  graded: boolean;
+};
+
 export type Loaded = {
   rules: GradingRules;
   scale: number;
-  subjects: { subjectId: string; name: string; coefficient: number; optional: boolean }[];
+  subjects: SetupSubject[];
   roster: { enrollmentId: string; matricule: string; lastName: string; firstNames: string }[];
 };
 
@@ -139,6 +150,8 @@ export async function loadSetup(tx: Tx, ctx: Ctx, c: ClassRow): Promise<Loaded> 
       name: subjects.name,
       coefficient: levelSubjects.coefficient,
       optional: levelSubjects.optional,
+      maxScore: levelSubjects.maxScore,
+      graded: levelSubjects.graded,
     })
     .from(classSubjects)
     .innerJoin(subjects, eq(subjects.id, classSubjects.subjectId))
@@ -152,8 +165,13 @@ export async function loadSetup(tx: Tx, ctx: Ctx, c: ClassRow): Promise<Loaded> 
       ),
     )
     .where(eq(classSubjects.classId, c.classId))
-    // Matières facultatives à la fin, puis par coefficient décroissant et par nom.
-    .orderBy(asc(levelSubjects.optional), desc(levelSubjects.coefficient), asc(subjects.name));
+    // Matières non notées puis facultatives à la fin, puis par coefficient décroissant et par nom.
+    .orderBy(
+      desc(levelSubjects.graded),
+      asc(levelSubjects.optional),
+      desc(levelSubjects.coefficient),
+      asc(subjects.name),
+    );
   const roster = await tx
     .select({
       enrollmentId: enrollments.id,
@@ -260,7 +278,7 @@ export type ClassResults = {
   periods: PeriodInfo[];
   period: PeriodInfo;
   closure: Closure;
-  subjects: { subjectId: string; name: string; coefficient: number; optional: boolean }[];
+  subjects: SetupSubject[];
   students: (StudentResult & StudentIdentity)[];
   classStats: Stats;
   subjectStats: PeriodResults["subjectStats"];

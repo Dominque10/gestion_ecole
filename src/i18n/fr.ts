@@ -309,7 +309,7 @@ export const fr = {
   coefficients: {
     title: "Coefficients",
     intro:
-      "Pour chaque niveau (et chaque série au lycée), cochez les matières enseignées et indiquez leur coefficient. Toutes les classes de ce niveau et de cette série suivent la grille.",
+      "Pour chaque niveau (et chaque série au lycée), cochez les matières enseignées et indiquez leur coefficient. Le barème d'une matière (ex. sur 20 au primaire) est celui de l'école s'il est laissé vide. Toutes les classes de ce niveau et de cette série suivent la grille.",
     noYear: "Créez d'abord une année scolaire.",
     noLevel: "Ajoutez d'abord les niveaux de l'école.",
     year: "Année",
@@ -322,6 +322,11 @@ export const fr = {
     taught: "{matiere} enseignée",
     coefficient: "Coefficient de {matiere}",
     optional: "{matiere} facultative",
+    ungraded: "{matiere} non notée (affichée sur le bulletin sans note)",
+    coefShort: "Coef.",
+    scaleShort: "sur",
+    scale: "Barème de {matiere}",
+    scaleDefault: "école",
     noSubjects:
       "Aucune matière pour l'instant : utilisez le bouton ci-dessous ou la page Matières.",
     save: "Enregistrer la grille",
@@ -370,6 +375,12 @@ export const fr = {
     annualAverage: "Moyenne annuelle",
     periodsMean: "Moyenne des trimestres (ou semestres), chacun pèse autant",
     lastDouble: "Le dernier trimestre (ou semestre) compte double",
+    generalAverage: "Moyenne générale",
+    generalAverageHelp:
+      "Au primaire, beaucoup d'écoles additionnent les points de chaque matière (chacune sur son barème) et divisent par le nombre de matières : une matière qui compte pour deux reçoit alors le coefficient 2.",
+    weighted: "Moyennes de matière ramenées au barème de l'école, multipliées par leur coefficient",
+    points:
+      "Total des points ÷ nombre de matières (coefficient = nombre de matières que compte la ligne)",
     generalAverageBase: "Moyenne générale calculée avec",
     roundedSubjects:
       "Les moyennes de matière arrondies (un parent peut refaire le calcul avec le bulletin)",
@@ -1043,6 +1054,7 @@ export const fr = {
     },
     errors: {
       courseNotFound: "Matière introuvable, ou vous ne l'enseignez pas dans cette classe.",
+      subjectNotGraded: "Cette matière est réglée « non notée » : elle n'a pas d'évaluation.",
       assessmentNotFound: "Évaluation introuvable, ou vous n'enseignez pas cette matière.",
       assessmentInvalid:
         "Évaluation invalide : vérifiez le type, la date, la période et le barème (de 1 à 100).",
@@ -1400,6 +1412,8 @@ export const fr = {
     total: "Total",
     optional: "(facultative)",
     notGraded: "non notée",
+    scaleOf: "(sur {n})",
+    ungraded: "(sans note)",
     subjectsTitle: "Par matière",
     classAverage: "Moy. classe",
     highest: "+ forte",

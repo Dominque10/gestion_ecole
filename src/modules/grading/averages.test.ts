@@ -366,3 +366,75 @@ describe("Moyenne annuelle", () => {
     expect(result.classStats).toEqual({ average: 12.67, highest: 13.44, lowest: 11.89 });
   });
 });
+
+describe("Barème par matière et moyenne en points (école pilote primaire, H169, H170, H175)", () => {
+  // Primaire sur 10 : Dictée sur 10, Calcul écrit sur 20 (compte pour 2), Expression écrite sur 12,
+  // Anglais non noté.
+  const subjects = [
+    { subjectId: "dictee", coefficient: 1, optional: false },
+    { subjectId: "calcul", coefficient: 2, optional: false, maxScore: 20 },
+    { subjectId: "expression", coefficient: 1, optional: false, maxScore: 12 },
+    { subjectId: "anglais", coefficient: 1, optional: false, graded: false },
+  ];
+  const assessments = [
+    a("d1", "quiz", 10, "dictee"),
+    a("c1", "quiz", 20, "calcul"),
+    a("e1", "quiz", 12, "expression"),
+    a("x1", "quiz", 10, "anglais"),
+  ];
+  const student = { enrollmentId: "x", grades: { d1: s(6), c1: s(14), e1: s(9), x1: s(10) } };
+  const run = (r: GradingRules) =>
+    computePeriodResults({ rules: r, scale: 10, subjects, assessments, students: [student] })
+      .students[0];
+
+  it("chaque matière garde son barème ; la matière non notée reste vide", () => {
+    const result = run(rules({ subjectAverage: "allEqual" }));
+    expect(result.subjects.map((x) => x.average)).toEqual([6, 14, 9, null]);
+    expect(result.subjects[3].points).toBeNull();
+  });
+
+  it("mode « points » : total des points ÷ nombre de matières = (6 + 14 + 9) / 4 = 7,25", () => {
+    const result = run(rules({ subjectAverage: "allEqual", generalAverage: "points" }));
+    expect(result.totalPoints).toBe(29);
+    expect(result.totalCoefficients).toBe(4);
+    expect(result.average).toBe(7.25);
+  });
+
+  it("mode pondéré (par défaut) : chaque moyenne ramenée sur 10 : (6 + 7 × 2 + 7,5) / 4 = 6,88", () => {
+    const result = run(rules({ subjectAverage: "allEqual" }));
+    expect(result.totalPoints).toBe(27.5);
+    expect(result.average).toBe(6.88);
+  });
+
+  it("CP : 7 matières sur 10, total ÷ 7 ; la moyenne (5) est atteinte avec 35 points", () => {
+    const cp = Array.from({ length: 7 }, (_, i) => ({
+      subjectId: `m${i}`,
+      coefficient: 1,
+      optional: false,
+    }));
+    const list = cp.map((m) => a(`${m.subjectId}-1`, "quiz", 10, m.subjectId));
+    const grades = Object.fromEntries(list.map((x) => [x.id, s(5)]));
+    const result = computePeriodResults({
+      rules: rules({ subjectAverage: "allEqual", generalAverage: "points" }),
+      scale: 10,
+      subjects: cp,
+      assessments: list,
+      students: [{ enrollmentId: "x", grades }],
+    }).students[0];
+    expect(result.totalPoints).toBe(35);
+    expect(result.average).toBe(5);
+  });
+
+  it("une matière sans barème propre suit le barème de l'école : résultats inchangés", () => {
+    const plain = [{ subjectId: "m", coefficient: 3, optional: false }];
+    const result = computePeriodResults({
+      rules: rules({ subjectAverage: "allEqual" }),
+      scale: 20,
+      subjects: plain,
+      assessments: [a("m1", "quiz", 10)],
+      students: [{ enrollmentId: "x", grades: { m1: s(7) } }],
+    }).students[0];
+    expect(result.subjects[0].average).toBe(14);
+    expect(result.average).toBe(14);
+  });
+});

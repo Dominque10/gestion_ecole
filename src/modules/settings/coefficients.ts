@@ -22,13 +22,23 @@ export const GridEntriesSchema = z
       coefficient: z.coerce.number().int().min(1).max(20),
       /** Matière facultative (décision D10). */
       optional: z.boolean().default(false),
+      /** Barème propre de la matière ; null = barème de l'école (H169). */
+      maxScore: z.coerce.number().int().min(1).max(100).nullable().default(null),
+      /** Matière non notée (H175) : jamais facultative. */
+      graded: z.boolean().default(true),
     }),
   )
   .max(60);
 export type GridEntryInput = z.input<typeof GridEntriesSchema>[number];
 
 export type GridKey = { academicYearId: string; levelId: string; series: string };
-export type GridRow = { subjectId: string; coefficient: number; optional: boolean };
+export type GridRow = {
+  subjectId: string;
+  coefficient: number;
+  optional: boolean;
+  maxScore: number | null;
+  graded: boolean;
+};
 
 function context(principal: Principal, action: "settings:read" | "settings:write") {
   authorize(principal, action);
@@ -141,6 +151,8 @@ export async function getGrid(principal: Principal, key: GridKey): Promise<GridR
         subjectId: levelSubjects.subjectId,
         coefficient: levelSubjects.coefficient,
         optional: levelSubjects.optional,
+        maxScore: levelSubjects.maxScore,
+        graded: levelSubjects.graded,
       })
       .from(levelSubjects)
       .where(keyFilter(ctx.schoolId, resolved.key));
@@ -191,7 +203,11 @@ export async function saveGrid(
   entries: readonly GridEntryInput[],
 ): Promise<void> {
   const ctx = context(principal, "settings:write");
-  const rows = GridEntriesSchema.parse(entries);
+  const rows = GridEntriesSchema.parse(entries).map((r) => ({
+    ...r,
+    // Une matière non notée ne compte pas : elle ne peut pas être facultative.
+    optional: r.graded && r.optional,
+  }));
   if (new Set(rows.map((r) => r.subjectId)).size !== rows.length) {
     throw new SettingsError("gridInvalid");
   }
@@ -219,7 +235,13 @@ export async function saveGrid(
               levelSubjects.series,
               levelSubjects.subjectId,
             ],
-            set: { coefficient: row.coefficient, optional: row.optional, updatedAt: new Date() },
+            set: {
+              coefficient: row.coefficient,
+              optional: row.optional,
+              maxScore: row.maxScore,
+              graded: row.graded,
+              updatedAt: new Date(),
+            },
           });
       }
       await syncClassSubjects(tx, ctx.schoolId, k);

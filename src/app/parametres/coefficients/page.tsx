@@ -51,6 +51,10 @@ async function Content({ searchParams }: Props) {
     : [];
   const coefficients = Object.fromEntries(grid.map((r) => [r.subjectId, r.coefficient]));
   const optional = grid.filter((r) => r.optional).map((r) => r.subjectId);
+  const scales = Object.fromEntries(
+    grid.filter((r) => r.maxScore !== null).map((r) => [r.subjectId, r.maxScore as number]),
+  );
+  const ungraded = grid.filter((r) => !r.graded).map((r) => r.subjectId);
   const gridKey = { annee: year.id, niveau: level?.id ?? "", serie: series };
 
   return (
@@ -140,6 +144,8 @@ async function Content({ searchParams }: Props) {
               subjects={subjects}
               grid={coefficients}
               optional={optional}
+              scales={scales}
+              ungraded={ungraded}
               readOnly={readOnly}
             />
           )}

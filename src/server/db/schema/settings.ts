@@ -154,6 +154,10 @@ export const levelSubjects = pgTable(
     coefficient: integer("coefficient").notNull(),
     /** Matière facultative : compte selon la règle de l'école (décision D10). */
     optional: boolean("optional").notNull().default(false),
+    /** Barème propre de la matière (ex. sur 20 au primaire) ; null = barème de l'école (H169). */
+    maxScore: integer("max_score"),
+    /** Matière non notée : affichée sur le bulletin, hors moyenne (H175). */
+    graded: boolean("graded").notNull().default(true),
     ...timestamps,
   },
   (t) => [
@@ -174,6 +178,11 @@ export const levelSubjects = pgTable(
     }),
     unique("level_subjects_unique").on(t.academicYearId, t.levelId, t.series, t.subjectId),
     check("level_subjects_coefficient", sql`${t.coefficient} between 1 and 20`),
+    check(
+      "level_subjects_max_score",
+      sql`${t.maxScore} is null or ${t.maxScore} between 1 and 100`,
+    ),
+    check("level_subjects_graded_optional", sql`${t.graded} or not ${t.optional}`),
     index("level_subjects_school_idx").on(t.schoolId),
   ],
 );

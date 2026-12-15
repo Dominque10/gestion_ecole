@@ -3,7 +3,19 @@
 import type { AssessmentKind, GradeValue } from "./grade-input";
 import type { GradingRules } from "./rules";
 
-export type SubjectSetup = { subjectId: string; coefficient: number; optional: boolean };
+export type SubjectSetup = {
+  subjectId: string;
+  coefficient: number;
+  optional: boolean;
+  /** Barème propre de la matière ; absent ou null = barème de l'école (H169). */
+  maxScore?: number | null;
+  /** false : matière affichée sans note, hors moyenne (H175). */
+  graded?: boolean;
+};
+
+/** Barème sur lequel s'exprime la moyenne d'une matière. */
+export const subjectScale = (subject: Pick<SubjectSetup, "maxScore">, scale: number): number =>
+  subject.maxScore ?? scale;
 export type AssessmentInfo = {
   id: string;
   subjectId: string;
@@ -18,11 +30,16 @@ export type StudentGrades = {
 
 export type SubjectResult = {
   subjectId: string;
-  /** Moyenne arrondie selon la règle de l'école ; null = non notée. */
+  /** Barème de la moyenne de matière (le sien, ou celui de l'école). */
+  scale: number;
+  /** Moyenne arrondie selon la règle de l'école, sur le barème de la matière ; null = non notée. */
   average: number | null;
   /** Moyenne exacte (avant arrondi). */
   exact: number | null;
-  /** Points apportés à la moyenne générale (moyenne × coefficient, ou bonus d'une facultative). */
+  /**
+   * Points apportés à la moyenne générale : moyenne (ramenée au barème de l'école) × coefficient, ou
+   * bonus d'une facultative ; en mode « points », la moyenne sur le barème de la matière.
+   */
   points: number | null;
 };
 
@@ -162,36 +179,48 @@ export function computePeriodResults(input: {
     let coefficients = 0;
     let unranked = false;
     const results: SubjectResult[] = subjects.map((subject) => {
-      const list = assessments.filter((a) => a.subjectId === subject.subjectId);
-      const exact = list.length ? subjectAverage(rules, scale, list, student.grades) : null;
+      const own = subjectScale(subject, scale);
+      const list =
+        subject.graded === false
+          ? []
+          : assessments.filter((a) => a.subjectId === subject.subjectId);
+      const exact = list.length ? subjectAverage(rules, own, list, student.grades) : null;
       const average = exact === null ? null : round(exact);
-      // Matière jamais évaluée dans la classe sur la période : ignorée par tous.
-      if (list.length === 0) return { subjectId: subject.subjectId, average, exact, points: null };
-      const base = rules.generalAverageBase === "roundedSubjects" ? average : exact;
+      // Matière non notée, ou jamais évaluée dans la classe sur la période : ignorée par tous.
+      if (list.length === 0)
+        return { subjectId: subject.subjectId, scale: own, average, exact, points: null };
+      const onOwnScale = rules.generalAverageBase === "roundedSubjects" ? average : exact;
+      // Mode « points » : la moyenne reste sur le barème de la matière et vaut un nombre de points ;
+      // sinon elle est ramenée au barème de l'école puis multipliée par le coefficient.
+      const byPoints = rules.generalAverage === "points";
+      const base = onOwnScale === null || byPoints ? onOwnScale : (onOwnScale * scale) / own;
+      const half = byPoints ? own / 2 : scale / 2;
+      const weight = (value: number) => (byPoints ? value : value * subject.coefficient);
       const coef = subject.coefficient;
 
       if (subject.optional && rules.optionalSubjects !== "normal") {
         if (rules.optionalSubjects === "excluded" || base === null) {
-          return { subjectId: subject.subjectId, average, exact, points: null };
+          return { subjectId: subject.subjectId, scale: own, average, exact, points: null };
         }
         // Seuls les points au-dessus de la moitié du barème s'ajoutent (décision D10).
-        const bonus = Math.max(0, base - scale / 2) * coef;
+        const bonus = weight(Math.max(0, base - half));
         points += bonus;
-        return { subjectId: subject.subjectId, average, exact, points: bonus };
+        return { subjectId: subject.subjectId, scale: own, average, exact, points: bonus };
       }
       if (base === null) {
         if (rules.emptySubject === "zero") coefficients += coef;
         if (rules.emptySubject === "unranked") unranked = true;
         return {
           subjectId: subject.subjectId,
+          scale: own,
           average,
           exact,
           points: rules.emptySubject === "zero" ? 0 : null,
         };
       }
-      points += base * coef;
+      points += weight(base);
       coefficients += coef;
-      return { subjectId: subject.subjectId, average, exact, points: base * coef };
+      return { subjectId: subject.subjectId, scale: own, average, exact, points: weight(base) };
     });
     const exact = unranked || coefficients === 0 ? null : points / coefficients;
     return {

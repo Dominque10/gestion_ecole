@@ -53,12 +53,23 @@ function identity(b: Bulletin): string {
 
 function subjectsTable(b: Bulletin): string {
   const rows = b.subjects
-    .map(
-      (s) => `<tr>
+    .map((s) =>
+      s.graded === false
+        ? `<tr>
+  <td><strong>${escapeHtml(s.name)}</strong>
+  ${s.teacherName ? `<div class="muted small">${escapeHtml(s.teacherName)}</div>` : ""}</td>
+  <td class="center muted" colspan="5">Sans note</td>
+  <td class="small">${escapeHtml(s.comment)}</td>
+</tr>`
+        : `<tr>
   <td><strong>${escapeHtml(s.name)}</strong>${s.optional ? ' <span class="muted">(facultative)</span>' : ""}
   ${s.teacherName ? `<div class="muted small">${escapeHtml(s.teacherName)}</div>` : ""}</td>
   <td class="center">${s.coefficient}</td>
-  <td class="center"><strong>${s.average === null ? "Non noté" : num(s.average)}</strong></td>
+  <td class="center"><strong>${s.average === null ? "Non noté" : num(s.average)}</strong>${
+    s.maxScore != null && s.maxScore !== b.scale
+      ? ` <span class="muted small">/ ${s.maxScore}</span>`
+      : ""
+  }</td>
   <td class="center">${num(s.points)}</td>
   <td class="center small">${num(s.classAverage)}</td>
   <td class="center small">${num(s.highest)} / ${num(s.lowest)}</td>

@@ -3,6 +3,7 @@ import type { GradeInputProblem } from "./grade-input";
 /** Refus métier des notes. Le code correspond à un texte `grading.errors.<code>` (i18n). */
 export type GradingErrorCode =
   | "courseNotFound"
+  | "subjectNotGraded"
   | "assessmentNotFound"
   | "assessmentInvalid"
   | "periodNotFound"

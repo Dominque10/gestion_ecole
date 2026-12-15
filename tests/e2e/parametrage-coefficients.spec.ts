@@ -52,6 +52,9 @@ test("le directeur règle la grille des coefficients de la 1re C", async ({ page
   await page.getByLabel("Coefficient de Mathématiques").fill("5");
   await page.getByLabel("Coefficient de Physique-Chimie").fill("4");
   await page.getByLabel("Éducation physique et sportive enseignée").uncheck();
+  // Barème propre et matière affichée sans note (école pilote primaire, H169, H175).
+  await page.getByLabel("Barème de Mathématiques").fill("40");
+  await page.getByLabel("Philosophie non notée", { exact: false }).check();
   await page.getByRole("button", { name: "Enregistrer la grille" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Grille enregistrée." })).toBeVisible();
 
@@ -59,6 +62,9 @@ test("le directeur règle la grille des coefficients de la 1re C", async ({ page
   await expect(page.getByLabel("Coefficient de Mathématiques")).toHaveValue("5");
   await expect(page.getByLabel("Éducation physique et sportive enseignée")).not.toBeChecked();
   await expect(page.getByText("8 matière(s) dans la grille")).toBeVisible();
+  await expect(page.getByLabel("Barème de Mathématiques")).toHaveValue("40");
+  await expect(page.getByLabel("Barème de Physique-Chimie")).toHaveValue("");
+  await expect(page.getByLabel("Philosophie non notée", { exact: false })).toBeChecked();
 
   // Un coefficient hors limites est refusé.
   await page.getByLabel("Coefficient de Mathématiques").fill("25");

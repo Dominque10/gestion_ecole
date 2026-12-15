@@ -18,6 +18,12 @@ export const GENERAL_AVERAGE_BASES = ["roundedSubjects", "exactSubjects"] as con
 export const MISSING_PART_MODES = ["useAvailable", "countZero"] as const;
 /** Élève sans aucune note dans une matière notée : matière exclue, comptée 0, ou non classé (D13). */
 export const EMPTY_SUBJECT_MODES = ["excluded", "zero", "unranked"] as const;
+/**
+ * Moyenne générale : weighted = moyennes de matière ramenées au barème de l'école, pondérées par les
+ * coefficients ; points = total des points (chaque matière sur son barème) ÷ somme des coefficients,
+ * le coefficient valant alors le nombre de matières que compte la ligne (primaire, H170).
+ */
+export const GENERAL_AVERAGE_MODES = ["weighted", "points"] as const;
 
 export const MentionSchema = z.object({
   label: z.string().trim().min(1).max(40),
@@ -38,6 +44,7 @@ export const GradingRulesSchema = z.object({
   generalAverageBase: z.enum(GENERAL_AVERAGE_BASES),
   missingPart: z.enum(MISSING_PART_MODES),
   emptySubject: z.enum(EMPTY_SUBJECT_MODES),
+  generalAverage: z.enum(GENERAL_AVERAGE_MODES),
   /** Mentions automatiques, de la plus haute à la plus basse (avertissement, blâme : conseil de classe). */
   mentions: z
     .array(MentionSchema)
@@ -58,6 +65,7 @@ export const DEFAULT_GRADING_RULES: GradingRules = {
   generalAverageBase: "roundedSubjects",
   missingPart: "useAvailable",
   emptySubject: "excluded",
+  generalAverage: "weighted",
   mentions: [
     { label: "Félicitations", minAverage: 16 },
     { label: "Encouragements", minAverage: 14 },

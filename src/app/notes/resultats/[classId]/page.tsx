@@ -201,6 +201,17 @@ function StatsLine({ stats }: { stats: Stats }) {
   );
 }
 
+/** Précision après le nom d'une matière : barème propre, facultative ou non notée. */
+function SubjectNote({ subject }: { subject: ClassResults["subjects"][number] }) {
+  const notes = [
+    subject.maxScore !== null ? t("results.scaleOf", { n: subject.maxScore }) : null,
+    subject.optional ? t("results.optional") : null,
+    subject.graded ? null : t("results.ungraded"),
+  ].filter(Boolean);
+  if (notes.length === 0) return null;
+  return <span className="text-muted"> {notes.join(" ")}</span>;
+}
+
 function PeriodView({ results }: { results: ClassResults }) {
   if (results.students.length === 0) return <p>{t("grading.noStudents")}</p>;
   const ordered = [...results.students].sort(
@@ -237,9 +248,7 @@ function PeriodView({ results }: { results: ClassResults }) {
                       <tr key={subject.subjectId} className="border-line border-t">
                         <td className="px-3 py-1">
                           {subject.name}
-                          {subject.optional && (
-                            <span className="text-muted"> {t("results.optional")}</span>
-                          )}
+                          <SubjectNote subject={subject} />
                         </td>
                         <td className="px-1 py-1 text-right">
                           {s.subjects[i].average === null
@@ -278,7 +287,10 @@ function PeriodView({ results }: { results: ClassResults }) {
             <tbody>
               {results.subjects.map((subject, i) => (
                 <tr key={subject.subjectId} className="border-line border-t">
-                  <td className="py-1">{subject.name}</td>
+                  <td className="py-1">
+                    {subject.name}
+                    <SubjectNote subject={subject} />
+                  </td>
                   <td className="py-1 text-right">{num(results.subjectStats[i].average)}</td>
                   <td className="py-1 text-right">{num(results.subjectStats[i].highest)}</td>
                   <td className="py-1 text-right">{num(results.subjectStats[i].lowest)}</td>

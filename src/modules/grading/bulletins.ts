@@ -21,6 +21,7 @@ import {
   ANNUAL,
   commentOf,
   compute,
+  cardKindFilter,
   ensureCard,
   loadCards,
   type Computed,
@@ -61,6 +62,8 @@ export type Bulletin = {
   classSize: number;
   annual: boolean;
   periodLabel: string;
+  /** Bulletin mensuel : son mois, « AAAA-MM » (absent pour les autres, H168). */
+  month?: string | null;
   scale: number;
   student: {
     matricule: string;
@@ -92,6 +95,8 @@ export type BulletinSet = {
   className: string;
   periodLabel: string;
   annual: boolean;
+  /** Bulletins d'un mois (« AAAA-MM »), sinon null. */
+  month: string | null;
   /** Tous publiés : ce sont les photographies ; sinon, un projet calculé à l'instant. */
   published: boolean;
   publishedAt: Date | null;
@@ -112,7 +117,7 @@ async function guarded<T>(fn: () => Promise<T>): Promise<T> {
 async function build(tx: Tx, ctx: Ctx, k: Computed): Promise<Bulletin[]> {
   const ids = k.setup.roster.map((r) => r.enrollmentId);
   const periodId = k.period?.id ?? null;
-  const cards = await loadCards(tx, ids, periodId);
+  const cards = await loadCards(tx, ids, periodId, k.month);
   const totals = await attendanceTotals(tx, ids, k.from, k.to);
   const [info] = await tx
     .select({ yearLabel: academicYears.label, levelName: levels.name, headTeacherName: users.name })
@@ -161,6 +166,7 @@ async function build(tx: Tx, ctx: Ctx, k: Computed): Promise<Bulletin[]> {
       classSize: k.setup.roster.length,
       annual: k.period === null,
       periodLabel: k.period?.label ?? "",
+      month: k.month,
       scale: k.setup.scale,
       student: {
         matricule: r.matricule,
@@ -230,10 +236,11 @@ export async function getBulletins(
   principal: Principal,
   classId: string,
   periodKey: string,
+  month?: string,
 ): Promise<BulletinSet> {
   const ctx = resultsContext(principal);
   return withSchool(ctx, async (tx) => {
-    const k = await compute(tx, ctx, classId, periodKey);
+    const k = await compute(tx, ctx, classId, periodKey, month);
     const periodId = k.period?.id ?? null;
     const ids = k.setup.roster.map((r) => r.enrollmentId);
     const rows = ids.length
@@ -245,7 +252,7 @@ export async function getBulletins(
             councilValidatedAt: reportCards.councilValidatedAt,
           })
           .from(reportCards)
-          .where(and(inArray(reportCards.enrollmentId, ids), kindFilter(periodId)))
+          .where(and(inArray(reportCards.enrollmentId, ids), cardKindFilter(periodId, k.month)))
       : [];
     const byId = new Map(rows.map((r) => [r.enrollmentId, r]));
     const published = ids.length > 0 && ids.every((id) => byId.get(id)?.publishedAt);
@@ -257,6 +264,7 @@ export async function getBulletins(
       className: k.c.className,
       periodLabel: k.period?.label ?? "",
       annual: k.period === null,
+      month: k.month,
       published,
       publishedAt: published ? (byId.get(ids[0])!.publishedAt as Date) : null,
       councilValidated,
@@ -265,40 +273,45 @@ export async function getBulletins(
   });
 }
 
-function kindFilter(periodId: string | null) {
-  return periodId
-    ? and(eq(reportCards.kind, "period"), eq(reportCards.periodId, periodId))
-    : eq(reportCards.kind, "annual");
-}
-
 /**
- * Publie les bulletins de la classe (directeur), une fois le conseil validé : chaque bulletin est
- * photographié tel qu'il est à cet instant. Ils deviennent disponibles pour l'espace parents (M6).
+ * Publie les bulletins de la classe (directeur) : chaque bulletin est photographié tel qu'il est à cet
+ * instant et devient disponible pour l'espace parents (M6). Période ou année : une fois le conseil
+ * validé. Mois (H168) : sans conseil, dès que la classe a des notes ce mois-là ; publier à nouveau
+ * remplace la photographie (correction) sans prévenir une seconde fois les familles.
  */
 export async function publishBulletins(
   principal: Principal,
   classId: string,
   periodKey: string,
+  month?: string,
 ): Promise<number> {
   authorize(principal, "reportcards:publish");
   const ctx = resultsContext(principal);
-  return guarded(() =>
+  const { count, newlyPublished } = await guarded(() =>
     withSchool(ctx, async (tx) => {
-      const k = await compute(tx, ctx, classId, periodKey);
+      const k = await compute(tx, ctx, classId, periodKey, month);
       const periodId = k.period?.id ?? null;
       const ids = k.setup.roster.map((r) => r.enrollmentId);
-      for (const id of ids) await ensureCard(tx, k.c, ctx.schoolId, id, periodId);
-      const cards = await loadCards(tx, ids, periodId);
-      if (ids.length === 0 || ids.some((id) => !cards.get(id)?.councilValidatedAt)) {
+      for (const id of ids) await ensureCard(tx, k.c, ctx.schoolId, id, periodId, k.month);
+      const cards = await loadCards(tx, ids, periodId, k.month);
+      if (ids.length === 0) throw new GradingError("councilNotValidated");
+      if (k.month === null && ids.some((id) => !cards.get(id)?.councilValidatedAt)) {
         throw new GradingError("councilNotValidated");
       }
       const bulletins = await build(tx, ctx, k);
       const now = new Date();
+      const fresh: { id: string; enrollmentId: string }[] = [];
       for (const b of bulletins) {
-        await tx
+        const [row] = await tx
           .update(reportCards)
           .set({ snapshot: b, publishedAt: now, publishedBy: ctx.userId, updatedAt: now })
-          .where(and(eq(reportCards.enrollmentId, b.enrollmentId), kindFilter(periodId)));
+          .where(
+            and(eq(reportCards.enrollmentId, b.enrollmentId), cardKindFilter(periodId, k.month)),
+          )
+          .returning({ id: reportCards.id });
+        if (!cards.get(b.enrollmentId)?.publishedAt) {
+          fresh.push({ id: row.id, enrollmentId: b.enrollmentId });
+        }
       }
       await tx.insert(auditLogs).values({
         schoolId: ctx.schoolId,
@@ -307,36 +320,43 @@ export async function publishBulletins(
         entityType: "class",
         entityId: classId,
         before: null,
-        after: { periodKey: periodId ?? ANNUAL, bulletins: bulletins.length },
+        after: {
+          periodKey: periodId ?? ANNUAL,
+          ...(k.month ? { month: k.month } : {}),
+          bulletins: bulletins.length,
+        },
       });
-      return bulletins.map((b) => b.enrollmentId);
+      return { count: bulletins.length, newlyPublished: fresh };
     }),
-  ).then(async (published) => {
-    // Message « bulletin disponible » à chaque famille (4d), après la publication.
-    const ctx2 = { schoolId: principal.schoolId as string, userId: principal.userId };
-    const cards = await withSchool(ctx2, (tx) =>
-      tx
-        .select({ id: reportCards.id, enrollmentId: reportCards.enrollmentId })
-        .from(reportCards)
-        .where(
-          and(
-            inArray(reportCards.enrollmentId, published),
-            periodKey === ANNUAL
-              ? eq(reportCards.kind, "annual")
-              : and(eq(reportCards.kind, "period"), eq(reportCards.periodId, periodKey)),
-          ),
-        ),
+  );
+  // Message « bulletin disponible » à chaque famille (4d), après la première publication seulement.
+  const ctx2 = { schoolId: principal.schoolId as string, userId: principal.userId };
+  for (const card of newlyPublished) {
+    await scheduleNotice({
+      type: "bulletin",
+      ...ctx2,
+      enrollmentId: card.enrollmentId,
+      reportCardId: card.id,
+    }).catch((error: unknown) =>
+      console.error("Message de bulletin non programmé :", (error as Error).message),
     );
-    for (const card of cards) {
-      await scheduleNotice({
-        type: "bulletin",
-        ...ctx2,
-        enrollmentId: card.enrollmentId,
-        reportCardId: card.id,
-      }).catch((error: unknown) =>
-        console.error("Message de bulletin non programmé :", (error as Error).message),
-      );
-    }
-    return published.length;
+  }
+  return count;
+}
+
+/** Date de publication des bulletins d'un mois pour la classe (tous publiés), sinon null. */
+export async function monthPublication(
+  principal: Principal,
+  classId: string,
+  periodId: string,
+  month: string,
+): Promise<Date | null> {
+  const ctx = resultsContext(principal);
+  return withSchool(ctx, async (tx) => {
+    const k = await compute(tx, ctx, classId, periodId, month);
+    const ids = k.setup.roster.map((r) => r.enrollmentId);
+    const cards = await loadCards(tx, ids, k.period?.id ?? null, k.month);
+    if (ids.length === 0 || ids.some((id) => !cards.get(id)?.publishedAt)) return null;
+    return cards.get(ids[0])!.publishedAt;
   });
 }

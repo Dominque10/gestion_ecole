@@ -23,6 +23,7 @@ export type GradingErrorCode =
   | "mentionInvalid"
   | "decisionInvalid"
   | "councilNotValidated"
+  | "monthNotFound"
   | GradeInputProblem;
 
 export class GradingError extends Error {

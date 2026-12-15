@@ -17,6 +17,9 @@ import { can, type Principal } from "@/server/auth/permissions";
 import { requireAction } from "@/server/auth/session";
 import { refusalMessage } from "@/server/forms";
 import { ClosePeriodForm, ReopenPeriodForm } from "../closure-forms";
+import { PublishBulletinsForm } from "../../council-forms";
+import { DownloadPdfButton } from "@/components/download-pdf-button";
+import { monthPublication } from "@/modules/grading/bulletins";
 
 export const metadata: Metadata = { title: t("results.title") };
 
@@ -103,9 +106,21 @@ async function Content({ params, searchParams }: Props) {
           </Link>
         </>
       ) : (
-        <p className="text-muted text-sm">
-          {t("results.monthHelp", { mois: formatMonth(results.month) })}
-        </p>
+        <>
+          <p className="text-muted text-sm">
+            {t("results.monthHelp", { mois: formatMonth(results.month) })}
+          </p>
+          <MonthBulletins
+            results={results as ClassResults & { month: string }}
+            principal={principal}
+            publishedAt={await monthPublication(
+              principal,
+              results.classId,
+              results.period.id,
+              results.month,
+            )}
+          />
+        </>
       )}
       <PeriodView results={results} />
       {results.month === null && (
@@ -196,6 +211,50 @@ function MonthsNav({ results }: { results: ClassResults }) {
         </Link>
       ))}
     </nav>
+  );
+}
+
+/** Bulletins mensuels (H168) : sans conseil de classe, publiés par la direction. */
+function MonthBulletins({
+  results,
+  principal,
+  publishedAt,
+}: {
+  results: ClassResults & { month: string };
+  principal: Principal;
+  publishedAt: Date | null;
+}) {
+  const label = formatMonth(results.month);
+  return (
+    <section className="border-line flex flex-col gap-3 rounded-md border bg-white p-4">
+      <h2 className="text-lg font-semibold">{t("bulletins.monthTitle", { mois: label })}</h2>
+      <p>
+        {publishedAt
+          ? t("bulletins.monthPublished", { date: formatDateTime(publishedAt) })
+          : t("bulletins.monthDraft")}
+      </p>
+      {results.yearStatus !== "archived" && can(principal, "reportcards:publish") && (
+        <PublishBulletinsForm
+          hidden={{ classe: results.classId, periode: results.period.id, mois: results.month }}
+          className={results.className}
+          label={t(publishedAt ? "bulletins.monthRepublish" : "bulletins.monthPublish")}
+          confirm={t("bulletins.monthPublishConfirm", {
+            classe: results.className,
+            mois: label,
+          })}
+        />
+      )}
+      <DownloadPdfButton
+        request={{
+          kind: "bulletins",
+          classId: results.classId,
+          periodKey: results.period.id,
+          month: results.month,
+        }}
+        label={t(publishedAt ? "bulletins.download" : "bulletins.downloadDraft")}
+        variant={publishedAt ? "primary" : "secondary"}
+      />
+    </section>
   );
 }
 

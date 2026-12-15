@@ -184,6 +184,23 @@ const docs: [string, string, "A4" | "A5" | "ticket"][] = [
     "A4",
   ],
   [
+    "bulletin-mensuel.pdf",
+    bulletinsHtml(
+      school,
+      [
+        {
+          ...primary,
+          month: "2026-10",
+          generalComment: "",
+          councilDate: null,
+          attendance: { absences: 1, unjustified: 0, lates: 0 },
+        },
+      ],
+      { draft: false, printedOn: "2026-11-03" },
+    ),
+    "A4",
+  ],
+  [
     "bulletin.pdf",
     bulletinsHtml(school, [bulletin], { draft: false, printedOn: "2026-12-19" }),
     "A4",

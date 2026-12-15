@@ -5,7 +5,7 @@ import { and, asc, eq, gte, sql } from "drizzle-orm";
 import { z } from "zod";
 import { t } from "@/i18n";
 import { formatXAF } from "@/lib/money";
-import { todayInBrazzaville } from "@/lib/dates";
+import { formatMonth, todayInBrazzaville } from "@/lib/dates";
 import { withSchool, type Tx } from "@/server/db/client";
 import {
   announcements,
@@ -284,6 +284,7 @@ export async function processNotice(
       const [row] = await tx
         .select({
           kind: reportCards.kind,
+          month: reportCards.month,
           periodLabel: periods.label,
           publishedAt: reportCards.publishedAt,
         })
@@ -300,7 +301,12 @@ export async function processNotice(
         date: todayInBrazzaville(card.publishedAt as Date),
         referenceId: job.reportCardId,
         values: {
-          periode: card.kind === "annual" ? t("notifications.annual") : (card.periodLabel ?? ""),
+          periode:
+            card.kind === "annual"
+              ? t("notifications.annual")
+              : card.month
+                ? formatMonth(card.month)
+                : (card.periodLabel ?? ""),
         },
       },
       providers,

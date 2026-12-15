@@ -18,7 +18,7 @@ import {
   timeSlots,
 } from "@/server/db/schema";
 import { t } from "@/i18n";
-import { todayInBrazzaville } from "@/lib/dates";
+import { formatMonth, todayInBrazzaville } from "@/lib/dates";
 import { amountDue } from "@/modules/finance/invoice-logic";
 import { listInvoices, paidOnInvoice, type Invoice } from "@/modules/finance/invoices";
 import { listPayments, type PaymentLine } from "@/modules/finance/payments";
@@ -141,6 +141,7 @@ export async function getChildBulletins(
       .select({
         reportCardId: reportCards.id,
         kind: reportCards.kind,
+        month: reportCards.month,
         periodLabel: periods.label,
         publishedAt: reportCards.publishedAt,
       })
@@ -155,7 +156,12 @@ export async function getChildBulletins(
         ? []
         : rows.map((r) => ({
             reportCardId: r.reportCardId,
-            label: r.kind === "annual" ? t("parentSpace.annualBulletin") : (r.periodLabel ?? ""),
+            label:
+              r.kind === "annual"
+                ? t("parentSpace.annualBulletin")
+                : r.month
+                  ? t("parentSpace.monthBulletin", { mois: formatMonth(r.month) })
+                  : (r.periodLabel ?? ""),
             publishedAt: r.publishedAt as Date,
           })),
     };

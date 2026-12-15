@@ -1096,6 +1096,7 @@ export const fr = {
       decisionInvalid: "Décision invalide (elle se prend seulement sur la fiche de l'année).",
       councilNotValidated:
         "Validez d'abord le conseil de classe : les bulletins se publient ensuite.",
+      monthNotFound: "Aucune note de ce mois pour la classe (compositions mises à part).",
       unreadable: "Note illisible.",
       outOfRange: "Note au-dessus du barème.",
     },
@@ -1249,6 +1250,7 @@ export const fr = {
       "Les bulletins seront visibles après le règlement des frais en retard. Pour toute question, contactez le secrétariat de l'école.",
     bulletinOf: "Bulletin — {periode}",
     annualBulletin: "Bulletin annuel",
+    monthBulletin: "Bulletin du mois — {mois}",
     downloadBulletin: "Télécharger le bulletin",
     absencesTitle: "Absences et retards",
     absencesSummary:
@@ -1393,6 +1395,15 @@ export const fr = {
     published: "{n} bulletin(s) publié(s).",
     download: "Télécharger les bulletins (PDF)",
     downloadDraft: "Télécharger le projet de bulletins (PDF)",
+    monthTitle: "Bulletins du mois — {mois}",
+    monthDraft:
+      "Pas de conseil de classe pour un mois : relisez le projet, puis publiez. Les familles sont prévenues à la première publication.",
+    monthPublished:
+      "Bulletins du mois publiés le {date}. Après une correction de note, publiez à nouveau : la nouvelle version remplace l'ancienne.",
+    monthPublish: "Publier les bulletins du mois",
+    monthRepublish: "Publier à nouveau (après correction)",
+    monthPublishConfirm:
+      "Publier les bulletins de {mois} de la {classe} ? Ils seront figés tels quels et disponibles pour les parents.",
   },
   results: {
     title: "Résultats et clôture",

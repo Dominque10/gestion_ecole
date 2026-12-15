@@ -24,6 +24,7 @@ import { GradingError } from "./errors";
 import {
   loadClass,
   loadSetup,
+  periodAndMonthResults,
   periodResults,
   resultsContext,
   type ClassRow,
@@ -79,8 +80,15 @@ export async function ensureCard(
   schoolId: string,
   enrollmentId: string,
   periodId: string | null,
+  month: string | null = null,
 ): Promise<string> {
-  if (periodId) {
+  if (periodId && month) {
+    // Bulletin mensuel (H168) : rattaché à la période du mois.
+    await tx.execute(sql`
+      insert into report_cards (school_id, academic_year_id, enrollment_id, kind, period_id, month)
+      values (${schoolId}, ${c.academicYearId}, ${enrollmentId}, 'month', ${periodId}, ${month})
+      on conflict (enrollment_id, month) where month is not null do nothing`);
+  } else if (periodId) {
     await tx.execute(sql`
       insert into report_cards (school_id, academic_year_id, enrollment_id, kind, period_id)
       values (${schoolId}, ${c.academicYearId}, ${enrollmentId}, 'period', ${periodId})
@@ -94,17 +102,20 @@ export async function ensureCard(
   const [card] = await tx
     .select({ id: reportCards.id })
     .from(reportCards)
-    .where(cardFilter(enrollmentId, periodId));
+    .where(cardFilter(enrollmentId, periodId, month));
   return card.id;
 }
 
-function cardFilter(enrollmentId: string, periodId: string | null) {
-  return and(
-    eq(reportCards.enrollmentId, enrollmentId),
-    periodId
-      ? and(eq(reportCards.kind, "period"), eq(reportCards.periodId, periodId))
-      : eq(reportCards.kind, "annual"),
-  );
+/** Genre de fiche : mois (avec sa période), période, ou année. */
+export function cardKindFilter(periodId: string | null, month: string | null = null) {
+  if (month) return and(eq(reportCards.kind, "month"), eq(reportCards.month, month));
+  return periodId
+    ? and(eq(reportCards.kind, "period"), eq(reportCards.periodId, periodId))
+    : eq(reportCards.kind, "annual");
+}
+
+function cardFilter(enrollmentId: string, periodId: string | null, month: string | null = null) {
+  return and(eq(reportCards.enrollmentId, enrollmentId), cardKindFilter(periodId, month));
 }
 
 export type CardRow = {
@@ -122,6 +133,7 @@ export async function loadCards(
   tx: Tx,
   enrollmentIds: string[],
   periodId: string | null,
+  month: string | null = null,
 ): Promise<Map<string, CardRow>> {
   if (enrollmentIds.length === 0) return new Map();
   const rows = await tx
@@ -137,14 +149,7 @@ export async function loadCards(
     })
     .from(reportCards)
     .leftJoin(users, eq(users.id, reportCards.councilValidatedBy))
-    .where(
-      and(
-        inArray(reportCards.enrollmentId, enrollmentIds),
-        periodId
-          ? and(eq(reportCards.kind, "period"), eq(reportCards.periodId, periodId))
-          : eq(reportCards.kind, "annual"),
-      ),
-    );
+    .where(and(inArray(reportCards.enrollmentId, enrollmentIds), cardKindFilter(periodId, month)));
   return new Map(rows.map((r) => [r.enrollmentId, r]));
 }
 
@@ -350,20 +355,23 @@ export type Computed = {
     }
   >;
   closed: boolean;
+  /** Mois du bulletin mensuel (« AAAA-MM ») ; null pour la période ou l'année. */
+  month: string | null;
   from: string;
   to: string;
-  /** Résultats détaillés de la période (vide pour l'année). */
+  /** Résultats détaillés de la période ou du mois (vide pour l'année). */
   results: PeriodResults | null;
   /** Résultats de chaque période (fiche annuelle seulement). */
   perPeriod: PeriodResults[];
 };
 
-/** Résultats sur lesquels porte le conseil (période ou année). */
+/** Résultats sur lesquels porte le conseil (période ou année), ou le bulletin d'un mois. */
 export async function compute(
   tx: Tx,
   ctx: Ctx,
   classId: string,
   periodKey: string | undefined,
+  month?: string,
 ): Promise<Computed> {
   const c = await loadClass(tx, ctx, classId);
   const list = await yearPeriods(tx, c.academicYearId);
@@ -393,6 +401,7 @@ export async function compute(
       period: null,
       proposals,
       closed: (await closureState(tx, last.id, c.classId)) === "closed",
+      month: null,
       from: list[0].startDate,
       to: last.endDate,
       results: null,
@@ -400,7 +409,21 @@ export async function compute(
     };
   }
   const period = list.find((p) => p.id === periodKey) ?? list[0];
-  const results = await periodResults(tx, c, setup, period.id);
+  let results: PeriodResults;
+  let from = period.startDate;
+  let to = period.endDate;
+  if (month !== undefined) {
+    const found = await periodAndMonthResults(tx, c, setup, period.id, month);
+    if (found.month === null) throw new GradingError("monthNotFound");
+    results = found.results;
+    // Absences du mois, dans les limites de la période.
+    const last = new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0));
+    const monthEnd = last.toISOString().slice(0, 10);
+    from = `${month}-01` > from ? `${month}-01` : from;
+    to = monthEnd < to ? monthEnd : to;
+  } else {
+    results = await periodResults(tx, c, setup, period.id);
+  }
   for (const s of results.students) {
     proposals.set(s.enrollmentId, {
       average: s.average,
@@ -417,8 +440,9 @@ export async function compute(
     period,
     proposals,
     closed: (await closureState(tx, period.id, c.classId)) === "closed",
-    from: period.startDate,
-    to: period.endDate,
+    month: month ?? null,
+    from,
+    to,
     results,
     perPeriod: [],
   };

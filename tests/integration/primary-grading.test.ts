@@ -1,7 +1,7 @@
-// École pilote primaire, étapes Pa à Pd : barème par matière (H169), moyenne en points (H170),
+// École pilote primaire, étapes Pa à Pe : barème par matière (H169), moyenne en points (H170),
 // matière non notée (H175), appréciations automatiques (H171), rang alphabétique (H173) et décision
-// proposée avec rachat (H174), trimestre par mois (H164 à H166), de la grille jusqu'au bulletin et au
-// conseil de classe.
+// proposée avec rachat (H174), trimestre par mois (H164 à H166), bulletin mensuel (H168), de la grille
+// jusqu'au bulletin, au conseil de classe et à l'espace parents.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Principal } from "@/server/auth/permissions";
 import { closeDb } from "@/server/db/client";
@@ -11,7 +11,10 @@ import {
   listCourses,
   saveGrades,
 } from "@/modules/grading/assessments";
-import { getBulletins } from "@/modules/grading/bulletins";
+import { getBulletins, monthPublication, publishBulletins } from "@/modules/grading/bulletins";
+import { getChildBulletins, getPublishedBulletin } from "@/modules/parents/child";
+import { requestParentCode, verifyParentCode } from "@/server/auth/parent";
+import { FakeSmsProvider } from "@/server/sms";
 import { ANNUAL, getCouncil, saveCouncil, validateCouncil } from "@/modules/grading/council";
 import { GradingError } from "@/modules/grading/errors";
 import { closePeriod, getClassResults } from "@/modules/grading/results";
@@ -374,5 +377,68 @@ describe("Trimestre par mois et résultats d'un mois (H164 à H166)", () => {
 
     // Un mois inconnu de la période : la période entière.
     expect((await getClassResults(director(), ce2Class, t1, "2027-05")).month).toBeNull();
+  });
+});
+
+describe("Bulletin mensuel (H168)", () => {
+  const bulletinNotices = async () =>
+    (
+      await adminQuery<{ n: number }>(
+        "select count(*)::int as n from pgboss.job where name = 'notifications' and singleton_key like 'bulletin:%'",
+      )
+    ).rows[0].n;
+
+  it("projet puis publication sans conseil ; publier à nouveau ne prévient pas deux fois", async () => {
+    const draft = await getBulletins(director(), ce2Class, t1, "2026-10");
+    expect(draft.published).toBe(false);
+    expect(draft.month).toBe("2026-10");
+    const ada = draft.bulletins.find((b) => b.student.lastName === "ADA")!;
+    expect([ada.month, ada.average, ada.rank]).toEqual(["2026-10", 10, 1]);
+    expect(await monthPublication(director(), ce2Class, t1, "2026-10")).toBeNull();
+
+    const before = await bulletinNotices();
+    expect(await publishBulletins(director(), ce2Class, t1, "2026-10")).toBe(5);
+    expect(await bulletinNotices()).toBe(before + 5);
+    expect(await monthPublication(director(), ce2Class, t1, "2026-10")).toBeInstanceOf(Date);
+    expect(await publishBulletins(director(), ce2Class, t1, "2026-10")).toBe(5);
+    expect(await bulletinNotices()).toBe(before + 5);
+
+    const { rows } = await adminQuery<{ kind: string; month: string; n: number }>(
+      `select kind::text, month, count(*)::int as n from report_cards
+       where month is not null and published_at is not null group by 1, 2`,
+    );
+    expect(rows).toEqual([{ kind: "month", month: "2026-10", n: 5 }]);
+    const published = await getBulletins(director(), ce2Class, t1, "2026-10");
+    expect(published.published).toBe(true);
+  });
+
+  it("mois sans note : refusé ; la fiche du trimestre reste distincte", async () => {
+    await expect(publishBulletins(director(), ce2Class, t1, "2027-01")).rejects.toSatisfy(
+      (e: unknown) => e instanceof GradingError && e.code === "monthNotFound",
+    );
+    // Le trimestre exige toujours le conseil validé.
+    await expect(publishBulletins(director(), ce2Class, t1)).rejects.toSatisfy(
+      (e: unknown) => e instanceof GradingError && e.code === "councilNotValidated",
+    );
+  });
+
+  it("le parent voit le bulletin du mois de son enfant, jamais celui d'un autre", async () => {
+    const sms = new FakeSmsProvider();
+    const at = new Date("2026-11-23T08:00:00Z");
+    await requestParentCode("06 700 40 01", sms, at);
+    const login = await verifyParentCode("06 700 40 01", sms.sent[0].body.match(/\d{6}/)![0], at);
+    if (!login.ok) throw new Error("connexion parent impossible");
+    const parent = login.principal;
+
+    const list = await getChildBulletins(parent, pupil.ADA);
+    expect(list.bulletins.map((b) => b.label)).toEqual(["Bulletin du mois — octobre 2026"]);
+    const mine = await getPublishedBulletin(parent, list.bulletins[0].reportCardId);
+    expect(mine?.bulletin.student.lastName).toBe("ADA");
+
+    const { rows } = await adminQuery<{ id: string }>(
+      "select id from report_cards where enrollment_id = $1 and month = '2026-10'",
+      [pupil.BOB],
+    );
+    expect(await getPublishedBulletin(parent, rows[0].id)).toBeNull();
   });
 });

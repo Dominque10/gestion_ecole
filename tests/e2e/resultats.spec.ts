@@ -140,4 +140,15 @@ test("résultats d'un mois : seules les notes du mois comptent, compositions exc
   );
   // Pas de clôture ni de conseil pour un mois.
   await expect(page.getByRole("heading", { name: "Clôture de la période" })).toHaveCount(0);
+
+  // Bulletins du mois (H168) : publiés directement par la direction, puis publiables à nouveau.
+  await expect(
+    page.getByRole("heading", { name: "Bulletins du mois — octobre 2026" }),
+  ).toBeVisible();
+  page.once("dialog", (dialog) => void dialog.accept());
+  await page.getByRole("button", { name: "Publier les bulletins du mois" }).click();
+  await expect(page.getByText(/Bulletins du mois publiés le/)).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Publier à nouveau (après correction)" }),
+  ).toBeVisible();
 });

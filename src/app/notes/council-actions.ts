@@ -131,10 +131,12 @@ export async function publishBulletinsAction(
   const { principal } = await requireAction("reportcards:publish");
   let count: number;
   try {
+    const month = formData.get("mois");
     count = await publishBulletins(
       principal,
       String(formData.get("classe") ?? ""),
       String(formData.get("periode") ?? ""),
+      month === null ? undefined : String(month),
     );
   } catch (error) {
     return state("error", refusalMessage(error));

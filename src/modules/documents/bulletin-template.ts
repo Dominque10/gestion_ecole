@@ -2,6 +2,7 @@
 // tableau des matières, résultats, appréciations, absences, cachet et signature (hypothèse B2 : format
 // à ajuster dès qu'une école fournira son modèle).
 import type { Bulletin } from "@/modules/grading/bulletins";
+import { formatMonth } from "@/lib/dates";
 import { BRAND, BRAND_SOFT, escapeHtml, htmlDocument } from "./html";
 import type { SchoolHeader } from "./school-templates";
 
@@ -31,7 +32,11 @@ function head(school: SchoolHeader, b: Bulletin): string {
   const logo = school.logo
     ? `<td style="width:64px"><img src="${school.logo}" alt="" style="max-height:60px;max-width:60px"></td>`
     : "";
-  const title = b.annual ? "Bulletin annuel" : `Bulletin de notes — ${escapeHtml(b.periodLabel)}`;
+  const title = b.annual
+    ? "Bulletin annuel"
+    : b.month
+      ? `Bulletin mensuel — ${escapeHtml(formatMonth(b.month))}`
+      : `Bulletin de notes — ${escapeHtml(b.periodLabel)}`;
   return `<table><tr>${logo}
   <td><div class="big">${escapeHtml(school.name)}</div>
   ${school.address ? `<div>${escapeHtml(school.address)}</div>` : ""}

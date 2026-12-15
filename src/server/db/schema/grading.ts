@@ -165,7 +165,8 @@ export const grades = pgTable(
   ],
 );
 
-export const reportCardKind = pgEnum("report_card_kind", ["period", "annual"]);
+/** Fiche de période, annuelle, ou bulletin mensuel (école pilote n° 1, H168). */
+export const reportCardKind = pgEnum("report_card_kind", ["period", "annual", "month"]);
 /** Décision de fin d'année du conseil de classe (hypothèse H99). */
 export const councilDecision = pgEnum("council_decision", [
   "promoted",
@@ -190,8 +191,10 @@ export const reportCards = pgTable(
     academicYearId: uuid("academic_year_id").notNull(),
     enrollmentId: uuid("enrollment_id").notNull(),
     kind: reportCardKind("kind").notNull(),
-    /** Période (fiche de période) ; vide pour la fiche annuelle. */
+    /** Période (fiche de période, ou période du mois) ; vide pour la fiche annuelle. */
     periodId: uuid("period_id"),
+    /** Mois du bulletin mensuel, « AAAA-MM » (H164) ; vide pour les autres fiches. */
+    month: text("month"),
     /** Appréciation de chaque matière : { [matière]: { text, by, at } }. */
     subjectComments: jsonb("subject_comments").notNull().default({}),
     generalComment: text("general_comment"),
@@ -220,7 +223,13 @@ export const reportCards = pgTable(
       columns: [t.periodId, t.academicYearId, t.schoolId],
       foreignColumns: [periods.id, periods.academicYearId, periods.schoolId],
     }),
-    check("report_cards_kind_period", sql`(${t.kind} = 'period') = (${t.periodId} is not null)`),
+    // Comparaisons en texte : la valeur « month » est ajoutée dans la même migration, et PostgreSQL
+    // refuse d'utiliser une valeur d'énumération dans la transaction qui la crée.
+    check("report_cards_kind_period", sql`(${t.kind}::text = 'annual') = (${t.periodId} is null)`),
+    check(
+      "report_cards_kind_month",
+      sql`(${t.kind}::text = 'month') = (${t.month} is not null) and (${t.month} is null or ${t.month} ~ '^[0-9]{4}-(0[1-9]|1[0-2])$')`,
+    ),
     check("report_cards_decision_annual", sql`${t.decision} is null or ${t.kind} = 'annual'`),
     uniqueIndex("report_cards_one_per_period")
       .on(t.enrollmentId, t.periodId)
@@ -228,6 +237,9 @@ export const reportCards = pgTable(
     uniqueIndex("report_cards_one_annual")
       .on(t.enrollmentId)
       .where(sql`${t.kind} = 'annual'`),
+    uniqueIndex("report_cards_one_per_month")
+      .on(t.enrollmentId, t.month)
+      .where(sql`${t.month} is not null`),
     index("report_cards_school_idx").on(t.schoolId),
   ],
 );

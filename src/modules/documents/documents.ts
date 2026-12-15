@@ -42,11 +42,16 @@ export const DocumentRequestSchema = z.discriminatedUnion("kind", [
     enrollmentId: z.uuid(),
     type: z.enum(["schooling", "radiation"]),
   }),
-  // Bulletins d'une classe (3g) : période (identifiant) ou année (« annee »).
+  // Bulletins d'une classe (3g) : période (identifiant) ou année (« annee ») ; un mois de la
+  // période pour les bulletins mensuels (H168).
   z.object({
     kind: z.literal("bulletins"),
     classId: z.uuid(),
     periodKey: z.union([z.uuid(), z.literal("annee")]),
+    month: z
+      .string()
+      .regex(/^\d{4}-(0[1-9]|1[0-2])$/)
+      .optional(),
   }),
   // Bulletin publié d'un enfant, pour son parent (4b).
   z.object({ kind: z.literal("bulletin"), reportCardId: z.uuid() }),
@@ -90,7 +95,9 @@ export async function checkDocumentRequest(
       return certificateFileName(certificate, data.type);
     }
     case "bulletins":
-      return bulletinsFileName(await getBulletins(principal, data.classId, data.periodKey));
+      return bulletinsFileName(
+        await getBulletins(principal, data.classId, data.periodKey, data.month),
+      );
     case "bulletin": {
       const found = await getPublishedBulletin(principal, data.reportCardId);
       if (!found) throw new StudentError("documentNotFound");
@@ -102,12 +109,12 @@ export async function checkDocumentRequest(
 }
 
 function bulletinFileName(b: Bulletin): string {
-  const what = b.annual ? "annuel" : slug(b.periodLabel);
+  const what = b.annual ? "annuel" : b.month ? `mois-${b.month}` : slug(b.periodLabel);
   return `bulletin-${b.student.matricule}-${what}.pdf`;
 }
 
 function bulletinsFileName(set: BulletinSet): string {
-  const what = set.annual ? "annuel" : slug(set.periodLabel);
+  const what = set.annual ? "annuel" : set.month ? `mois-${set.month}` : slug(set.periodLabel);
   return `bulletins-${slug(set.className)}-${what}${set.published ? "" : "-projet"}.pdf`;
 }
 
@@ -222,7 +229,12 @@ export async function renderDocument(raw: unknown): Promise<RenderedDocument> {
       return pdfResult(certificateFileName(data, job.request.type), html);
     }
     case "bulletins": {
-      const set = await getBulletins(principal, job.request.classId, job.request.periodKey);
+      const set = await getBulletins(
+        principal,
+        job.request.classId,
+        job.request.periodKey,
+        job.request.month,
+      );
       const html = bulletinsHtml(await schoolHeader(principal), set.bulletins, {
         draft: !set.published,
         printedOn: set.publishedAt ? set.publishedAt.toISOString() : todayInBrazzaville(),

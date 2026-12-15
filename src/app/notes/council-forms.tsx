@@ -105,16 +105,15 @@ export function ReopenCouncilForm({ hidden }: { hidden: Record<string, string> }
 export function PublishBulletinsForm({
   hidden,
   className,
+  label = t("bulletins.publish"),
+  confirm = t("bulletins.publishConfirm", { classe: className }),
 }: {
   hidden: Record<string, string>;
   className: string;
+  label?: string;
+  confirm?: string;
 }) {
   return (
-    <ActionForm
-      action={publishBulletinsAction}
-      hidden={hidden}
-      label={t("bulletins.publish")}
-      confirm={t("bulletins.publishConfirm", { classe: className })}
-    />
+    <ActionForm action={publishBulletinsAction} hidden={hidden} label={label} confirm={confirm} />
   );
 }

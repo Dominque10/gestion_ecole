@@ -80,6 +80,7 @@ export async function startOnlinePayment(
   schedule: (job: IntentJob) => Promise<void> = scheduleCheck,
 ): Promise<string> {
   authorize(principal, "payments:pay-online");
+  if (provider.name === "none") throw new FinanceError("onlineUnavailable");
   const parsed = OnlinePaymentSchema.safeParse(input);
   if (!parsed.success) throw new FinanceError("onlineInvalid");
   const data = parsed.data;

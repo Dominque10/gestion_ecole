@@ -17,6 +17,7 @@ import {
   type ChildBulletins,
 } from "@/modules/parents/child";
 import { requireAction } from "@/server/auth/session";
+import { onlinePaymentEnabled } from "@/server/env";
 import {
   getChildAnnouncements,
   type ChildAnnouncement,
@@ -122,12 +123,16 @@ function Fees({ account, enrollmentId }: { account: ChildAccount; enrollmentId: 
                 {t("parentSpace.overdue", { montant: formatXAF(account.overdue) })}
               </p>
             )}
-            <Link
-              href={`/parent/enfant/${enrollmentId}/payer`}
-              className="bg-brand mt-3 flex min-h-12 items-center justify-center rounded-md px-4 text-center font-semibold text-white"
-            >
-              {t("online.payButton")}
-            </Link>
+            {onlinePaymentEnabled() ? (
+              <Link
+                href={`/parent/enfant/${enrollmentId}/payer`}
+                className="bg-brand mt-3 flex min-h-12 items-center justify-center rounded-md px-4 text-center font-semibold text-white"
+              >
+                {t("online.payButton")}
+              </Link>
+            ) : (
+              <p className="text-muted mt-3">{t("online.payAtSchool")}</p>
+            )}
           </>
         )}
       </div>

@@ -41,6 +41,10 @@ Contraintes du terrain à garder en tête en permanence :
   - ✅ Sf – Guide d'exploitation complet (`docs/exploitation.md`, chapitres 1 à 7 ; 8 : démonstration), `deploy/install.sh` (aussi lancé par
     la CI : `--skip-system --non-interactive`), `deploy/update.sh`, `.env.production.example` ; hypothèses H155 à H158
     validées (D37). **Jalon restant : installation chronométrée sur un vrai VPS vide** (essai local : 6 min 28 s, hors système)
+  - ✅ Sans prestataire (H182 à H186) : `PAYMENT_PROVIDER` / `SMS_PROVIDER` / `WHATSAPP_PROVIDER=none` accepté en production
+    (par défaut dans `install.sh` hors démonstration) : espace parents fermé (`reason: "unavailable"`), bouton « Payer »
+    masqué (`onlinePaymentEnabled`), messages notés « non envoyé » (`noProvider`). Pages d'erreur françaises :
+    `src/app/not-found.tsx`, `error.tsx`, `global-error.tsx` (`ErrorPanel`) ; Next 16.4 : la fonction s'appelle `retry`
   - ✅ Sg – Site de démonstration (D38) : `DEMO_SITE=true` (distinct de `DEMO_MODE`, H159) ; école fictive créée par les
     fonctions métier (`src/modules/demo/`, `pnpm demo:seed [--reset|--nightly]`), service Compose `demo`
     (`COMPOSE_PROFILES=demo`) qui la remet à neuf chaque nuit ; comptes affichés sur `/connexion`, code parent à l'écran ;

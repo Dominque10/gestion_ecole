@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { ForbiddenError, type Principal } from "@/server/auth/permissions";
 import { closeDb } from "@/server/db/client";
 import { closeJobQueue } from "@/server/jobs";
-import { FakeSmsProvider, type Channel } from "@/server/sms";
+import { DisabledMessageProvider, FakeSmsProvider, type Channel } from "@/server/sms";
 import { processNotice, scheduleNotice } from "@/modules/notifications/notices";
 import {
   getNotificationSettings,
@@ -251,5 +251,26 @@ describe("Bulletin publié à nouveau (H181)", () => {
     expect(await processNotice(job, providers)).toBe("sent");
     expect(await processNotice(job, providers)).toBe("alreadySent");
     expect(whatsapp.sent.length).toBe(before + 1);
+  });
+});
+
+describe("Sans prestataire (« none »)", () => {
+  it("rien n'est envoyé : message noté « non envoyé », jamais réessayé", async () => {
+    const none = new DisabledMessageProvider("whatsapp");
+    const paymentId = await payment("ADA", 5_000, "MESSA-2026-00009");
+    const job = { type: "receipt" as const, ...base(), enrollmentId: kid.ADA, paymentId };
+    expect(await processNotice(job, () => none)).toBe("noProvider");
+    expect(await processNotice(job, () => none)).toBe("alreadySent");
+    const { rows } = await adminQuery<{ status: string; error: string; cost: number }>(
+      "select status, error, cost from notifications where reference_id = $1",
+      [paymentId],
+    );
+    expect(rows).toEqual([
+      {
+        status: "skipped",
+        error: "Aucun service d'envoi de messages n'est encore branché.",
+        cost: 0,
+      },
+    ]);
   });
 });

@@ -106,6 +106,8 @@ else
   APP_DB_PASSWORD=$(openssl rand -hex 24)
   AUTH_SECRET=$(openssl rand -base64 32)
   PAYMENT_WEBHOOK_SECRET=$(openssl rand -hex 32)
+  # Démonstration : faux prestataires. Vraie école sans contrat (B4, B5) : aucun prestataire (« none »).
+  if [ "$DEMO_MODE" = true ]; then PROVIDER=fake; else PROVIDER=none; fi
   # Clé des sauvegardes : 32 caractères en groupes de 4, facile à recopier sur papier.
   NEW_BACKUP_KEY=$(openssl rand -hex 16 | sed 's/.\{4\}/&-/g; s/-$//')
   BACKUP_PASSWORD="${BACKUP_PASSWORD:-$NEW_BACKUP_KEY}"
@@ -121,10 +123,10 @@ AUTH_SECRET=$AUTH_SECRET
 DEMO_MODE=$DEMO_MODE
 DEMO_SITE=$DEMO_SITE
 $( [ "$DEMO_SITE" = true ] && echo "COMPOSE_PROFILES=demo" )
-PAYMENT_PROVIDER=fake
+PAYMENT_PROVIDER=$PROVIDER
 PAYMENT_WEBHOOK_SECRET=$PAYMENT_WEBHOOK_SECRET
-SMS_PROVIDER=fake
-WHATSAPP_PROVIDER=fake
+SMS_PROVIDER=$PROVIDER
+WHATSAPP_PROVIDER=$PROVIDER
 BACKUP_REPOSITORY=$BACKUP_REPOSITORY
 BACKUP_ACCESS_KEY_ID=$BACKUP_ACCESS_KEY_ID
 BACKUP_SECRET_ACCESS_KEY=$BACKUP_SECRET_ACCESS_KEY

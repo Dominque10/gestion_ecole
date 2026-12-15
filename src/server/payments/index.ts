@@ -102,13 +102,34 @@ export class FakeMobileMoneyProvider implements MobileMoneyProvider {
   }
 }
 
+/**
+ * Aucun prestataire (« none ») : pas de paiement en ligne ; les parents paient à la caisse. Tout message
+ * de confirmation est rejeté, la réconciliation ne trouve rien.
+ */
+export class DisabledPaymentProvider implements MobileMoneyProvider {
+  readonly name = "none";
+  async requestPayment(): Promise<{ providerRef: string }> {
+    throw new Error("Paiement en ligne désactivé (PAYMENT_PROVIDER=none)");
+  }
+  async getStatus(providerRef: string): Promise<PaymentEvent> {
+    return { providerRef, status: "pending" };
+  }
+  parseWebhook(): PaymentEvent | null {
+    return null;
+  }
+  async listTransactions(): Promise<PaymentEvent[]> {
+    return [];
+  }
+}
+
 let provider: MobileMoneyProvider | undefined;
 
 export function getPaymentProvider(): MobileMoneyProvider {
   if (provider) return provider;
   const name = process.env.PAYMENT_PROVIDER || "fake";
-  if (name !== "fake") throw new Error(`Prestataire de paiement inconnu : ${name} (choix B4)`);
-  provider = new FakeMobileMoneyProvider();
+  if (name === "none") provider = new DisabledPaymentProvider();
+  else if (name === "fake") provider = new FakeMobileMoneyProvider();
+  else throw new Error(`Prestataire de paiement inconnu : ${name} (choix B4)`);
   return provider;
 }
 

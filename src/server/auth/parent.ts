@@ -17,7 +17,8 @@ export const CODE_TTL_MS = 10 * 60 * 1000;
 export const CODE_RESEND_MS = 60 * 1000;
 export const PARENT_SESSION_MS = 30 * 24 * 60 * 60 * 1000;
 
-export type CodeRequestResult = { ok: true } | { ok: false; reason: "phone" | "sending" };
+export type CodeRequestResult =
+  { ok: true } | { ok: false; reason: "phone" | "sending" | "unavailable" };
 
 const codeHash = (userId: string, code: string) => hashToken(`${userId}:${code}`);
 
@@ -31,6 +32,8 @@ export async function requestParentCode(
   now = new Date(),
   resendMs = CODE_RESEND_MS,
 ): Promise<CodeRequestResult> {
+  // Pas de prestataire SMS (« none ») : pas de code, donc pas d'espace parents pour l'instant.
+  if (provider.disabled) return { ok: false, reason: "unavailable" };
   const phone = normalizePhone(rawPhone);
   if (!phone) return { ok: false, reason: "phone" };
   const toSend = await withAuth(async (tx) => {

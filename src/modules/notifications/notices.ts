@@ -64,7 +64,8 @@ export async function scheduleNotice(job: NoticeJob): Promise<void> {
   });
 }
 
-export type NoticeOutcome = "sent" | "nothingToSend" | "alreadySent" | "noPhone" | "capReached";
+export type NoticeOutcome =
+  "sent" | "nothingToSend" | "alreadySent" | "noPhone" | "capReached" | "noProvider";
 
 type Delivery = {
   schoolId: string;
@@ -205,6 +206,11 @@ async function deliver(
       }
     });
 
+  // Aucun prestataire pour ce canal (« none ») : message noté comme non envoyé, jamais réessayé.
+  if (providers(prepared.channel).disabled) {
+    await record({ status: "skipped", error: t("notifications.noProvider") });
+    return "noProvider";
+  }
   if (prepared.capReached) {
     await record({ status: "skipped", error: t("notifications.capReached") });
     return "capReached";

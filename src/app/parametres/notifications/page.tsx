@@ -5,6 +5,7 @@ import { formatDateTime } from "@/lib/dates";
 import { formatXAF } from "@/lib/money";
 import { getNotificationSettings, listSentMessages } from "@/modules/notifications/settings";
 import { requireAction } from "@/server/auth/session";
+import { messageChannelEnabled } from "@/server/env";
 import { NotificationSettingsForm } from "./settings-form";
 
 export const metadata: Metadata = { title: t("notifications.title") };
@@ -29,6 +30,11 @@ async function Content() {
   ]);
   return (
     <>
+      {!messageChannelEnabled(settings.channel) && (
+        <p className="bg-warn-soft border-warn-line rounded-md border p-3">
+          {t("notifications.noProviderBanner", { canal: settings.channel.toUpperCase() })}
+        </p>
+      )}
       <NotificationSettingsForm settings={settings} />
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">{t("notifications.logTitle")}</h2>

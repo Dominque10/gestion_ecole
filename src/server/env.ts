@@ -6,8 +6,11 @@
 import path from "node:path";
 import { z } from "zod";
 
-/** Prestataires disponibles aujourd'hui : uniquement les faux (choix B4, B5 à venir). */
-const KNOWN_PROVIDERS = ["fake"] as const;
+/**
+ * Prestataires disponibles aujourd'hui : les faux (choix B4, B5 à venir), ou « none » : une école qui
+ * démarre sans contrat de SMS ou de paiement mobile (messages non envoyés, paiement à la caisse).
+ */
+const KNOWN_PROVIDERS = ["fake", "none"] as const;
 
 const EnvSchema = z.object({
   NODE_ENV: z.string().optional(),
@@ -123,11 +126,25 @@ export function productionEnvProblems(input: Env = process.env): string[] {
     }
   }
 
-  if (!demo && (env.PAYMENT_WEBHOOK_SECRET ?? "").length < 32) {
+  // Sans paiement en ligne, aucun message de confirmation à vérifier : pas de secret exigé.
+  if (!demo && env.PAYMENT_PROVIDER !== "none" && (env.PAYMENT_WEBHOOK_SECRET ?? "").length < 32) {
     problems.push("PAYMENT_WEBHOOK_SECRET manquant ou trop court (32 caractères au moins)");
   }
 
   return problems;
+}
+
+/** Paiement en ligne proposé aux parents (PAYMENT_PROVIDER différent de « none »). */
+export function onlinePaymentEnabled(env: Env = process.env): boolean {
+  return env.PAYMENT_PROVIDER !== "none";
+}
+
+/** Un prestataire existe pour ce canal (SMS_PROVIDER ou WHATSAPP_PROVIDER différent de « none »). */
+export function messageChannelEnabled(
+  channel: "sms" | "whatsapp",
+  env: Env = process.env,
+): boolean {
+  return (channel === "sms" ? env.SMS_PROVIDER : env.WHATSAPP_PROVIDER) !== "none";
 }
 
 /** Au démarrage : en production, arrête le processus si la configuration n'est pas sûre. */

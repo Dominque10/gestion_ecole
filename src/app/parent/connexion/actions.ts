@@ -26,7 +26,13 @@ export async function requestCodeAction(
       step: "phone",
       phone,
       message: null,
-      error: t(result.reason === "phone" ? "parent.phoneInvalid" : "parent.sendingFailed"),
+      error: t(
+        result.reason === "phone"
+          ? "parent.phoneInvalid"
+          : result.reason === "unavailable"
+            ? "parent.unavailable"
+            : "parent.sendingFailed",
+      ),
     };
   }
   const message = shownCode

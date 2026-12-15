@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { isDemoMode, isDemoSite, productionEnvProblems } from "./env";
+import {
+  isDemoMode,
+  isDemoSite,
+  messageChannelEnabled,
+  onlinePaymentEnabled,
+  productionEnvProblems,
+} from "./env";
 
 /** Configuration de production complète, avec un vrai prestataire imaginaire remplacé par « fake ». */
 const demo = {
@@ -55,6 +61,18 @@ describe("productionEnvProblems", () => {
     expect(
       productionEnvProblems({ ...base, PAYMENT_WEBHOOK_SECRET: "s".repeat(32) }).join("\n"),
     ).not.toMatch(/PAYMENT_WEBHOOK_SECRET/);
+  });
+
+  it("accepte une vraie école sans prestataire (none), sans secret de paiement", () => {
+    expect(
+      productionEnvProblems({
+        ...demo,
+        DEMO_MODE: undefined,
+        PAYMENT_PROVIDER: "none",
+        SMS_PROVIDER: "none",
+        WHATSAPP_PROVIDER: "none",
+      }),
+    ).toEqual([]);
   });
 
   it("exige la base avec le compte app_user", () => {
@@ -139,5 +157,16 @@ describe("isDemoSite", () => {
     expect(isDemoSite({ DEMO_SITE: "true", DEMO_MODE: "false" })).toBe(false);
     expect(isDemoSite({ DEMO_MODE: "true" })).toBe(false);
     expect(isDemoSite({ DEMO_SITE: "1", DEMO_MODE: "true" })).toBe(false);
+  });
+});
+
+describe("onlinePaymentEnabled et messageChannelEnabled", () => {
+  it("sont coupés seulement par la valeur « none »", () => {
+    expect(onlinePaymentEnabled({ PAYMENT_PROVIDER: "none" })).toBe(false);
+    expect(onlinePaymentEnabled({ PAYMENT_PROVIDER: "fake" })).toBe(true);
+    expect(onlinePaymentEnabled({})).toBe(true);
+    expect(messageChannelEnabled("sms", { SMS_PROVIDER: "none" })).toBe(false);
+    expect(messageChannelEnabled("sms", { WHATSAPP_PROVIDER: "none" })).toBe(true);
+    expect(messageChannelEnabled("whatsapp", { WHATSAPP_PROVIDER: "none" })).toBe(false);
   });
 });

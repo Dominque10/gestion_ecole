@@ -9,6 +9,8 @@ export interface SmsProvider {
   readonly channel: Channel;
   /** Coût unitaire indicatif en FCFA (vérification du plafond avant l'envoi). */
   readonly unitCost: number;
+  /** Aucun prestataire pour ce canal (« none ») : rien n'est envoyé. */
+  readonly disabled?: boolean;
   /** Envoie un message ; lève une erreur si le prestataire refuse ou ne répond pas (nouvel essai). */
   send(to: string, body: string): Promise<{ ref: string; cost: number }>;
 }
@@ -47,6 +49,16 @@ export class FakeSmsProvider implements SmsProvider {
   }
 }
 
+/** Aucun prestataire (« none ») : l'école n'a pas encore de contrat ; aucun message ne part. */
+export class DisabledMessageProvider implements SmsProvider {
+  readonly unitCost = 0;
+  readonly disabled = true;
+  constructor(readonly channel: Channel) {}
+  async send(): Promise<{ ref: string; cost: number }> {
+    throw new Error(`Aucun prestataire ${this.channel.toUpperCase()} configuré`);
+  }
+}
+
 const providers: Partial<Record<Channel, SmsProvider>> = {};
 
 /** Prestataire d'un canal (SMS : codes de connexion et alertes ; WhatsApp : au choix de l'école). */
@@ -55,8 +67,9 @@ export function getMessageProvider(channel: Channel): SmsProvider {
   if (existing) return existing;
   const name =
     (channel === "sms" ? process.env.SMS_PROVIDER : process.env.WHATSAPP_PROVIDER) || "fake";
-  if (name !== "fake") throw new Error(`Prestataire ${channel} inconnu : ${name} (choix B5)`);
-  providers[channel] = new FakeSmsProvider(channel);
+  if (name === "none") providers[channel] = new DisabledMessageProvider(channel);
+  else if (name === "fake") providers[channel] = new FakeSmsProvider(channel);
+  else throw new Error(`Prestataire ${channel} inconnu : ${name} (choix B5)`);
   return providers[channel];
 }
 

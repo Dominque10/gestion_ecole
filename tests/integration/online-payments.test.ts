@@ -5,7 +5,7 @@ import type { Principal } from "@/server/auth/permissions";
 import { requestParentCode, verifyParentCode } from "@/server/auth/parent";
 import { closeDb, withSchool } from "@/server/db/client";
 import { paymentIntents } from "@/server/db/schema";
-import { FakeMobileMoneyProvider, signBody } from "@/server/payments";
+import { DisabledPaymentProvider, FakeMobileMoneyProvider, signBody } from "@/server/payments";
 import { FakeSmsProvider } from "@/server/sms";
 import { FinanceError } from "@/modules/finance/errors";
 import {
@@ -143,6 +143,22 @@ const start = (
 
 describe("Lancer un paiement", () => {
   let intent: string;
+
+  it("sans prestataire (« none ») : paiement en ligne refusé ; tout message de confirmation rejeté", async () => {
+    const none = new DisabledPaymentProvider();
+    await expectFinanceError(
+      startOnlinePayment(
+        parent,
+        { enrollmentId: kid.ADA, invoiceIds: [inv.t1], phone: "06 620 00 01", operator: "airtel" },
+        none,
+        schedule,
+      ),
+      "onlineUnavailable",
+    );
+    const body = JSON.stringify({ providerRef: "x", status: "succeeded" });
+    expect((await handlePaymentWebhook(body, signBody(body, SECRET), none)).status).toBe(401);
+    expect(scheduled).toHaveLength(0);
+  });
 
   it("refuse une demande vide, une échéance d'un autre enfant, un numéro illisible", async () => {
     await expectFinanceError(start([]), "onlineInvalid");

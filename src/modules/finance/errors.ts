@@ -24,7 +24,8 @@ export type FinanceErrorCode =
   | "onlineInvalid"
   | "onlinePhone"
   | "onlinePending"
-  | "onlineProviderDown";
+  | "onlineProviderDown"
+  | "onlineUnavailable";
 
 export class FinanceError extends Error {
   constructor(

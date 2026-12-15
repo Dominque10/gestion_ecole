@@ -7,6 +7,7 @@ import { todayInBrazzaville } from "@/lib/dates";
 import { getChildAccount, getChildSummary } from "@/modules/parents/child";
 import { getUserPhone } from "@/server/auth/parent";
 import { requireAction } from "@/server/auth/session";
+import { onlinePaymentEnabled } from "@/server/env";
 import { PayForm } from "./pay-form";
 
 export const metadata: Metadata = { title: t("online.payTitle") };
@@ -26,6 +27,8 @@ export default function PayPage({ params }: Props) {
 async function Content({ params }: Props) {
   const { principal } = await requireAction("payments:pay-online");
   const { enrollmentId } = await params;
+  // Paiement en ligne désactivé (PAYMENT_PROVIDER=none) : retour à la page de l'enfant.
+  if (!onlinePaymentEnabled()) redirect(`/parent/enfant/${enrollmentId}`);
   const child = await getChildSummary(principal, enrollmentId);
   if (!child) redirect("/parent");
   const [account, phone] = await Promise.all([

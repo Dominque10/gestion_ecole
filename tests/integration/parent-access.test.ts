@@ -11,7 +11,7 @@ import {
 } from "@/server/auth/parent";
 import { closeDb, withSchool } from "@/server/db/client";
 import { attendance, grades, guardians, invoices, reportCards, students } from "@/server/db/schema";
-import { FakeSmsProvider } from "@/server/sms";
+import { DisabledMessageProvider, FakeSmsProvider } from "@/server/sms";
 import { addDefaultLevels, listLevels } from "@/modules/settings/levels";
 import { addStaff } from "@/modules/settings/staff";
 import { createYear, activateYear } from "@/modules/settings/years";
@@ -118,6 +118,13 @@ describe("Code de connexion par SMS", () => {
       [PARENT_E164],
     );
     expect(rows[0].otp_hash).not.toContain(lastCode(sms));
+  });
+
+  it("sans prestataire SMS (« none ») : connexion impossible, annoncée ; aucun code créé", async () => {
+    expect(await requestParentCode(PARENT, new DisabledMessageProvider("sms"))).toEqual({
+      ok: false,
+      reason: "unavailable",
+    });
   });
 
   it("5 codes faux : blocage 15 minutes", async () => {

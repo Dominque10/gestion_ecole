@@ -25,6 +25,17 @@ export const fr = {
     placeholder: "La plateforme est en cours de construction.",
     login: "Se connecter",
   },
+  errorPages: {
+    notFoundTitle: "Page introuvable",
+    notFoundText:
+      "Cette page n'existe pas ou n'existe plus. Vérifiez l'adresse, ou revenez à l'accueil.",
+    errorTitle: "Un problème est survenu",
+    errorText:
+      "La page n'a pas pu s'afficher. Ce n'est pas de votre faute : réessayez dans un instant. Si le problème continue, prévenez la direction de l'école.",
+    retry: "Réessayer",
+    home: "Revenir à l'accueil",
+    code: "Référence à donner au support : {code}",
+  },
   login: {
     title: "Connexion",
     welcome: "Bienvenue",
@@ -843,6 +854,8 @@ export const fr = {
       onlinePending:
         "Un paiement est déjà en attente de confirmation sur votre téléphone. Attendez quelques minutes avant d'en lancer un autre.",
       onlineProviderDown: "Le service de paiement ne répond pas. Réessayez dans un instant.",
+      onlineUnavailable:
+        "Le paiement en ligne n'est pas encore ouvert dans cette école : payez à la caisse.",
     },
     paidLine: "Payé : {montant}",
     remainingLine: "Reste : {montant}",
@@ -1128,6 +1141,8 @@ export const fr = {
     resend: "Je n'ai rien reçu : renvoyer un code",
     phoneInvalid: "Numéro de téléphone non reconnu. Exemple : 06 123 45 67.",
     sendingFailed: "L'envoi du SMS n'a pas marché. Réessayez dans un instant.",
+    unavailable:
+      "L'espace parents n'est pas encore ouvert : l'école vous préviendra dès qu'il le sera.",
     codeInvalid: "Code incorrect ou expiré. Vérifiez le SMS ou demandez un nouveau code.",
     locked: "Trop d'essais. Réessayez après {heure}.",
     staffLink: "Entrer avec un code SMS",
@@ -1199,6 +1214,9 @@ export const fr = {
       skipped: "non envoyé (plafond)",
     },
     capReached: "Plafond mensuel de l'école atteint.",
+    noProvider: "Aucun service d'envoi de messages n'est encore branché.",
+    noProviderBanner:
+      "Aucun service d'envoi de {canal} n'est encore branché sur ce serveur : les messages aux parents ne partent pas (ils sont notés « non envoyé » ci-dessous). Vous pouvez déjà préparer les modèles.",
     annual: "année",
   },
   online: {
@@ -1212,6 +1230,7 @@ export const fr = {
     refused: "Paiement refusé par l'opérateur.",
     expired: "Pas de confirmation reçue dans l'heure.",
     payButton: "Payer en ligne (Airtel Money, MTN MoMo)",
+    payAtSchool: "Paiement à la caisse de l'école (espèces ou Mobile Money).",
     payTitle: "Payer en ligne",
     payIntro:
       "Cochez ce que vous voulez payer, choisissez votre opérateur, puis confirmez sur votre téléphone.",

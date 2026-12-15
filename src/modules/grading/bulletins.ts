@@ -44,6 +44,9 @@ export type BulletinSubject = {
   classAverage: number | null;
   highest: number | null;
   lowest: number | null;
+  /** Appréciation automatique (H171 ; absente dans les bulletins publiés avant l'étape Pb). */
+  appreciation?: string | null;
+  /** Observation libre de l'enseignant. */
   comment: string;
 };
 
@@ -76,6 +79,8 @@ export type Bulletin = {
   rank: number | null;
   tied: boolean;
   mention: string;
+  /** Appréciation automatique de la moyenne générale (absente avant l'étape Pb). */
+  appreciation?: string | null;
   classStats: Stats;
   generalComment: string;
   attendance: AttendanceTotals;
@@ -177,6 +182,7 @@ async function build(tx: Tx, ctx: Ctx, k: Computed): Promise<Bulletin[]> {
             classAverage: k.results!.subjectStats[i].average,
             highest: k.results!.subjectStats[i].highest,
             lowest: k.results!.subjectStats[i].lowest,
+            appreciation: result.subjects[i].appreciation,
             comment: commentOf(card?.subjectComments, s.subjectId),
           }))
         : [],
@@ -195,6 +201,7 @@ async function build(tx: Tx, ctx: Ctx, k: Computed): Promise<Bulletin[]> {
       rank: proposal?.rank ?? null,
       tied: proposal?.tied ?? false,
       mention: card?.mention ?? proposal?.mention ?? "",
+      appreciation: proposal?.appreciation ?? null,
       classStats,
       generalComment: card?.generalComment ?? "",
       attendance: totals.get(r.enrollmentId)!,

@@ -41,6 +41,8 @@ export type SubjectResult = {
    * bonus d'une facultative ; en mode « points », la moyenne sur le barème de la matière.
    */
   points: number | null;
+  /** Appréciation automatique de la moyenne (grille de l'école, H171) ; null = aucune. */
+  appreciation: string | null;
 };
 
 export type StudentResult = {
@@ -55,6 +57,8 @@ export type StudentResult = {
   /** Même rang qu'un autre élève (ex æquo). */
   tied: boolean;
   mention: string | null;
+  /** Appréciation automatique de la moyenne générale (H171). */
+  appreciation: string | null;
 };
 
 export type Stats = { average: number | null; highest: number | null; lowest: number | null };
@@ -128,6 +132,28 @@ export function mentionFor(rules: GradingRules, scale: number, average: number |
 }
 
 /**
+ * Appréciation automatique d'une moyenne exprimée sur `scale` (H171) : grille sur 10 ou sur 20, la plus
+ * proche du barème (sur 12 → sur 10, sur 40 → sur 20) ; si cette grille est vide, l'autre. La moyenne est
+ * ramenée sur la grille, puis le premier niveau atteint s'applique (seuils « à partir de »).
+ */
+export function appreciationFor(
+  rules: Pick<GradingRules, "appreciations">,
+  scale: number,
+  average: number | null,
+): string | null {
+  if (average === null) return null;
+  const { on10, on20 } = rules.appreciations;
+  const prefer10 = Math.abs(scale - 10) <= Math.abs(scale - 20);
+  const [grid, gridScale] =
+    (prefer10 && on10.length) || on20.length === 0 ? [on10, 10] : [on20, 20];
+  const value = Number(((average * gridScale) / scale).toPrecision(12));
+  return (
+    [...grid].sort((a, b) => b.minScore - a.minScore).find((l) => value >= l.minScore)?.label ??
+    null
+  );
+}
+
+/**
  * Rangs selon la règle de l'école, sur la moyenne arrondie :
  * competition 1, 2, 2, 4 ; dense 1, 2, 2, 3 ; tiebreak : départage par la moyenne exacte.
  */
@@ -186,9 +212,17 @@ export function computePeriodResults(input: {
           : assessments.filter((a) => a.subjectId === subject.subjectId);
       const exact = list.length ? subjectAverage(rules, own, list, student.grades) : null;
       const average = exact === null ? null : round(exact);
+      const appreciation = appreciationFor(rules, own, average);
       // Matière non notée, ou jamais évaluée dans la classe sur la période : ignorée par tous.
       if (list.length === 0)
-        return { subjectId: subject.subjectId, scale: own, average, exact, points: null };
+        return {
+          subjectId: subject.subjectId,
+          scale: own,
+          average,
+          exact,
+          appreciation,
+          points: null,
+        };
       const onOwnScale = rules.generalAverageBase === "roundedSubjects" ? average : exact;
       // Mode « points » : la moyenne reste sur le barème de la matière et vaut un nombre de points ;
       // sinon elle est ramenée au barème de l'école puis multipliée par le coefficient.
@@ -200,12 +234,26 @@ export function computePeriodResults(input: {
 
       if (subject.optional && rules.optionalSubjects !== "normal") {
         if (rules.optionalSubjects === "excluded" || base === null) {
-          return { subjectId: subject.subjectId, scale: own, average, exact, points: null };
+          return {
+            subjectId: subject.subjectId,
+            scale: own,
+            average,
+            exact,
+            appreciation,
+            points: null,
+          };
         }
         // Seuls les points au-dessus de la moitié du barème s'ajoutent (décision D10).
         const bonus = weight(Math.max(0, base - half));
         points += bonus;
-        return { subjectId: subject.subjectId, scale: own, average, exact, points: bonus };
+        return {
+          subjectId: subject.subjectId,
+          scale: own,
+          average,
+          exact,
+          appreciation,
+          points: bonus,
+        };
       }
       if (base === null) {
         if (rules.emptySubject === "zero") coefficients += coef;
@@ -215,12 +263,20 @@ export function computePeriodResults(input: {
           scale: own,
           average,
           exact,
+          appreciation,
           points: rules.emptySubject === "zero" ? 0 : null,
         };
       }
       points += weight(base);
       coefficients += coef;
-      return { subjectId: subject.subjectId, scale: own, average, exact, points: weight(base) };
+      return {
+        subjectId: subject.subjectId,
+        scale: own,
+        average,
+        exact,
+        appreciation,
+        points: weight(base),
+      };
     });
     const exact = unranked || coefficients === 0 ? null : points / coefficients;
     return {
@@ -243,6 +299,7 @@ export function computePeriodResults(input: {
       rank: ranks.get(s.enrollmentId)?.rank ?? null,
       tied: ranks.get(s.enrollmentId)?.tied ?? false,
       mention: mentionFor(rules, scale, s.average),
+      appreciation: appreciationFor(rules, scale, s.average),
     })),
     classStats: stats(
       students.map((s) => s.average),
@@ -267,6 +324,7 @@ export type AnnualStudentResult = {
   rank: number | null;
   tied: boolean;
   mention: string | null;
+  appreciation: string | null;
 };
 
 /**
@@ -313,6 +371,7 @@ export function computeAnnualResults(input: {
       rank: ranks.get(s.enrollmentId)?.rank ?? null,
       tied: ranks.get(s.enrollmentId)?.tied ?? false,
       mention: mentionFor(rules, scale, s.average),
+      appreciation: appreciationFor(rules, scale, s.average),
     })),
     classStats: stats(
       students.map((s) => s.average),

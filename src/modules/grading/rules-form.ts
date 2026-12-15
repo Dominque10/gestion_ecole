@@ -1,5 +1,11 @@
 // Lecture du formulaire « Règles de calcul » (champs texte) en règles validées.
-import { GradingRulesSchema, sortMentions, type GradingRules } from "./rules";
+import {
+  APPRECIATION_LEVELS,
+  GradingRulesSchema,
+  sortMentions,
+  type AppreciationLevel,
+  type GradingRules,
+} from "./rules";
 
 /** Nombre de lignes de mention proposées à l'écran. */
 export const MENTION_ROWS = 6;
@@ -9,6 +15,41 @@ function parseThreshold(text: string): number | null {
   const normalized = text.trim().replace(",", ".");
   if (!/^\d{1,2}(\.\d{1,2})?$/.test(normalized)) return null;
   return Number(normalized);
+}
+
+/** Grilles d'appréciation à l'écran : champs `appr<grille>-<i>` (libellé) et `apprmin<grille>-<i>` (seuil). */
+export const APPRECIATION_GRIDS = ["10", "20"] as const;
+export type AppreciationGrid = (typeof APPRECIATION_GRIDS)[number];
+export const appreciationField = (grid: AppreciationGrid, i: number) => `appr${grid}-${i}`;
+export const appreciationMinField = (grid: AppreciationGrid, i: number) => `apprmin${grid}-${i}`;
+
+/** Noms de tous les champs libres du formulaire (gardés pour les réafficher après une erreur). */
+export function freeFieldNames(): string[] {
+  const names: string[] = [];
+  for (let i = 0; i < MENTION_ROWS; i++) names.push(`mention-${i}`, `seuil-${i}`);
+  for (const grid of APPRECIATION_GRIDS) {
+    for (let i = 0; i < APPRECIATION_LEVELS; i++) {
+      names.push(appreciationField(grid, i), appreciationMinField(grid, i));
+    }
+  }
+  return names;
+}
+
+/** Une grille d'appréciation lue dans le formulaire ; null si une ligne est à moitié remplie ou illisible. */
+function readGrid(
+  fields: Record<string, string>,
+  grid: AppreciationGrid,
+): AppreciationLevel[] | null {
+  const levels: AppreciationLevel[] = [];
+  for (let i = 0; i < APPRECIATION_LEVELS; i++) {
+    const label = (fields[appreciationField(grid, i)] ?? "").trim();
+    const threshold = (fields[appreciationMinField(grid, i)] ?? "").trim();
+    if (label === "" && threshold === "") continue;
+    const minScore = parseThreshold(threshold);
+    if (label === "" || minScore === null) return null;
+    levels.push({ label, minScore });
+  }
+  return levels;
 }
 
 /** Règles lues dans les champs du formulaire, ou null si un choix ou une mention est invalide. */
@@ -22,6 +63,9 @@ export function gradingRulesFromForm(fields: Record<string, string>): GradingRul
     if (label === "" || minAverage === null) return null;
     mentions.push({ label, minAverage });
   }
+  const on10 = readGrid(fields, "10");
+  const on20 = readGrid(fields, "20");
+  if (!on10 || !on20) return null;
   const parsed = GradingRulesSchema.safeParse({
     primaryScale: Number(fields.primaryScale),
     subjectAverage: fields.subjectAverage,
@@ -36,6 +80,7 @@ export function gradingRulesFromForm(fields: Record<string, string>): GradingRul
     emptySubject: fields.emptySubject,
     generalAverage: fields.generalAverage,
     mentions,
+    appreciations: { on10, on20 },
   });
   return parsed.success ? sortMentions(parsed.data) : null;
 }

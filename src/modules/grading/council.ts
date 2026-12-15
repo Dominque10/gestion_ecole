@@ -337,7 +337,13 @@ export type Computed = {
   /** Moyenne, rang et mention proposée par élève. */
   proposals: Map<
     string,
-    { average: number | null; rank: number | null; tied: boolean; mention: string | null }
+    {
+      average: number | null;
+      rank: number | null;
+      tied: boolean;
+      mention: string | null;
+      appreciation: string | null;
+    }
   >;
   closed: boolean;
   from: string;
@@ -396,6 +402,7 @@ export async function compute(
       rank: s.rank,
       tied: s.tied,
       mention: mentionFor(setup.rules, setup.scale, s.average),
+      appreciation: s.appreciation,
     });
   }
   return {

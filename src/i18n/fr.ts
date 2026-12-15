@@ -397,6 +397,13 @@ export const fr = {
       "Seuil sur 20 (divisé par 2 pour un barème sur 10). Laissez une ligne vide pour la retirer. Avertissement et blâme sont décidés par le conseil de classe.",
     mentionLabel: "Mention {n}",
     mentionThreshold: "Seuil de la mention {n}",
+    appreciations: "Appréciations automatiques",
+    appreciationsHelp:
+      "Chaque moyenne reçoit une appréciation : celle de la première ligne atteinte (« à partir de »). Une matière sur 10 (ou sur 12) prend la grille sur 10, une matière sur 20 la grille sur 20. Le maître peut ajouter son observation. Laissez les grilles vides pour ne rien afficher.",
+    appreciationsFillPrimary: "Remplir avec les grilles usuelles du primaire",
+    appreciationGrid: "Grille sur {n}",
+    appreciationLabel: "Appréciation {n} (sur {grille})",
+    appreciationThreshold: "À partir de (ligne {n}, sur {grille})",
     save: "Enregistrer les règles",
     saved: "Règles de calcul enregistrées.",
   },

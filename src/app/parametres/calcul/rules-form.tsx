@@ -4,8 +4,19 @@ import { useActionState } from "react";
 import { FormMessage, inputClass, SubmitButton } from "@/components/form-fields";
 import { t, type MessageKey } from "@/i18n";
 import { idleFormState } from "@/lib/form-state";
-import type { GradingRules } from "@/modules/grading/rules";
-import { MENTION_ROWS } from "@/modules/grading/rules-form";
+import {
+  APPRECIATION_LEVELS,
+  PRIMARY_APPRECIATIONS,
+  type AppreciationLevel,
+  type GradingRules,
+} from "@/modules/grading/rules";
+import {
+  APPRECIATION_GRIDS,
+  appreciationField,
+  appreciationMinField,
+  MENTION_ROWS,
+  type AppreciationGrid,
+} from "@/modules/grading/rules-form";
 import { saveGradingRulesAction } from "./actions";
 
 type Choice = { value: string; label: MessageKey };
@@ -124,6 +135,64 @@ const GROUPS: {
 
 const formatThreshold = (n: number) => String(n).replace(".", ",");
 
+const gridOf = (rules: GradingRules, grid: AppreciationGrid): AppreciationLevel[] =>
+  grid === "10" ? rules.appreciations.on10 : rules.appreciations.on20;
+
+/** Remplit les deux grilles avec celles du primaire (rien n'est enregistré avant « Enregistrer »). */
+function fillPrimaryGrids(form: HTMLFormElement | null) {
+  if (!form) return;
+  for (const grid of APPRECIATION_GRIDS) {
+    const levels = grid === "10" ? PRIMARY_APPRECIATIONS.on10 : PRIMARY_APPRECIATIONS.on20;
+    for (let i = 0; i < APPRECIATION_LEVELS; i++) {
+      const label = form.elements.namedItem(appreciationField(grid, i));
+      const min = form.elements.namedItem(appreciationMinField(grid, i));
+      if (label instanceof HTMLInputElement) label.value = levels[i]?.label ?? "";
+      if (min instanceof HTMLInputElement) {
+        min.value = levels[i] ? formatThreshold(levels[i].minScore) : "";
+      }
+    }
+  }
+}
+
+function AppreciationGridFields({
+  grid,
+  levels,
+  values,
+}: {
+  grid: AppreciationGrid;
+  levels: AppreciationLevel[];
+  values: Record<string, string>;
+}) {
+  return (
+    <div className="flex flex-col gap-2">
+      <h3 className="font-medium">{t("gradingRules.appreciationGrid", { n: grid })}</h3>
+      {Array.from({ length: APPRECIATION_LEVELS }, (_, i) => {
+        const level = levels[i];
+        const name = appreciationField(grid, i);
+        const minName = appreciationMinField(grid, i);
+        return (
+          <div key={i} className="flex gap-2">
+            <input
+              name={name}
+              defaultValue={values[name] ?? level?.label ?? ""}
+              maxLength={40}
+              aria-label={t("gradingRules.appreciationLabel", { n: i + 1, grille: grid })}
+              className={`${inputClass} flex-1`}
+            />
+            <input
+              name={minName}
+              inputMode="decimal"
+              defaultValue={values[minName] ?? (level ? formatThreshold(level.minScore) : "")}
+              aria-label={t("gradingRules.appreciationThreshold", { n: i + 1, grille: grid })}
+              className={`${inputClass} w-20 text-center`}
+            />
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 export function GradingRulesForm({ rules, readOnly }: { rules: GradingRules; readOnly: boolean }) {
   const [state, formAction] = useActionState(saveGradingRulesAction, idleFormState);
   const v = state.status === "error" ? state.values : {};
@@ -180,6 +249,30 @@ export function GradingRulesForm({ rules, readOnly }: { rules: GradingRules; rea
             </div>
           );
         })}
+      </fieldset>
+
+      <fieldset className="flex flex-col gap-3" disabled={readOnly}>
+        <legend className="mb-1 font-medium">{t("gradingRules.appreciations")}</legend>
+        <p className="text-muted text-sm">{t("gradingRules.appreciationsHelp")}</p>
+        {!readOnly && (
+          <button
+            type="button"
+            onClick={(event) => fillPrimaryGrids(event.currentTarget.form)}
+            className="border-line text-brand min-h-11 self-start rounded-md border bg-white px-4 font-medium"
+          >
+            {t("gradingRules.appreciationsFillPrimary")}
+          </button>
+        )}
+        <div className="grid gap-6 lg:grid-cols-2">
+          {APPRECIATION_GRIDS.map((grid) => (
+            <AppreciationGridFields
+              key={grid}
+              grid={grid}
+              levels={gridOf(rules, grid)}
+              values={v}
+            />
+          ))}
+        </div>
       </fieldset>
 
       <FormMessage status={state.status} message={state.message} />

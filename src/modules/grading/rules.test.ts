@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_GRADING_RULES, readGradingRules } from "./rules";
+import { DEFAULT_GRADING_RULES, PRIMARY_APPRECIATIONS, readGradingRules } from "./rules";
 import { gradingRulesFromForm } from "./rules-form";
 
 const formFields = (overrides: Record<string, string> = {}) => ({
@@ -116,5 +116,54 @@ describe("Moyenne générale en points (H170)", () => {
     );
     expect(gradingRulesFromForm(formFields({ generalAverage: "autre" }))).toBeNull();
     expect(readGradingRules({ primaryScale: 10 }).generalAverage).toBe("weighted");
+  });
+});
+
+describe("Grilles d'appréciation (H171)", () => {
+  it("vides par défaut ; absentes des règles déjà enregistrées = vides", () => {
+    expect(DEFAULT_GRADING_RULES.appreciations).toEqual({ on10: [], on20: [] });
+    expect(readGradingRules({ primaryScale: 10 }).appreciations).toEqual({ on10: [], on20: [] });
+  });
+
+  it("grilles du primaire : 9 niveaux chacune, enregistrables", () => {
+    expect(PRIMARY_APPRECIATIONS.on10).toHaveLength(9);
+    expect(PRIMARY_APPRECIATIONS.on20).toHaveLength(9);
+    expect(readGradingRules({ appreciations: PRIMARY_APPRECIATIONS }).appreciations).toEqual(
+      PRIMARY_APPRECIATIONS,
+    );
+  });
+
+  it("lues dans le formulaire, rangées du seuil le plus haut au plus bas", () => {
+    const rules = gradingRulesFromForm(
+      formFields({
+        "appr10-0": "Passable",
+        "apprmin10-0": "5",
+        "appr10-1": "Bien",
+        "apprmin10-1": "7",
+        "appr10-2": "",
+        "apprmin10-2": "",
+        "appr20-0": "Bien",
+        "apprmin20-0": "13,5",
+      }),
+    );
+    expect(rules?.appreciations).toEqual({
+      on10: [
+        { label: "Bien", minScore: 7 },
+        { label: "Passable", minScore: 5 },
+      ],
+      on20: [{ label: "Bien", minScore: 13.5 }],
+    });
+  });
+
+  it.each([
+    ["ligne à moitié remplie", { "appr10-0": "Bien", "apprmin10-0": "" }],
+    ["seuil illisible", { "appr10-0": "Bien", "apprmin10-0": "sept" }],
+    ["seuil au-dessus de 10 dans la grille sur 10", { "appr10-0": "Bien", "apprmin10-0": "12" }],
+    [
+      "deux lignes au même seuil",
+      { "appr20-0": "Bien", "apprmin20-0": "13", "appr20-1": "Très bien", "apprmin20-1": "13" },
+    ],
+  ])("refusées : %s", (_, overrides) => {
+    expect(gradingRulesFromForm(formFields(overrides))).toBeNull();
   });
 });

@@ -22,8 +22,8 @@ moyenne annuelle = moyenne des trimestres ; décision prise au conseil ; deux cr
 
 | # | Contenu | Hypothèses | Vérification |
 |---|---|---|---|
-| Pa | **Barème par matière** (`level_subjects.max_score`, vide = barème de l'école), moyenne de matière affichée sur son barème ; **moyenne générale en points** (nouveau réglage : total des points ÷ somme des coefficients) ; **matière non notée** (`level_subjects.graded`), affichée sans note | H169, H170, H175 | tests de calcul ; écoles existantes inchangées |
-| Pb | **Appréciations automatiques** : deux grilles (sur 10, sur 20) de 9 niveaux au plus, réglées par l'école ; une appréciation par matière (grille de son barème) et une pour la moyenne générale ; page `/parametres/calcul` | H171, H172 | tests des seuils (7,50 et 8,67 → Bien) |
+| ✅ Pa | **Barème par matière** (`level_subjects.max_score`, vide = barème de l'école), moyenne de matière affichée sur son barème ; **moyenne générale en points** (nouveau réglage : total des points ÷ somme des coefficients) ; **matière non notée** (`level_subjects.graded`), affichée sans note | H169, H170, H175 | tests de calcul ; écoles existantes inchangées |
+| ✅ Pb | **Appréciations automatiques** : deux grilles (sur 10, sur 20) de 9 niveaux au plus, réglées par l'école ; une appréciation par matière (grille de son barème) et une pour la moyenne générale ; page `/parametres/calcul` | H171, H172 | tests des seuils (7,50 et 8,67 → Bien) |
 | Pc | **Rang sans ex æquo**, départage alphabétique (nouveau mode) ; **décision proposée** selon des seuils réglables, nouvelle décision « Passe avec rachat », le conseil confirme | H173, H174 | tests ; conseil de classe |
 | Pd | **Mois** : moyenne du mois (notes datées du mois, hors compositions) ; nouveau mode de trimestre « (mois 1 + mois 2 + composition) ÷ 3 » | H164 à H167 | tests sur l'exemple du directeur (5, 5, 5 → 5) |
 | Pe | **Bulletin mensuel** : `report_cards` reçoit le genre « mois » (colonne `month`) ; résultats, publication par la direction, PDF, page de l'enfant pour les parents (étape 2 du pilote) | H168 | intégration, RLS parent, PDF |

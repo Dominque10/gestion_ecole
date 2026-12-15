@@ -56,6 +56,7 @@ describe("summarizeResults", () => {
       average: avg,
       exact: avg,
       points: avg,
+      appreciation: null,
     })),
     totalPoints: 0,
     totalCoefficients: 0,
@@ -64,6 +65,7 @@ describe("summarizeResults", () => {
     rank: null,
     tied: false,
     mention: null,
+    appreciation: null,
   });
   const results = (students: StudentResult[], average: number | null): PeriodResults => ({
     students,

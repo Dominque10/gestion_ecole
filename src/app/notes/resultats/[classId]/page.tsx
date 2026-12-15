@@ -232,7 +232,11 @@ function PeriodView({ results }: { results: ClassResults }) {
                     {s.lastName} {s.firstNames}
                   </span>
                   <span className="font-semibold">{num(s.average)}</span>
-                  {s.mention && <span className="text-brand w-full text-sm">{s.mention}</span>}
+                  {(s.appreciation || s.mention) && (
+                    <span className="text-brand w-full text-sm">
+                      {[s.appreciation, s.mention].filter(Boolean).join(" · ")}
+                    </span>
+                  )}
                 </summary>
                 <table className="border-line w-full border-t text-sm">
                   <thead>
@@ -249,6 +253,11 @@ function PeriodView({ results }: { results: ClassResults }) {
                         <td className="px-3 py-1">
                           {subject.name}
                           <SubjectNote subject={subject} />
+                          {s.subjects[i].appreciation && (
+                            <span className="text-brand block text-xs">
+                              {s.subjects[i].appreciation}
+                            </span>
+                          )}
                         </td>
                         <td className="px-1 py-1 text-right">
                           {s.subjects[i].average === null
@@ -329,7 +338,11 @@ function AnnualView({ results }: { results: AnnualResults }) {
             <p className="text-muted text-sm">
               {results.periods.map((p, i) => `${p.label} : ${num(s.periods[i])}`).join(" · ")}
             </p>
-            {s.mention && <p className="text-brand text-sm">{s.mention}</p>}
+            {(s.appreciation || s.mention) && (
+              <p className="text-brand text-sm">
+                {[s.appreciation, s.mention].filter(Boolean).join(" · ")}
+              </p>
+            )}
           </li>
         ))}
       </ol>

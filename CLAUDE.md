@@ -57,6 +57,10 @@ Contraintes du terrain à garder en tête en permanence :
     (`level_subjects.graded`, aucune évaluation possible), réglage `generalAverage` (`weighted` par défaut ou
     `points` : total des points ÷ somme des coefficients) ; chaque résultat de matière porte son barème (`scale`).
     Migration 0044
+  - ✅ Pb – Appréciations automatiques : `grading_rules.appreciations` (`on10`, `on20`, vides par défaut ;
+    `PRIMARY_APPRECIATIONS` proposées en un clic), `appreciationFor` (grille la plus proche du barème : sur 12 → sur 10) ;
+    `appreciation` sur chaque résultat de matière, chaque élève et la moyenne annuelle ; bulletin : appréciation puis
+    observation du maître (champs facultatifs, photographies anciennes intactes). Aucune migration
 - Phase 4 – Parents et pilote : **terminée, jalon technique validé le 2026-11-23 (D29)** ; bilan d'une école pilote et test « parent sans aide » à faire dès qu'une école est disponible. Plan réalisé : `docs/plan-phase-4.md` (D20), sous-étapes 4a → 4g
   - ✅ 4a – Connexion des parents par code SMS (`src/server/auth/parent.ts`, pages `/parent`), sélecteur d'enfant
     toutes écoles confondues, règles RLS « parent » ; hypothèses H107 à H110 validées (D21)

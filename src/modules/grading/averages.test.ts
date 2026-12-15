@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   annualAverage,
+  appreciationFor,
   computeAnnualResults,
   computePeriodResults,
   mentionFor,
@@ -11,7 +12,7 @@ import {
   type StudentGrades,
 } from "./averages";
 import type { GradeValue } from "./grade-input";
-import { DEFAULT_GRADING_RULES, type GradingRules } from "./rules";
+import { DEFAULT_GRADING_RULES, PRIMARY_APPRECIATIONS, type GradingRules } from "./rules";
 
 const rules = (overrides: Partial<GradingRules> = {}): GradingRules => ({
   ...DEFAULT_GRADING_RULES,
@@ -436,5 +437,98 @@ describe("Barème par matière et moyenne en points (école pilote primaire, H16
     }).students[0];
     expect(result.subjects[0].average).toBe(14);
     expect(result.average).toBe(14);
+  });
+});
+
+describe("Appréciations automatiques (école pilote primaire, H171)", () => {
+  const primary = rules({ appreciations: PRIMARY_APPRECIATIONS });
+  const on10 = (value: number) => appreciationFor(primary, 10, value);
+  const on20 = (value: number) => appreciationFor(primary, 20, value);
+
+  it("exemples du directeur : 7,50 et 8,67 sur 10 donnent « Bien » (partie entière)", () => {
+    expect(on10(7.5)).toBe("Bien");
+    expect(on10(8.67)).toBe("Bien");
+  });
+
+  it("grille sur 10 : chaque niveau à sa limite basse et juste en dessous", () => {
+    expect(on10(10)).toBe("Excellent");
+    expect(on10(9.99)).toBe("Très bien");
+    expect(on10(9)).toBe("Très bien");
+    expect(on10(6)).toBe("Assez bien");
+    expect(on10(5)).toBe("Passable");
+    expect(on10(4.99)).toBe("Insuffisant");
+    expect(on10(3)).toBe("Insuffisant");
+    expect(on10(2)).toBe("Faible");
+    expect(on10(1)).toBe("Très faible");
+    expect(on10(0.5)).toBe("Nul");
+    expect(on10(0)).toBe("Nul");
+  });
+
+  it("grille sur 20", () => {
+    expect(on20(20)).toBe("Excellent");
+    expect(on20(15)).toBe("Très bien");
+    expect(on20(14.5)).toBe("Bien");
+    expect(on20(12)).toBe("Assez bien");
+    expect(on20(10)).toBe("Passable");
+    expect(on20(9.99)).toBe("Insuffisant");
+    expect(on20(4)).toBe("Faible");
+    expect(on20(1)).toBe("Très faible");
+    expect(on20(0)).toBe("Nul");
+  });
+
+  it("matière sur 12 : ramenée sur 10 (9 sur 12 = 7,5 → « Bien ») ; sur 40 : ramenée sur 20", () => {
+    expect(appreciationFor(primary, 12, 9)).toBe("Bien");
+    expect(appreciationFor(primary, 12, 12)).toBe("Excellent");
+    expect(appreciationFor(primary, 40, 30)).toBe("Très bien");
+  });
+
+  it("pas de moyenne ou grilles vides : aucune appréciation ; une seule grille : elle sert pour tout", () => {
+    expect(on10(null as unknown as number)).toBeNull();
+    expect(appreciationFor(rules(), 10, 8)).toBeNull();
+    const only20 = rules({ appreciations: { on10: [], on20: PRIMARY_APPRECIATIONS.on20 } });
+    expect(appreciationFor(only20, 10, 6.5)).toBe("Bien"); // 13 sur 20
+  });
+
+  it("dans les résultats : une appréciation par matière (grille de son barème) et pour la moyenne", () => {
+    const result = computePeriodResults({
+      rules: rules({
+        subjectAverage: "allEqual",
+        generalAverage: "points",
+        appreciations: PRIMARY_APPRECIATIONS,
+      }),
+      scale: 10,
+      subjects: [
+        { subjectId: "dictee", coefficient: 1, optional: false },
+        { subjectId: "calcul", coefficient: 2, optional: false, maxScore: 20 },
+        { subjectId: "anglais", coefficient: 1, optional: false, graded: false },
+      ],
+      assessments: [a("d1", "quiz", 10, "dictee"), a("c1", "quiz", 20, "calcul")],
+      students: [{ enrollmentId: "x", grades: { d1: s(9), c1: s(11) } }],
+    }).students[0];
+    expect(result.subjects.map((x) => x.appreciation)).toEqual(["Très bien", "Passable", null]);
+    // (9 + 11) / 3 = 6,67 sur 10
+    expect(result.average).toBe(6.67);
+    expect(result.appreciation).toBe("Assez bien");
+  });
+
+  it("règles par défaut : aucune appréciation, rien ne change pour les écoles existantes", () => {
+    const result = computePeriodResults({
+      rules: rules(),
+      scale: 20,
+      subjects: [{ subjectId: "m", coefficient: 1, optional: false }],
+      assessments: [a("q", "quiz")],
+      students: [{ enrollmentId: "x", grades: { q: s(15) } }],
+    }).students[0];
+    expect(result.appreciation).toBeNull();
+    expect(result.subjects[0].appreciation).toBeNull();
+  });
+
+  it("moyenne annuelle : appréciation de la grille du barème de l'école", () => {
+    const annual = computeAnnualResults({
+      rules: rules({ appreciations: PRIMARY_APPRECIATIONS }),
+      scale: 10,
+      students: [{ enrollmentId: "x", periods: [5, 5, 5] }],
+    });
+    expect(annual.students[0].appreciation).toBe("Passable");
   });
 });

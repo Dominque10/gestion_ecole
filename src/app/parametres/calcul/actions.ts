@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 import { t } from "@/i18n";
 import type { FormState } from "@/lib/form-state";
-import { gradingRulesFromForm, MENTION_ROWS } from "@/modules/grading/rules-form";
+import { freeFieldNames, gradingRulesFromForm } from "@/modules/grading/rules-form";
 import { updateGradingRules } from "@/modules/grading/settings";
 import { requireAction } from "@/server/auth/session";
 import { refusalMessage } from "@/server/forms";
@@ -16,12 +16,7 @@ export async function saveGradingRulesAction(
   const fields = Object.fromEntries(
     [...formData.entries()].map(([key, value]) => [key, String(value)]),
   );
-  const values = Object.fromEntries(
-    Array.from({ length: MENTION_ROWS }, (_, i) => [
-      [`mention-${i}`, fields[`mention-${i}`] ?? ""],
-      [`seuil-${i}`, fields[`seuil-${i}`] ?? ""],
-    ]).flat(),
-  );
+  const values = Object.fromEntries(freeFieldNames().map((name) => [name, fields[name] ?? ""]));
   const rules = gradingRulesFromForm(fields);
   if (!rules) {
     return {

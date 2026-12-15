@@ -139,7 +139,7 @@ const bulletin: Bulletin = {
 };
 
 // Primaire (école pilote) : barème sur 10, une matière sur 20 qui compte pour deux, une sur 12,
-// l'anglais affiché sans note (H169, H170, H175).
+// l'anglais affiché sans note (H169, H170, H175) ; appréciations automatiques (H171).
 const primary: Bulletin = {
   ...bulletin,
   className: "CE2",
@@ -148,13 +148,13 @@ const primary: Bulletin = {
   scale: 10,
   subjects: (
     [
-      ["Calcul écrit", 2, 14.5, 20, true],
-      ["Dictée", 1, 6, null, true],
-      ["Expression écrite", 1, 9, 12, true],
-      ["Lecture", 1, 7.5, null, true],
-      ["Anglais", 1, null, null, false],
+      ["Calcul écrit", 2, 14.5, 20, true, "Bien"],
+      ["Dictée", 1, 6, null, true, "Assez bien"],
+      ["Expression écrite", 1, 9, 12, true, "Bien"],
+      ["Lecture", 1, 7.5, null, true, "Bien"],
+      ["Anglais", 1, null, null, false, null],
     ] as const
-  ).map(([name, coefficient, average, maxScore, graded]) => ({
+  ).map(([name, coefficient, average, maxScore, graded, appreciation]) => ({
     name,
     coefficient,
     optional: false,
@@ -166,13 +166,15 @@ const primary: Bulletin = {
     classAverage: graded ? 6.4 : null,
     highest: graded ? 9 : null,
     lowest: graded ? 3 : null,
-    comment: "",
+    appreciation,
+    comment: name === "Dictée" ? "Attention aux accords." : "",
   })),
   totalCoefficients: 5,
   totalPoints: 37,
   average: 7.4,
   rank: 4,
   tied: false,
+  appreciation: "Bien",
 };
 
 const docs: [string, string, "A4" | "A5" | "ticket"][] = [

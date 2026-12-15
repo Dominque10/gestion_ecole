@@ -51,6 +51,12 @@ function identity(b: Bulletin): string {
 </tr></table>`;
 }
 
+/** Appréciation automatique, puis observation libre de l'enseignant (H172). */
+function remark(appreciation: string | null | undefined, comment: string): string {
+  const auto = appreciation ? `<strong>${escapeHtml(appreciation)}</strong>` : "";
+  return [auto, escapeHtml(comment)].filter(Boolean).join(" — ");
+}
+
 function subjectsTable(b: Bulletin): string {
   const rows = b.subjects
     .map((s) =>
@@ -59,7 +65,7 @@ function subjectsTable(b: Bulletin): string {
   <td><strong>${escapeHtml(s.name)}</strong>
   ${s.teacherName ? `<div class="muted small">${escapeHtml(s.teacherName)}</div>` : ""}</td>
   <td class="center muted" colspan="5">Sans note</td>
-  <td class="small">${escapeHtml(s.comment)}</td>
+  <td class="small">${remark(null, s.comment)}</td>
 </tr>`
         : `<tr>
   <td><strong>${escapeHtml(s.name)}</strong>${s.optional ? ' <span class="muted">(facultative)</span>' : ""}
@@ -73,7 +79,7 @@ function subjectsTable(b: Bulletin): string {
   <td class="center">${num(s.points)}</td>
   <td class="center small">${num(s.classAverage)}</td>
   <td class="center small">${num(s.highest)} / ${num(s.lowest)}</td>
-  <td class="small">${escapeHtml(s.comment)}</td>
+  <td class="small">${remark(s.appreciation, s.comment)}</td>
 </tr>`,
     )
     .join("");
@@ -105,7 +111,7 @@ function summary(b: Bulletin): string {
 <table class="council"><tr>
   <td><strong>Mention :</strong> ${b.mention ? escapeHtml(b.mention) : "—"}
   ${decision ? `<br><strong>Décision du conseil :</strong> ${escapeHtml(decision)}` : ""}</td>
-</tr><tr><td><strong>Appréciation générale :</strong> ${escapeHtml(b.generalComment) || "—"}</td></tr></table>`;
+</tr><tr><td><strong>Appréciation générale :</strong> ${remark(b.appreciation, b.generalComment) || "—"}</td></tr></table>`;
 }
 
 function signature(school: SchoolHeader, b: Bulletin, printedOn: string): string {

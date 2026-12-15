@@ -31,6 +31,33 @@ export const MentionSchema = z.object({
   minAverage: z.number().min(0).max(20),
 });
 
+/** Nombre de niveaux au plus dans une grille d'appréciation. */
+export const APPRECIATION_LEVELS = 10;
+
+/** Un niveau d'une grille d'appréciation : « à partir de minScore » (sur 10 ou sur 20). */
+export const AppreciationLevelSchema = z.object({
+  label: z.string().trim().min(1).max(40),
+  minScore: z.number().min(0).max(20),
+});
+export type AppreciationLevel = z.infer<typeof AppreciationLevelSchema>;
+
+const appreciationGrid = (max: number) =>
+  z
+    .array(AppreciationLevelSchema)
+    .max(APPRECIATION_LEVELS)
+    .refine((list) => list.every((l) => l.minScore <= max))
+    .refine((list) => new Set(list.map((l) => l.minScore)).size === list.length);
+
+/**
+ * Appréciations automatiques (H171) : une grille sur 10 et une sur 20, vides par défaut (aucune
+ * appréciation). Une moyenne prend la grille la plus proche de son barème (sur 12 → sur 10).
+ */
+export const AppreciationsSchema = z.object({
+  on10: appreciationGrid(10),
+  on20: appreciationGrid(20),
+});
+export type Appreciations = z.infer<typeof AppreciationsSchema>;
+
 export const GradingRulesSchema = z.object({
   primaryScale: z.union([z.literal(10), z.literal(20)]),
   subjectAverage: z.enum(SUBJECT_AVERAGE_MODES),
@@ -50,6 +77,7 @@ export const GradingRulesSchema = z.object({
     .array(MentionSchema)
     .max(8)
     .refine((list) => new Set(list.map((m) => m.label.toLowerCase())).size === list.length),
+  appreciations: AppreciationsSchema,
 });
 export type GradingRules = z.infer<typeof GradingRulesSchema>;
 
@@ -71,6 +99,36 @@ export const DEFAULT_GRADING_RULES: GradingRules = {
     { label: "Encouragements", minAverage: 14 },
     { label: "Tableau d'honneur", minAverage: 12 },
   ],
+  appreciations: { on10: [], on20: [] },
+};
+
+/**
+ * Grilles usuelles du primaire (école pilote n° 1, H171), proposées en un clic dans les réglages.
+ * Les seuils sont « à partir de » : 8,67 sur 10 donne « Bien » (partie entière 8).
+ */
+export const PRIMARY_APPRECIATIONS: Appreciations = {
+  on10: [
+    { label: "Excellent", minScore: 10 },
+    { label: "Très bien", minScore: 9 },
+    { label: "Bien", minScore: 7 },
+    { label: "Assez bien", minScore: 6 },
+    { label: "Passable", minScore: 5 },
+    { label: "Insuffisant", minScore: 3 },
+    { label: "Faible", minScore: 2 },
+    { label: "Très faible", minScore: 1 },
+    { label: "Nul", minScore: 0 },
+  ],
+  on20: [
+    { label: "Excellent", minScore: 20 },
+    { label: "Très bien", minScore: 15 },
+    { label: "Bien", minScore: 13 },
+    { label: "Assez bien", minScore: 12 },
+    { label: "Passable", minScore: 10 },
+    { label: "Insuffisant", minScore: 5 },
+    { label: "Faible", minScore: 3 },
+    { label: "Très faible", minScore: 1 },
+    { label: "Nul", minScore: 0 },
+  ],
 };
 
 /**
@@ -86,9 +144,17 @@ export function readGradingRules(stored: unknown): GradingRules {
   return parsed.success ? sortMentions(parsed.data) : DEFAULT_GRADING_RULES;
 }
 
-/** Mentions rangées du seuil le plus haut au plus bas : la première atteinte s'applique. */
+/** Mentions et appréciations rangées du seuil le plus haut au plus bas : la première atteinte s'applique. */
 export function sortMentions(rules: GradingRules): GradingRules {
-  return { ...rules, mentions: [...rules.mentions].sort((a, b) => b.minAverage - a.minAverage) };
+  const desc = (list: AppreciationLevel[]) => [...list].sort((a, b) => b.minScore - a.minScore);
+  return {
+    ...rules,
+    mentions: [...rules.mentions].sort((a, b) => b.minAverage - a.minAverage),
+    appreciations: {
+      on10: desc(rules.appreciations.on10),
+      on20: desc(rules.appreciations.on20),
+    },
+  };
 }
 
 /** Barème de l'école pour un cycle : sur 20, ou sur 10 au primaire et au préscolaire si choisi (H69). */

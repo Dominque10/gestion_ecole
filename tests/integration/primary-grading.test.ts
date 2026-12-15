@@ -1,5 +1,5 @@
-// École pilote primaire, étape Pa : barème par matière (H169), moyenne en points (H170),
-// matière non notée (H175), depuis la grille jusqu'aux résultats.
+// École pilote primaire, étapes Pa et Pb : barème par matière (H169), moyenne en points (H170),
+// matière non notée (H175), appréciations automatiques (H171), de la grille jusqu'au bulletin.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Principal } from "@/server/auth/permissions";
 import { closeDb } from "@/server/db/client";
@@ -9,9 +9,10 @@ import {
   listCourses,
   saveGrades,
 } from "@/modules/grading/assessments";
+import { getBulletins } from "@/modules/grading/bulletins";
 import { GradingError } from "@/modules/grading/errors";
 import { getClassResults } from "@/modules/grading/results";
-import { DEFAULT_GRADING_RULES } from "@/modules/grading/rules";
+import { DEFAULT_GRADING_RULES, PRIMARY_APPRECIATIONS } from "@/modules/grading/rules";
 import { updateGradingRules } from "@/modules/grading/settings";
 import { createClass } from "@/modules/settings/classes";
 import { addDefaultGrid, getGrid, saveGrid } from "@/modules/settings/coefficients";
@@ -210,6 +211,41 @@ describe("Résultats", () => {
     ).toEqual([
       ["ADA", 21, 3, 7],
       ["BOB", 17, 3, 5.67],
+    ]);
+  });
+});
+
+describe("Appréciations automatiques (H171)", () => {
+  it("une par matière (grille de son barème) et une pour la moyenne générale, jusqu'au bulletin", async () => {
+    await updateGradingRules(director(), {
+      ...DEFAULT_GRADING_RULES,
+      primaryScale: 10,
+      subjectAverage: "allEqual",
+      generalAverage: "points",
+      mentions: [],
+      appreciations: PRIMARY_APPRECIATIONS,
+    });
+    const results = await getClassResults(director(), ce2Class, t1);
+    // ADA : Mathématiques 15 sur 20 (grille sur 20), Français 6 sur 10, moyenne 7 sur 10.
+    // BOB : Mathématiques 9 sur 20, Français 8 sur 10, moyenne 5,67 sur 10.
+    expect(
+      results.students.map((s) => [
+        s.lastName,
+        s.subjects.map((x) => x.appreciation),
+        s.appreciation,
+      ]),
+    ).toEqual([
+      ["ADA", ["Très bien", "Assez bien", null], "Bien"],
+      ["BOB", ["Insuffisant", "Bien", null], "Passable"],
+    ]);
+
+    const set = await getBulletins(director(), ce2Class, t1);
+    const ada = set.bulletins.find((b) => b.student.lastName === "ADA")!;
+    expect(ada.appreciation).toBe("Bien");
+    expect(ada.subjects.map((x) => [x.name, x.appreciation])).toEqual([
+      ["Mathématiques", "Très bien"],
+      ["Français", "Assez bien"],
+      ["Dessin", null],
     ]);
   });
 });

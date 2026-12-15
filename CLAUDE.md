@@ -75,6 +75,9 @@ Contraintes du terrain à garder en tête en permanence :
     depuis la vue du mois des résultats, republiable : un message aux familles à chaque publication, au plus un par jour
     (index `notifications_bulletin_day`, migration 0048, H181) ;
     parents : « Bulletin du mois — octobre 2026 » (même règle RLS : bulletins publiés)
+  - ◐ Pg – Fait : « Affecter ce maître à toutes les matières de la classe » (`assignTeacherToAllSubjects`, fiche de la
+    classe, professeur principal proposé par défaut, H177). Reste : paramétrage complet de l'école sur un site d'essai
+    (attend la grille des frais et les horaires de l'appel)
 - Phase 4 – Parents et pilote : **terminée, jalon technique validé le 2026-11-23 (D29)** ; bilan d'une école pilote et test « parent sans aide » à faire dès qu'une école est disponible. Plan réalisé : `docs/plan-phase-4.md` (D20), sous-étapes 4a → 4g
   - ✅ 4a – Connexion des parents par code SMS (`src/server/auth/parent.ts`, pages `/parent`), sélecteur d'enfant
     toutes écoles confondues, règles RLS « parent » ; hypothèses H107 à H110 validées (D21)

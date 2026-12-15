@@ -4,6 +4,7 @@ import { ForbiddenError, type MembershipRole, type Principal } from "@/server/au
 import { closeDb } from "@/server/db/client";
 import { SettingsError } from "@/modules/settings/errors";
 import {
+  assignTeacherToAllSubjects,
   assignTeachers,
   createClass,
   deleteClass,
@@ -157,6 +158,20 @@ describe("Classes", () => {
     );
   });
 
+  it("un seul maître pour toute la classe, en un clic (H177) ; seulement un enseignant", async () => {
+    const before = await getClass(director(), classId);
+    expect(await assignTeacherToAllSubjects(director(), classId, teacherId)).toBe(
+      before.subjects.length,
+    );
+    const after = await getClass(director(), classId);
+    expect(after.subjects.length).toBeGreaterThan(1);
+    expect(after.subjects.every((s) => s.teacherId === teacherId)).toBe(true);
+    await expectSettingsError(
+      assignTeacherToAllSubjects(director(), classId, accountantId),
+      "notTeacher",
+    );
+  });
+
   it("garde les affectations des matières qui restent dans la grille", async () => {
     const maths = await subjectId("Mathématiques");
     await saveGrid(director(), { academicYearId: yearId, levelId: premiere, series: "C" }, [
@@ -270,5 +285,12 @@ describe("Droits et isolation", () => {
     );
     // Un enseignant d'une autre école ne peut pas être affecté.
     expect(await listTeachers(as(b, "director"))).toEqual([]);
+    await expectSettingsError(
+      assignTeacherToAllSubjects(as(b, "director"), classId, teacherId),
+      "classNotFound",
+    );
+    await expect(
+      assignTeacherToAllSubjects(as(a, "secretary"), classId, teacherId),
+    ).rejects.toBeInstanceOf(ForbiddenError);
   });
 });

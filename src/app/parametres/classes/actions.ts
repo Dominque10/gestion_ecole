@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { t } from "@/i18n";
 import type { FormState } from "@/lib/form-state";
 import {
+  assignTeacherToAllSubjects,
   assignTeachers,
   ClassSchema,
   createClass,
@@ -75,6 +76,26 @@ export async function assignTeachersAction(
     await assignTeachers(principal, String(formData.get("classId") ?? ""), assignments);
     refresh();
     return result("success", t("classes.teachersSaved"));
+  } catch (error) {
+    return result("error", refusalMessage(error));
+  }
+}
+
+export async function assignTeacherToAllAction(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const { principal } = await requireAction("settings:write");
+  const teacherId = String(formData.get("teacherId") ?? "");
+  if (teacherId === "") return result("error", t("classes.chooseTeacher"));
+  try {
+    const n = await assignTeacherToAllSubjects(
+      principal,
+      String(formData.get("classId") ?? ""),
+      teacherId,
+    );
+    refresh();
+    return result("success", t("classes.allSubjectsAssigned", { n }));
   } catch (error) {
     return result("error", refusalMessage(error));
   }

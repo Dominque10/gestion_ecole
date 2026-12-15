@@ -6,6 +6,7 @@ import { inputClass } from "@/components/styles";
 import { t } from "@/i18n";
 import { idleFormState } from "@/lib/form-state";
 import {
+  assignTeacherToAllAction,
   assignTeachersAction,
   createClassAction,
   deleteClassAction,
@@ -248,6 +249,52 @@ export function TeachersForm({
       ))}
       <FormMessage status={state.status} message={state.message} />
       {!readOnly && <SubmitButton label={t("classes.saveTeachers")} />}
+    </form>
+  );
+}
+
+/** Un maître pour toute la classe (primaire, H177) : toutes les matières en un clic. */
+export function TeacherForAllForm({
+  classId,
+  className,
+  teachers,
+  defaultTeacherId,
+}: {
+  classId: string;
+  className: string;
+  teachers: Option[];
+  defaultTeacherId: string;
+}) {
+  const [state, formAction] = useActionState(assignTeacherToAllAction, idleFormState);
+  return (
+    <form
+      action={formAction}
+      onSubmit={(event) => {
+        const select = event.currentTarget.elements.namedItem("teacherId");
+        const chosen =
+          select instanceof HTMLSelectElement ? select.selectedOptions[0]?.text : undefined;
+        if (
+          chosen &&
+          select instanceof HTMLSelectElement &&
+          select.value !== "" &&
+          !window.confirm(t("classes.allSubjectsConfirm", { nom: chosen, classe: className }))
+        ) {
+          event.preventDefault();
+        }
+      }}
+      className="bg-fill flex flex-col gap-3 rounded-md p-4"
+    >
+      <input type="hidden" name="classId" value={classId} />
+      <Select
+        id="teacher-all"
+        name="teacherId"
+        label={t("classes.teacherForAll")}
+        options={teachers}
+        defaultValue={defaultTeacherId}
+        emptyLabel={t("classes.chooseTeacherOption")}
+      />
+      <FormMessage status={state.status} message={state.message} />
+      <SubmitButton label={t("classes.assignAll")} variant="secondary" />
     </form>
   );
 }

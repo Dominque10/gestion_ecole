@@ -318,3 +318,29 @@ export async function assignTeachers(
     }),
   );
 }
+
+/**
+ * Affecte un même enseignant à toutes les matières de la classe, en une fois (primaire : un maître par
+ * classe, H177). Renvoie le nombre de matières concernées.
+ */
+export async function assignTeacherToAllSubjects(
+  principal: Principal,
+  classId: string,
+  teacherId: string,
+): Promise<number> {
+  const ctx = context(principal, "settings:write");
+  return guarded(() =>
+    withSchool(ctx, async (tx) => {
+      const current = await loadClass(tx, ctx.schoolId, classId);
+      await writableYear(tx, ctx.schoolId, current.academicYearId);
+      const teacherIds = new Set((await teachersOf(tx, ctx.schoolId)).map((t) => t.id));
+      if (!teacherIds.has(teacherId)) throw new SettingsError("notTeacher");
+      const updated = await tx
+        .update(classSubjects)
+        .set({ teacherId, updatedAt: new Date() })
+        .where(eq(classSubjects.classId, classId))
+        .returning({ id: classSubjects.id });
+      return updated.length;
+    }),
+  );
+}

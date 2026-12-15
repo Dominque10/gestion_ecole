@@ -9,7 +9,7 @@ import { listYears } from "@/modules/settings/years";
 import { listEnrollments } from "@/modules/students/enrollments";
 import { can } from "@/server/auth/permissions";
 import { requireAction } from "@/server/auth/session";
-import { DeleteClassForm, EditClassForm, TeachersForm } from "../class-forms";
+import { DeleteClassForm, EditClassForm, TeacherForAllForm, TeachersForm } from "../class-forms";
 
 export const metadata: Metadata = { title: t("classes.title") };
 
@@ -98,6 +98,14 @@ async function Content({ params }: Props) {
       ) : (
         <>
           {!readOnly && <p>{t("classes.subjectsHelp")}</p>}
+          {!readOnly && teachers.length > 0 && (
+            <TeacherForAllForm
+              classId={schoolClass.id}
+              className={schoolClass.name}
+              teachers={teachers}
+              defaultTeacherId={schoolClass.headTeacherId ?? ""}
+            />
+          )}
           <TeachersForm
             classId={schoolClass.id}
             subjects={schoolClass.subjects}

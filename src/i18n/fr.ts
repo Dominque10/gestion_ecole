@@ -456,6 +456,13 @@ export const fr = {
     noTeacher: "Pas encore d'enseignant",
     saveTeachers: "Enregistrer les enseignants",
     teachersSaved: "Enseignants enregistrés.",
+    teacherForAll: "Un seul maître pour toute la classe",
+    chooseTeacherOption: "— choisir —",
+    chooseTeacher: "Choisissez le maître de la classe.",
+    assignAll: "Affecter ce maître à toutes les matières de la classe",
+    allSubjectsConfirm:
+      "Affecter {nom} à toutes les matières de la {classe} ? Les enseignants déjà choisis seront remplacés.",
+    allSubjectsAssigned: "Maître affecté à {n} matière(s).",
     delete: "Supprimer la classe",
     deleteConfirm: "Supprimer la classe {nom} ?",
     errors: {

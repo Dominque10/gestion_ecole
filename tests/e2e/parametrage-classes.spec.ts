@@ -96,6 +96,18 @@ test("le directeur crée la 1re C1 et affecte les enseignants", async ({ page })
   await expect(page.getByLabel("Mathématiques (coef. 5)")).toHaveValue(/.+/);
   await expect(page.getByLabel("Physique-Chimie (coef. 4)")).toHaveValue("");
 
+  // Un seul maître pour toute la classe (H177) : proposé par défaut (professeur principal), confirmé.
+  await expect(page.getByLabel("Un seul maître pour toute la classe")).toHaveValue(/.+/);
+  page.once("dialog", (dialog) => dialog.accept());
+  await page
+    .getByRole("button", { name: "Affecter ce maître à toutes les matières de la classe" })
+    .click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Maître affecté à 2 matière(s)." }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("Physique-Chimie (coef. 4)")).toHaveValue(/.+/);
+
   // Suppression, après confirmation : retour à la liste vide.
   page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Supprimer la classe" }).click();

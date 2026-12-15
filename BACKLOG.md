@@ -21,3 +21,6 @@
 ## Idées notées en cours de route
 
 - 2026-11-21 — Outil super-admin de réouverture exceptionnelle d'une année archivée, tracé dans le journal (décision D5, H16). À construire seulement le jour où le cas se présente. — Claude — à décider
+- 2026-12-15 — « Relancer par SMS » : depuis la liste des impayés, envoyer aux familles en retard un message de rappel
+  (modèle modifiable, même canal, même coût journalisé et même plafond mensuel que les autres messages, 4d). Bouton vu
+  dans les maquettes du visuel (D40), absent du cahier des charges V1. — Claude — à décider

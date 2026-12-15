@@ -2,3 +2,13 @@ allowBuilds:
   esbuild: true
   sharp: false
   unrs-resolver: false
+
+# Versions corrigées imposées aux dépendances indirectes (pnpm audit, 2026-12-15).
+# glob 7 (exceljs > archiver, unzipper) reste : la version corrigée (14) change d'API, et la faille
+# (option « ignore » avec des accolades dans le dossier racine) n'est jamais atteinte par exceljs.
+overrides:
+  uuid@<11.1.1: ^11.1.1
+  unzipper@<0.12.5: ^0.12.5
+  cross-spawn@7: ^7.1.2
+  minimatch@11: ^11.0.13
+  "@esbuild-kit/core-utils>esbuild": ^0.25.12

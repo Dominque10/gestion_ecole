@@ -41,6 +41,9 @@ const nextConfig: NextConfig = {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
   cacheComponents: true,
+  // exceljs est chargé par Node tel quel : sa dépendance unzipper (version corrigée, 0.12) mentionne un
+  // module facultatif (@aws-sdk/client-s3) que le compilateur chercherait à inclure, jamais utilisé ici.
+  serverExternalPackages: ["exceljs"],
   experimental: {
     // Fichier d'import d'élèves (1 Mo au plus) envoyé par une action serveur.
     serverActions: { bodySizeLimit: "2mb" },

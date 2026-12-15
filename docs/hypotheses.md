@@ -233,3 +233,25 @@ Plan validé : décision D30 (`docs/plan-mise-en-service.md`). Hypothèses compl
 | H161 | Les paiements de la démonstration sont tous **datés du jour de la remise à neuf** (un paiement est daté au moment où il est saisi et ne se modifie jamais) ; la « caisse principale » est close, celle du compte « Caisse » reste ouverte pour que le visiteur encaisse | Sg | ✅ |
 | H162 | Remise à neuf à **03:30** (heure de Brazzaville) : toute la base et les fichiers sont effacés, sauf les comptes super-administrateurs, puis l'école est recréée. Les visiteurs partagent les mêmes comptes : l'un d'eux peut changer un mot de passe ou bloquer un compte 15 minutes ; tout revient la nuit suivante | Sg | ✅ |
 | H163 | Pendant les vacances (juillet à septembre), la démonstration montre l'**année qui vient de finir**, avec ses trois trimestres clôturés et leurs bulletins (corrigé et testé, Va : le 3e trimestre restait ouvert) | Sg | ✅ |
+
+## École pilote n° 1 — primaire
+
+Plan : `docs/plan-primaire-pilote.md` (validé, D44 ; hypothèses validées, D43). Réponses de l'école : `docs/pilote-1-primaire.md`.
+
+| # | Hypothèse | Où | Statut |
+|---|---|---|---|
+| H164 | Le **mois** d'une note est celui de la **date de l'évaluation** (aucune table de mois) ; les compositions ne comptent dans aucun mois | Pd | ✅ |
+| H165 | Moyenne du mois dans une matière = moyenne des notes du mois ; moyenne générale du mois calculée comme celle du trimestre (points ÷ matières) | Pd | ✅ |
+| H166 | Trimestre = (mois 1 + mois 2 + composition) ÷ 3, **matière par matière**, puis moyenne générale ; un mois ou une composition manquants : on divise par ce qui existe (comme D13) | Pd | ✅ |
+| H167 | Calendrier du primaire : octobre et novembre + composition en décembre ; janvier et février + mars ; avril et mai + juin. Soit **6 bulletins mensuels et 3 trimestriels** (le mois de la composition n'a pas de bulletin mensuel à part) | Pd, Pe | ✅ |
+| H168 | Bulletin mensuel : moyenne et appréciation par matière, moyenne générale, rang, appréciation générale ; **pas de conseil de classe** ; publié par la direction (photographie, comme le trimestre), visible des parents à l'étape 2 du pilote | Pe | ✅ |
+| H169 | Chaque matière a son **barème par niveau** (ex. Calcul écrit sur 20, Expression écrite sur 12), vide = barème de l'école ; sa moyenne est affichée sur ce barème | Pa | ✅ |
+| H170 | Moyenne générale « en points » = total des points ÷ somme des coefficients ; le coefficient vaut le **nombre de matières** que compte la ligne (1, ou 2 pour une matière sur 20 : **à confirmer** avec un bulletin de CE2 réel, O1) | Pa | ✅ |
+| H171 | Appréciations **automatiques** : deux grilles de 9 niveaux (sur 10, sur 20) réglées par l'école ; une matière prend la grille de son barème (une matière sur 12 est ramenée sur 10) ; la moyenne générale celle du barème de l'école | Pb | ✅ |
+| H172 | L'appréciation automatique s'ajoute à l'**observation libre** du maître (facultative) ; les mentions « Félicitations, Encouragements… » ne sont pas utilisées par cette école (liste vide) | Pb | ✅ |
+| H173 | Rang : à moyenne égale (après arrondi), **ordre alphabétique** (nom, puis prénom) ; jamais d'ex æquo affiché | Pc | ✅ |
+| H174 | Décision **proposée** en fin d'année : 5 et plus « Passe en classe supérieure » ; 4,50 à 4,99 « **Passe avec rachat** » (nouvelle décision) ; sinon « Redouble » ; seuils réglables, le conseil confirme ou change | Pc | ✅ |
+| H175 | **Anglais** : matière « non notée », affichée sur le bulletin sans note, hors moyenne et hors nombre de matières | Pa | ✅ |
+| H176 | En-tête officiel (République du Congo, devise, ministère) et **trois cases de signature** (maître, direction, parent) sur les bulletins du primaire ; textes exacts repris des bulletins vierges de l'école | Pf | ✅ |
+| H177 | Un bouton « Affecter ce maître à toutes les matières de la classe » sur la fiche de la classe (aucun droit nouveau : directeur) | Pg | ✅ |
+| H178 | Moyennes arrondies **au centième** (réglage actuel, D10), aussi pour les mois ; l'appréciation se lit sur la moyenne arrondie | Pa, Pd | ✅ |

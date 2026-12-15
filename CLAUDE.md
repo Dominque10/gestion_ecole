@@ -49,6 +49,10 @@ Contraintes du terrain à garder en tête en permanence :
 - **Visuel (D40)** : identité Tambwisa. Couleurs : seulement les jetons de `src/app/globals.css` (`brand`, `muted`, `line`, `ok`…),
   jamais `blue-700` etc. Cadre du personnel : `src/components/shell/` (menu : `menu.ts`), posé par le `layout.tsx` de chaque rubrique,
   jamais à la racine (page hors connexion). Fait : Va à Vf (PDF : couleurs dans `documents/html.ts`) ; connexions : `auth-frame.tsx`
+- **École pilote n° 1 (primaire, CP1 à CM2, 159 élèves)** : réponses dans `docs/pilote-1-primaire.md` ; plan des
+  adaptations `docs/plan-primaire-pilote.md` (Pa → Pg, validé D44, hypothèses H164 à H178 validées D43) : barème par matière,
+  moyenne en points, appréciations à deux grilles, rang alphabétique, rachat, mois et bulletin mensuel.
+  Aucune donnée réelle d'élève avant l'avis de l'avocat. Inscriptions de l'école : août-septembre 2027
 - Phase 4 – Parents et pilote : **terminée, jalon technique validé le 2026-11-23 (D29)** ; bilan d'une école pilote et test « parent sans aide » à faire dès qu'une école est disponible. Plan réalisé : `docs/plan-phase-4.md` (D20), sous-étapes 4a → 4g
   - ✅ 4a – Connexion des parents par code SMS (`src/server/auth/parent.ts`, pages `/parent`), sélecteur d'enfant
     toutes écoles confondues, règles RLS « parent » ; hypothèses H107 à H110 validées (D21)

@@ -1397,9 +1397,9 @@ export const fr = {
     downloadDraft: "Télécharger le projet de bulletins (PDF)",
     monthTitle: "Bulletins du mois — {mois}",
     monthDraft:
-      "Pas de conseil de classe pour un mois : relisez le projet, puis publiez. Les familles sont prévenues à la première publication.",
+      "Pas de conseil de classe pour un mois : relisez le projet, puis publiez. Les familles sont prévenues par message.",
     monthPublished:
-      "Bulletins du mois publiés le {date}. Après une correction de note, publiez à nouveau : la nouvelle version remplace l'ancienne.",
+      "Bulletins du mois publiés le {date}. Après une correction de note, publiez à nouveau : la nouvelle version remplace l'ancienne et les familles sont prévenues (un message par jour au plus).",
     monthPublish: "Publier les bulletins du mois",
     monthRepublish: "Publier à nouveau (après correction)",
     monthPublishConfirm:

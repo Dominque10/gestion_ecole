@@ -388,7 +388,7 @@ describe("Bulletin mensuel (H168)", () => {
       )
     ).rows[0].n;
 
-  it("projet puis publication sans conseil ; publier à nouveau ne prévient pas deux fois", async () => {
+  it("projet puis publication sans conseil ; publier à nouveau prévient à nouveau (H181)", async () => {
     const draft = await getBulletins(director(), ce2Class, t1, "2026-10");
     expect(draft.published).toBe(false);
     expect(draft.month).toBe("2026-10");
@@ -400,8 +400,12 @@ describe("Bulletin mensuel (H168)", () => {
     expect(await publishBulletins(director(), ce2Class, t1, "2026-10")).toBe(5);
     expect(await bulletinNotices()).toBe(before + 5);
     expect(await monthPublication(director(), ce2Class, t1, "2026-10")).toBeInstanceOf(Date);
+    // Les premiers messages sont partis (le worker les a traités) ; la correction en programme d'autres.
+    await adminQuery(
+      "update pgboss.job set state = 'completed' where name = 'notifications' and singleton_key like 'bulletin:%'",
+    );
     expect(await publishBulletins(director(), ce2Class, t1, "2026-10")).toBe(5);
-    expect(await bulletinNotices()).toBe(before + 5);
+    expect(await bulletinNotices()).toBe(before + 10);
 
     const { rows } = await adminQuery<{ kind: string; month: string; n: number }>(
       `select kind::text, month, count(*)::int as n from report_cards

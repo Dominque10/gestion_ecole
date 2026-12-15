@@ -1,0 +1,3 @@
+DROP INDEX "notifications_reference";--> statement-breakpoint
+CREATE UNIQUE INDEX "notifications_bulletin_day" ON "notifications" USING btree ("reference_id","enrollment_id","date") WHERE "notifications"."kind" = 'bulletin';--> statement-breakpoint
+CREATE UNIQUE INDEX "notifications_reference" ON "notifications" USING btree ("kind","reference_id","enrollment_id") WHERE "notifications"."reference_id" is not null and "notifications"."kind" <> 'bulletin';

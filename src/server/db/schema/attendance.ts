@@ -124,7 +124,11 @@ export const notifications = pgTable(
       .where(sql`${t.kind} = 'absence'`),
     uniqueIndex("notifications_reference")
       .on(t.kind, t.referenceId, t.enrollmentId)
-      .where(sql`${t.referenceId} is not null`),
+      .where(sql`${t.referenceId} is not null and ${t.kind} <> 'bulletin'`),
+    // Bulletin publié à nouveau (correction, H181) : un nouveau message, au plus un par jour.
+    uniqueIndex("notifications_bulletin_day")
+      .on(t.referenceId, t.enrollmentId, t.date)
+      .where(sql`${t.kind} = 'bulletin'`),
     check("notifications_cost", sql`${t.cost} >= 0`),
     index("notifications_school_idx").on(t.schoolId, t.createdAt),
   ],

@@ -277,7 +277,7 @@ export async function getBulletins(
  * Publie les bulletins de la classe (directeur) : chaque bulletin est photographié tel qu'il est à cet
  * instant et devient disponible pour l'espace parents (M6). Période ou année : une fois le conseil
  * validé. Mois (H168) : sans conseil, dès que la classe a des notes ce mois-là ; publier à nouveau
- * remplace la photographie (correction) sans prévenir une seconde fois les familles.
+ * remplace la photographie (correction) et prévient à nouveau les familles (H181).
  */
 export async function publishBulletins(
   principal: Principal,
@@ -287,7 +287,7 @@ export async function publishBulletins(
 ): Promise<number> {
   authorize(principal, "reportcards:publish");
   const ctx = resultsContext(principal);
-  const { count, newlyPublished } = await guarded(() =>
+  const { count, cards: published } = await guarded(() =>
     withSchool(ctx, async (tx) => {
       const k = await compute(tx, ctx, classId, periodKey, month);
       const periodId = k.period?.id ?? null;
@@ -300,7 +300,7 @@ export async function publishBulletins(
       }
       const bulletins = await build(tx, ctx, k);
       const now = new Date();
-      const fresh: { id: string; enrollmentId: string }[] = [];
+      const done: { id: string; enrollmentId: string }[] = [];
       for (const b of bulletins) {
         const [row] = await tx
           .update(reportCards)
@@ -309,9 +309,7 @@ export async function publishBulletins(
             and(eq(reportCards.enrollmentId, b.enrollmentId), cardKindFilter(periodId, k.month)),
           )
           .returning({ id: reportCards.id });
-        if (!cards.get(b.enrollmentId)?.publishedAt) {
-          fresh.push({ id: row.id, enrollmentId: b.enrollmentId });
-        }
+        done.push({ id: row.id, enrollmentId: b.enrollmentId });
       }
       await tx.insert(auditLogs).values({
         schoolId: ctx.schoolId,
@@ -326,12 +324,12 @@ export async function publishBulletins(
           bulletins: bulletins.length,
         },
       });
-      return { count: bulletins.length, newlyPublished: fresh };
+      return { count: bulletins.length, cards: done };
     }),
   );
-  // Message « bulletin disponible » à chaque famille (4d), après la première publication seulement.
+  // Message « bulletin disponible » à chaque famille (4d), à chaque publication (H181).
   const ctx2 = { schoolId: principal.schoolId as string, userId: principal.userId };
-  for (const card of newlyPublished) {
+  for (const card of published) {
     await scheduleNotice({
       type: "bulletin",
       ...ctx2,

@@ -72,7 +72,8 @@ Contraintes du terrain à garder en tête en permanence :
   - ✅ Pe – Bulletin mensuel : `report_cards.kind = 'month'` + colonne `month` (+ sa période), migrations 0046 (comparaisons
     `kind::text` : une valeur d'énumération ne s'utilise pas dans la transaction qui la crée) et 0047 (publication sans
     conseil pour un mois) ; `compute`/`getBulletins`/`publishBulletins(…, month)`, `cardKindFilter` ; publié par la direction
-    depuis la vue du mois des résultats, republiable (les familles ne sont prévenues qu'à la première publication) ;
+    depuis la vue du mois des résultats, republiable : un message aux familles à chaque publication, au plus un par jour
+    (index `notifications_bulletin_day`, migration 0048, H181) ;
     parents : « Bulletin du mois — octobre 2026 » (même règle RLS : bulletins publiés)
 - Phase 4 – Parents et pilote : **terminée, jalon technique validé le 2026-11-23 (D29)** ; bilan d'une école pilote et test « parent sans aide » à faire dès qu'une école est disponible. Plan réalisé : `docs/plan-phase-4.md` (D20), sous-étapes 4a → 4g
   - ✅ 4a – Connexion des parents par code SMS (`src/server/auth/parent.ts`, pages `/parent`), sélecteur d'enfant

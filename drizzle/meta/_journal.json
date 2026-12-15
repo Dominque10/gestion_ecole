@@ -337,6 +337,13 @@
       "when": 1797340108475,
       "tag": "0047_month_publication",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1797340641371,
+      "tag": "0048_bulletin_notice_per_publication",
+      "breakpoints": true
     }
   ]
 }

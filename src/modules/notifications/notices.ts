@@ -87,6 +87,8 @@ function sameMessage(d: Delivery) {
         eq(notifications.kind, d.kind),
         eq(notifications.referenceId, d.referenceId),
         eq(notifications.enrollmentId, d.enrollmentId),
+        // Bulletin : un message par publication, au plus un par jour (H181).
+        d.kind === "bulletin" ? eq(notifications.date, d.date) : undefined,
       )
     : and(
         eq(notifications.kind, "absence"),

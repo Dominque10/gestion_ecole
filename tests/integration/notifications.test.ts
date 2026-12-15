@@ -130,6 +130,8 @@ describe("Réglages des messages (directeur)", () => {
   });
 });
 
+let bulletinCard: string;
+
 describe("Reçu de paiement et bulletin publié", () => {
   it("reçu : par le canal de l'école, selon son modèle, coût journalisé ; jamais deux fois", async () => {
     const paymentId = await payment("ADA", 20_000, "MESSA-2026-00001");
@@ -172,6 +174,10 @@ describe("Reçu de paiement et bulletin publié", () => {
     expect(whatsapp.sent.at(-1)?.body).toBe(
       "École messa : le bulletin de ADA Test (1er trimestre) est disponible dans l'espace parents.",
     );
+    // Même publication traitée deux fois : un seul message.
+    const job = { type: "bulletin" as const, ...base(), enrollmentId: kid.ADA, reportCardId: card };
+    expect(await processNotice(job, providers)).toBe("alreadySent");
+    bulletinCard = card;
   });
 
   it("plafond mensuel atteint : message non envoyé, noté, jamais réessayé", async () => {
@@ -221,5 +227,29 @@ describe("File des messages", () => {
       ).rows[0].n;
     expect(await count(`receipt:${paymentId}`)).toBe(1);
     expect(await count(`bulletin:${card}:%`)).toBe(2);
+  });
+});
+
+describe("Bulletin publié à nouveau (H181)", () => {
+  it("publié à nouveau un autre jour (correction) : un nouveau message", async () => {
+    await updateNotificationSettings(director(), {
+      channel: "whatsapp",
+      monthlyCap: null,
+      templates: (await getNotificationSettings(director())).templates,
+    });
+    await adminQuery(
+      "update report_cards set published_at = published_at + interval '1 day' where id = $1",
+      [bulletinCard],
+    );
+    const job = {
+      type: "bulletin" as const,
+      ...base(),
+      enrollmentId: kid.ADA,
+      reportCardId: bulletinCard,
+    };
+    const before = whatsapp.sent.length;
+    expect(await processNotice(job, providers)).toBe("sent");
+    expect(await processNotice(job, providers)).toBe("alreadySent");
+    expect(whatsapp.sent.length).toBe(before + 1);
   });
 });

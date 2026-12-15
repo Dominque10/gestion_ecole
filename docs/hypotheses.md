@@ -257,3 +257,4 @@ Plan : `docs/plan-primaire-pilote.md` (validé, D44 ; hypothèses validées, D43
 | H178 | Moyennes arrondies **au centième** (réglage actuel, D10), aussi pour les mois ; l'appréciation se lit sur la moyenne arrondie | Pa, Pd | ✅ |
 | H179 | Rang alphabétique : deux élèves aux **mêmes nom, prénoms et moyenne** sont départagés par l'ordre de la liste de classe (cas très rare ; jamais d'ex æquo) | Pc | ✅ |
 | H180 | Seuils de la décision proposée **saisis sur 20**, comme ceux des mentions (10 et 9 donnent 5 et 4,50 au primaire sur 10) ; sans seuil, aucune proposition (écoles existantes inchangées) | Pc | ✅ |
+| H181 | Bulletin du mois (sans conseil) **publiable à nouveau** après une correction : la nouvelle version remplace l'ancienne chez les parents, et les familles reçoivent **un nouveau message à chaque publication** (au plus un par jour et par bulletin). Vaut aussi pour un trimestre republié après réouverture du conseil | Pe | ✅ |

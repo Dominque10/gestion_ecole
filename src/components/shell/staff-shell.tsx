@@ -100,6 +100,9 @@ async function SideMenu() {
               </span>
             </span>
           </div>
+          <Link href="/mot-de-passe" className="text-brand text-sm underline">
+            {t("passwordChange.link")}
+          </Link>
           <LogoutButton />
         </div>
       </div>

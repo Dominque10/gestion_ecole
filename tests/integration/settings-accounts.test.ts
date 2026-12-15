@@ -136,6 +136,30 @@ describe("Super-admin : créer une école et son premier directeur", () => {
     expect(await validateSession(second.token)).not.toBeNull();
   });
 
+  it("5 mots de passe actuels faux : compte bloqué 15 minutes, toutes les sessions fermées", async () => {
+    const credentials = { schoolCode: "sjb", identifier: "061112233" };
+    const session = await login({ ...credentials, password: "Encore-un-autre-2026" });
+    if (!session.ok) throw new Error("connexion attendue");
+    for (let i = 0; i < 4; i++) {
+      expect(await changePassword(session.token, "faux", "Mot-de-passe-2027")).toEqual({
+        ok: false,
+        reason: "wrong-password",
+      });
+    }
+    expect(await changePassword(session.token, "faux", "Mot-de-passe-2027")).toEqual({
+      ok: false,
+      reason: "locked",
+    });
+    expect(await validateSession(session.token)).toBeNull();
+    expect(await login({ ...credentials, password: "Encore-un-autre-2026" })).toMatchObject({
+      ok: false,
+      reason: "locked",
+    });
+    // Après le blocage : le mot de passe n'a pas changé.
+    await adminQuery("update users set locked_until = null where phone = '+242061112233'");
+    expect((await login({ ...credentials, password: "Encore-un-autre-2026" })).ok).toBe(true);
+  });
+
   it("refuse un code école déjà pris (casse ignorée)", async () => {
     await expectSettingsError(
       createSchool(platform, {

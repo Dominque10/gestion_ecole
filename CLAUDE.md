@@ -225,6 +225,8 @@ LMD/universités, cantine, transport, bibliothèque, application mobile native.
     se fait sous un `<Suspense>` (Next 16 + cacheComponents).
   - Hypothèses : verrouillage 15 min après 5 échecs ; session de 12 h. Rôles relus à chaque requête.
   - Message de connexion identique pour compte inconnu / mauvais mot de passe / autre école.
+  - Changer son mot de passe à tout moment (H190, H191 validées) : `/mot-de-passe` (deux versions : provisoire ou volontaire),
+    `changePassword` ferme les autres sessions ; 5 mots de passe actuels faux = verrouillage et toutes les sessions fermées.
   - Mot de passe oublié (D5) : le directeur remet un mot de passe provisoire si le compte n'est dans
     aucune autre école (`app.user_in_other_school`) ; sinon `pnpm password:reset --identifier ...`.
   - Premier super-admin : `pnpm superadmin:create --email ... --name "..."` (mot de passe demandé au clavier, masqué ; relancer la commande change le mot de passe).

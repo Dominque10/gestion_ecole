@@ -73,7 +73,10 @@ async function Welcome() {
           ))}
         </nav>
       )}
-      <div className="lg:hidden">
+      <div className="flex flex-col items-start gap-3 lg:hidden">
+        <Link href="/mot-de-passe" className="text-brand underline">
+          {t("passwordChange.link")}
+        </Link>
         <LogoutButton />
       </div>
     </>

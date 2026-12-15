@@ -241,6 +241,8 @@ Plan validé : décision D30 (`docs/plan-mise-en-service.md`). Hypothèses compl
 | H187 | Écran « Accès du support » (Paramètres, directeur) : un compte Support choisi par son nom, une durée de **2, 8, 24 (par défaut) ou 72 heures** ; l'accès en cours s'affiche avec sa fin et un bouton « Mettre fin maintenant » | Support | ✅ |
 | H188 | Chaque **connexion** du support est notée (en plus de chaque consultation) ; pendant l'accès, un bandeau rappelle au support la lecture seule et la trace dans le journal | Support | ✅ |
 | H189 | « Journal des opérations » réservé au **directeur** (menu « Vue d'ensemble ») : 50 lignes par page, la plus récente d'abord ; date, auteur (« Automatique » pour les tâches de fond), opération en clair, élève ou classe concernés, détails utiles (reçu, montant, note avant → après, motif) ; filtre par thème : caisse et frais, notes et bulletins, élèves, comptes et droits, accès du support, paramètres | Journal | ✅ |
+| H190 | Chaque membre du personnel peut **changer son mot de passe quand il le veut** (lien « Changer mon mot de passe » sous son nom dans le menu, et sur l'accueil du téléphone) : mot de passe actuel, puis le nouveau deux fois ; ses autres appareils sont déconnectés, l'appareil en cours reste connecté. Les parents (code SMS) ne sont pas concernés | Comptes | ✅ |
+| H191 | Mot de passe actuel faux **5 fois** sur cet écran : comme à la connexion, compte bloqué **15 minutes** et toutes ses sessions fermées (une session laissée ouverte sur un poste partagé ne permet pas de deviner le mot de passe) | Comptes | ✅ |
 
 ## École pilote n° 1 — primaire
 

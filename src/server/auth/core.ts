@@ -195,11 +195,17 @@ export async function logout(token: string | undefined): Promise<void> {
 
 export type ChangePasswordResult =
   | { ok: true }
-  | { ok: false; reason: "invalid-session" | "wrong-password" | "too-short" | "same-password" };
+  | {
+      ok: false;
+      reason: "invalid-session" | "wrong-password" | "too-short" | "same-password" | "locked";
+    };
 
 /**
- * Changement de mot de passe par l'utilisateur connecté (obligatoire après un mot de passe provisoire).
- * Les autres sessions de l'utilisateur sont fermées ; la session en cours est conservée.
+ * Changement de mot de passe par l'utilisateur connecté (obligatoire après un mot de passe provisoire,
+ * ou à tout moment). Les autres sessions de l'utilisateur sont fermées ; la session en cours est conservée.
+ * Mot de passe actuel faux : compté comme un échec de connexion ; au 5e, le compte est verrouillé
+ * 15 minutes et toutes ses sessions sont fermées (une session laissée ouverte ne permet pas de deviner
+ * le mot de passe).
  */
 export async function changePassword(
   token: string | undefined,
@@ -212,12 +218,28 @@ export async function changePassword(
   if (newPassword === currentPassword) return { ok: false, reason: "same-password" };
   return withAuth(async (tx) => {
     const [row] = await tx
-      .select({ sessionId: sessions.id, userId: users.id, passwordHash: users.passwordHash })
+      .select({
+        sessionId: sessions.id,
+        userId: users.id,
+        passwordHash: users.passwordHash,
+        failures: users.failedLoginCount,
+      })
       .from(sessions)
       .innerJoin(users, eq(users.id, sessions.userId))
-      .where(and(eq(sessions.tokenHash, hashToken(token)), sql`${sessions.expiresAt} > ${now}`));
+      .where(and(eq(sessions.tokenHash, hashToken(token)), sql`${sessions.expiresAt} > ${now}`))
+      .for("update", { of: users });
     if (!row?.passwordHash) return { ok: false, reason: "invalid-session" } as const;
     if (!(await verifyPassword(row.passwordHash, currentPassword))) {
+      const failures = row.failures + 1;
+      if (failures >= MAX_FAILED_LOGINS) {
+        await tx
+          .update(users)
+          .set({ failedLoginCount: 0, lockedUntil: new Date(now.getTime() + LOCK_DURATION_MS) })
+          .where(eq(users.id, row.userId));
+        await tx.delete(sessions).where(eq(sessions.userId, row.userId));
+        return { ok: false, reason: "locked" } as const;
+      }
+      await tx.update(users).set({ failedLoginCount: failures }).where(eq(users.id, row.userId));
       return { ok: false, reason: "wrong-password" } as const;
     }
     await tx
@@ -225,6 +247,7 @@ export async function changePassword(
       .set({
         passwordHash: await hashPassword(newPassword),
         mustChangePassword: false,
+        failedLoginCount: 0,
         updatedAt: now,
       })
       .where(eq(users.id, row.userId));

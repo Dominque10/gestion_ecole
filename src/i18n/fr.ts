@@ -113,17 +113,27 @@ export const fr = {
     invalid: "Vérifiez les champs signalés.",
   },
   passwordChange: {
+    pageTitle: "Mot de passe",
     title: "Choisir votre mot de passe",
+    titleVoluntary: "Changer mon mot de passe",
     intro:
       "Vous utilisez un mot de passe provisoire. Choisissez maintenant votre mot de passe personnel.",
+    introVoluntary:
+      "Choisissez un nouveau mot de passe, connu de vous seul. Si votre compte est ouvert sur un autre téléphone ou ordinateur, il y sera déconnecté.",
+    back: "Retour à l'accueil",
+    link: "Changer mon mot de passe",
     current: "Mot de passe actuel (provisoire)",
+    currentVoluntary: "Mot de passe actuel",
     new: "Nouveau mot de passe",
     newHelp: "Au moins {min} caractères.",
     confirm: "Confirmer le nouveau mot de passe",
     submit: "Enregistrer mon mot de passe",
     wrongPassword: "Le mot de passe actuel est incorrect.",
     tooShort: "Le nouveau mot de passe doit contenir au moins {min} caractères.",
-    samePassword: "Le nouveau mot de passe doit être différent du mot de passe provisoire.",
+    samePassword: "Le nouveau mot de passe doit être différent du mot de passe actuel.",
+    locked:
+      "Trop d'essais avec un mauvais mot de passe : par sécurité, le compte est bloqué 15 minutes et vous êtes déconnecté.",
+    done: "Mot de passe changé. Vos autres appareils ont été déconnectés.",
     mismatch: "Les deux mots de passe ne sont pas identiques.",
   },
   platform: {

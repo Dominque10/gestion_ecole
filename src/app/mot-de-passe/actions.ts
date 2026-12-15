@@ -35,8 +35,15 @@ export async function changePasswordAction(
         return fail("new", t("passwordChange.tooShort", { min: PASSWORD_MIN_LENGTH }));
       case "same-password":
         return fail("new", t("passwordChange.samePassword"));
+      case "locked":
+        return {
+          status: "error",
+          message: t("passwordChange.locked"),
+          fieldErrors: {},
+          values: {},
+        };
     }
   }
-  // Le formulaire recharge alors entièrement l'accueil (voir password-form.tsx).
-  return { status: "success", message: null, fieldErrors: {}, values: {} };
+  // Mot de passe provisoire : le formulaire recharge alors entièrement l'accueil (password-form.tsx).
+  return { status: "success", message: t("passwordChange.done"), fieldErrors: {}, values: {} };
 }
